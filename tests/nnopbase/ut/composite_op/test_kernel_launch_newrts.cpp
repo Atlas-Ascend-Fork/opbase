@@ -353,6 +353,46 @@ TEST_F(KernelLaunchNewRtsUT, KernelLaunchUT_Outshape2)
     op::DestroyOpArgContext(ctx5);
 }
 
+TEST_F(KernelLaunchNewRtsUT, RefreshOutputShapeSupportsOutputIndexAboveExecMode)
+{
+    std::array<int64_t, 27> shapeData{};
+    shapeData[0] = 1;
+    shapeData[1] = 111;
+    shapeData[9] = 1;
+    shapeData[10] = 777;
+    shapeData[18] = 1;
+    shapeData[19] = 999;
+
+    auto shapeTensor = std::make_unique<aclTensor>(op::Shape{27}, op::DataType::DT_INT64, op::Format::FORMAT_ND,
+                                                   shapeData.data());
+    std::array<std::unique_ptr<aclTensor>, 8> outputs;
+    for (auto& output : outputs) {
+        output = std::make_unique<aclTensor>(op::Shape{4}, op::DataType::DT_INT32, op::Format::FORMAT_ND, nullptr);
+    }
+
+    auto ctx = op::MakeOpArgContext(OP_OUTPUT(outputs[0].get(), outputs[1].get(), outputs[2].get(), outputs[3].get(),
+                                              outputs[4].get(), outputs[5].get(), outputs[6].get(), outputs[7].get()),
+                                    OP_OUTSHAPE(shapeTensor.get(), 6), OP_OUTSHAPE(shapeTensor.get(), 7),
+                                    OP_OUTSHAPE(shapeTensor.get(), 8));
+
+    const char* memcpyEnv = std::getenv("MEMCPY_ENV");
+    const bool hadMemcpyEnv = memcpyEnv != nullptr;
+    const std::string previousMemcpyEnv = hadMemcpyEnv ? memcpyEnv : "";
+    setenv("MEMCPY_ENV", "1", 1);
+    auto rc = op::internal::RefreshOutputShape(0, *ctx->GetOpArg(op::OpArgDef::OP_OUTSHAPE_ARG),
+                                               *ctx->GetOpArg(op::OpArgDef::OP_OUTPUT_ARG));
+    if (!hadMemcpyEnv) {
+        unsetenv("MEMCPY_ENV");
+    } else {
+        setenv("MEMCPY_ENV", previousMemcpyEnv.c_str(), 1);
+    }
+
+    EXPECT_EQ(rc, ACLNN_SUCCESS);
+    EXPECT_EQ(outputs[6]->GetStorageShape(), op::Shape({111}));
+    EXPECT_EQ(outputs[7]->GetStorageShape(), op::Shape({777}));
+    op::DestroyOpArgContext(ctx);
+}
+
 TEST_F(KernelLaunchNewRtsUT, GetAclTensorCountTerst1)
 {
     aclTensor* nullTensor = nullptr;
