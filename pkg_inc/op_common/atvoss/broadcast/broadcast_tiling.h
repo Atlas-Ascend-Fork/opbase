@@ -15,6 +15,7 @@
 #ifndef BROADCAST_TILING_H_
 #define BROADCAST_TILING_H_
 
+#include "op_common/op_host/util/math_util.h"
 #include "broadcast_tiling_base.h"
 #include "broadcast_tiling_noncontiguous.h"
 #include "version/metadef_version.h"
@@ -133,6 +134,7 @@ public:
         if (isAscend960_) {
             broadcastTilingParams.preferMultiCore = true;
         }
+        preferMultiCore_ = broadcastTilingParams.preferMultiCore;
 
         OP_LOGI(context_->GetNodeName(), "coreNum: %llu, ubSize: %llu, inputAllContiguous:%d", coreNum, ubSize,
                 inputAllContiguous);
@@ -1375,6 +1377,8 @@ private:
         }
         blockNum = (ubOuter + blockFormer - 1) / blockFormer;
 
+        AlignTileNumToFullCore(dimLength, blockFormer, tileNum, blockNum);
+
         brcOneDimTilingDataAdvance->tileNum = tileNum;
         brcOneDimTilingDataAdvance->blockNum = blockNum;
         brcOneDimTilingDataAdvance->dimLen = dimLength;
@@ -1385,6 +1389,81 @@ private:
                 coreNum, CACHE_LINE_512, tileNum, blockNum, dimLength, brcOneDimTilingDataAdvance->scalarFlag);
 
         return ge::GRAPH_SUCCESS;
+    }
+    // 输入侧最大 dtype 字节数（GetSizeInBytes 按元素折算，bit 型 dtype 向上取整到字节）；scalar 输入（stride 0，
+    // 无 GM 搬运流量）不折算；输入数异常返回 0
+    uint32_t GetMaxInputDTypeSize() const
+    {
+        const uint64_t inputNum = context_->GetComputeNodeInputNum();
+        if (inputNum == 0) {
+            OP_LOGW(context_->GetNodeName(), "GetComputeNodeInputNum returns 0, skip max dtype size calc");
+            return 0;
+        }
+        uint32_t maxInputDTypeSize = 1;
+        for (int64_t i = 0; i < static_cast<int64_t>(inputNum); i++) {
+            if (i + 1 < static_cast<int64_t>(tilingData.strides.size()) && !tilingData.strides[i].empty() &&
+                tilingData.strides[i].back() == 0) {
+                continue; // scalar 无 GM 流量
+            }
+            auto inputDesc = context_->GetInputDesc(static_cast<int32_t>(i));
+            if (inputDesc == nullptr) {
+                OP_LOGW(context_->GetNodeName(),
+                        "GetInputDesc failed at index %ld, skip this input in max dtype size calc", i);
+                continue;
+            }
+            const int64_t size = ge::GetSizeInBytes(1, inputDesc->GetDataType());
+            if (size > static_cast<int64_t>(maxInputDTypeSize)) {
+                maxInputDTypeSize = static_cast<uint32_t>(size);
+            }
+        }
+        return maxInputDTypeSize;
+    }
+
+    // 以 coreNum*depth 个 tile 为目标微缩 tileNum（只缩不放），低于 minTileNum 时放弃；dimLength 由调用链传入
+    void ShrinkTileToFullCore(const uint64_t depth, const int32_t minTileNum, const uint64_t dimLength,
+                              int32_t& tileNum, uint64_t& blockNum)
+    {
+        const int32_t cacheLineNum = CACHE_LINE_512 / static_cast<int32_t>(OpDag::MaxDtypeBytes);
+        int32_t target = static_cast<int32_t>(Ops::Base::CeilAlign(
+            Ops::Base::CeilDiv(static_cast<int64_t>(dimLength), static_cast<int64_t>(coreNum * depth)),
+            static_cast<int64_t>(cacheLineNum)));
+        if (target < minTileNum || target >= tileNum) {
+            return;
+        }
+        const int32_t oldTileNum = tileNum;
+        const uint64_t oldBlockNum = blockNum;
+        tileNum = target;
+        const uint64_t ubOuter = Ops::Base::CeilDiv(dimLength, static_cast<uint64_t>(tileNum));
+        blockNum = Ops::Base::CeilDiv(ubOuter, depth);
+        OP_LOGI(context_->GetNodeName(),
+                "ShrinkTileToFullCore: depth %lu, tileNum %d -> %d, blockNum %lu -> %lu (dimLength %lu, coreNum %lu)",
+                depth, oldTileNum, tileNum, oldBlockNum, blockNum, dimLength, coreNum);
+    }
+
+    // 欠核时微缩 tileNum 换满核；preferMultiCore 保持流水深度，默认路径对齐
+    // coreNum*DB_LOOP；dimLength/blockFormer 由调用链传入
+    void AlignTileNumToFullCore(const uint64_t dimLength, const uint64_t blockFormer, int32_t& tileNum,
+                                uint64_t& blockNum)
+    {
+        constexpr static int32_t MIN_TILE_COMPUTE = 2048;      // 计算路径 tile 下限
+        constexpr static int32_t MIN_BURST_BYTES_COPY = 12288; // 拷贝路径 tile 突发下限
+        const int32_t inputcacheLineNum = CACHE_LINE_512 / static_cast<int32_t>(OpDag::MinDtypeBytes);
+        if (dimLength == 0 || blockNum >= coreNum || tileNum <= inputcacheLineNum) {
+            return;
+        }
+        if (preferMultiCore_) {
+            // 单 tile 即满核时保留双 tile：ping-pong 流水需要 >=2 轮，且均摊核间尾抖动
+            ShrinkTileToFullCore(blockFormer, MIN_TILE_COMPUTE, dimLength, tileNum, blockNum);
+        } else {
+            // 拷贝路径固定对齐 coreNum*DB_LOOP（每核双 tile ping-pong）。ubOuter 超过 2 倍核数
+            // 的深度区间按该深度收缩收益已低于突发退化，维持原 tiling（blockFormer 覆盖面取舍）
+            const uint32_t maxInputDTypeSize = GetMaxInputDTypeSize();
+            if (maxInputDTypeSize == 0) {
+                return; // 输入数异常，放弃收缩
+            }
+            ShrinkTileToFullCore(DB_LOOP, static_cast<int32_t>(MIN_BURST_BYTES_COPY / maxInputDTypeSize), dimLength,
+                                 tileNum, blockNum);
+        }
     }
 
     ge::graphStatus DoOneDimOpTilingAdvance()
@@ -1418,6 +1497,8 @@ private:
     uint64_t coreNum{0};
     uint64_t ubSize{0};
     bool isAscend960_{false}; // 目标芯片平台标志，由 GetPlatformInfo() 运行时设置
+
+    bool preferMultiCore_{false}; // 算子声明的多核偏好
     std::vector<gert::Shape> inShapes;
     std::vector<bool> inputIsContiguous;
     std::vector<gert::Stride> inStrides;
