@@ -17,6 +17,7 @@
 #include <unordered_map>
 #include <vector>
 #include "acl/acl_rt.h"
+#include "acl/acl_base_rt.h"
 #include "aclnn/acl_meta.h"
 #include "hccl/base.h"
 #include "mmpa/mmpa_api.h"

@@ -19,7 +19,6 @@
 #include "opdev/format_utils.h"
 #include "op_dfx_internal.h"
 #include "runtime/runtime/rt_ffts.h"
-#include "exe_graph/runtime/tensor_data.h"
 #include "mmpa/mmpa_api.h"
 #include "indv_mc2_aicpu.h"
 #include "opdev/data_type_utils.h"

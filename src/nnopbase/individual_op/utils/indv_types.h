@@ -13,8 +13,6 @@
 
 #include "exe_graph/runtime/tensor.h"
 #include "exe_graph/runtime/shape.h"
-#include "exe_graph/runtime/tensor_data.h"
-#include "exe_graph/runtime/storage_format.h"
 #include "exe_graph/runtime/kernel_run_context.h"
 #include "exe_graph/runtime/tiling_context.h"
 #include "exe_graph/runtime/compute_node_info.h"

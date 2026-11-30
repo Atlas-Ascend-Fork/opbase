@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "acl/acl_rt.h"
+#include "acl/acl_base_rt.h"
 #include "hccl/hccl_types.h"
 #include "individual_op_api.h"
 #include "runtime/runtime/kernel.h"
