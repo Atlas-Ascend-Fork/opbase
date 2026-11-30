@@ -263,6 +263,7 @@ aclTensor::aclTensor(const aclTensor& other, const op::Shape& oriShape, const op
     for (size_t i = 0; i < oriStride.size(); i++) {
         geStride.SetStride(i, oriStride[i]);
     }
+    tensor_->SetOffset(offset);
 }
 
 aclTensor::aclTensor(const aclIntArray* value, op::DataType dataType)
