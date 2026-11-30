@@ -124,9 +124,9 @@ public:
     static constexpr bool is_modulo = false;
     static constexpr bool is_signed = true;
     static constexpr bool is_specialized = true;
-    static constexpr int digits = 3;
+    static constexpr int digits = 4;
     static constexpr int digits10 = 0;
-    static constexpr int max_digits10 = 2;
+    static constexpr int max_digits10 = 3;
     static constexpr int min_exponent = -6;
     static constexpr int min_exponent10 = -1;
     static constexpr int max_exponent = 9;
