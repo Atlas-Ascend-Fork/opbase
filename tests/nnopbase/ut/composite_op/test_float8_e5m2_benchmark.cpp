@@ -20,7 +20,10 @@
  */
 
 #include <cmath>
+#include <iomanip>
 #include <limits>
+#include <locale>
+#include <sstream>
 #include "gtest/gtest.h"
 
 #include "float_benchmark_data.h"
@@ -232,6 +235,67 @@ TEST_F(Float8E5M2Benchmark, OcpSpec_TypicalBitPatterns)
 
     // 1.75 = 0.01111.11 = 0x3F (exp=15, man=3 -> 2^0 * 1.75)
     EXPECT_FLOAT_EQ(static_cast<float>(FromBits(0x3F)), 1.75f);
+}
+
+TEST_F(Float8E5M2Benchmark, NumericLimitsSignificandPrecision)
+{
+    const float epsilon = static_cast<float>(std::numeric_limits<Float8E5M2>::epsilon());
+    EXPECT_FLOAT_EQ(std::ldexp(1.0f, 1 - std::numeric_limits<Float8E5M2>::digits), epsilon);
+}
+
+TEST_F(Float8E5M2Benchmark, NumericLimitsDecimalPrecisionTraits)
+{
+    // digits counts the implicit leading bit: 2 stored mantissa bits + 1.
+    EXPECT_EQ(std::numeric_limits<Float8E5M2>::digits, 3);
+    // max_digits10 = ceil(1 + digits * log10(2)) = 2: 2 significant decimal digits round-trip losslessly.
+    EXPECT_EQ(std::numeric_limits<Float8E5M2>::max_digits10, 2);
+}
+
+TEST_F(Float8E5M2Benchmark, DecimalPrecisionPreservesNormalValues)
+{
+    for (const uint32_t sign : {0U, 0x80U}) {
+        for (uint32_t bits = 0x04; bits < 0x7C; ++bits) {
+            const Float8E5M2 original = FromBits(static_cast<uint8_t>(bits | sign));
+            std::stringstream stream;
+            stream.imbue(std::locale::classic());
+            stream << std::setprecision(std::numeric_limits<Float8E5M2>::max_digits10) << original;
+            float parsed = 0.0f;
+            stream >> parsed;
+            ASSERT_FALSE(stream.fail()) << "Text: " << stream.str();
+            EXPECT_EQ(Float8E5M2(parsed).value, original.value)
+                << "Bits: " << (bits | sign) << ", Text: " << stream.str();
+        }
+    }
+}
+
+TEST_F(Float8E5M2Benchmark, SubnormalRoundToNearestEven)
+{
+    const float step = std::ldexp(1.0f, -16);
+    for (uint32_t lowerBits = 0; lowerBits < 0x04; ++lowerBits) {
+        const float midpoint = step * (static_cast<float>(lowerBits) + 0.5f);
+        for (const int direction : {-1, 0, 1}) {
+            const float input = direction < 0 ? std::nextafter(midpoint, 0.0f) :
+                                direction > 0 ? std::nextafter(midpoint, std::numeric_limits<float>::infinity()) :
+                                                midpoint;
+            const uint32_t expected = direction < 0 ? lowerBits :
+                                      direction > 0 ? lowerBits + 1 :
+                                                      lowerBits + (lowerBits & 1);
+            for (const uint32_t sign : {0U, 0x80U}) {
+                const float signedInput = sign != 0 ? -input : input;
+                EXPECT_EQ(Float8E5M2(signedInput).value, expected | sign)
+                    << "Lower bits: " << lowerBits << ", direction: " << direction << ", sign: " << sign;
+            }
+        }
+    }
+}
+
+TEST_F(Float8E5M2Benchmark, UnderflowPreservesSignedZero)
+{
+    for (const float input :
+         {0.0f, std::numeric_limits<float>::denorm_min(), std::numeric_limits<float>::min(), std::ldexp(1.0f, -18)}) {
+        EXPECT_EQ(Float8E5M2(input).value, 0x00);
+        EXPECT_EQ(Float8E5M2(-input).value, 0x80);
+    }
 }
 
 } // namespace benchmark

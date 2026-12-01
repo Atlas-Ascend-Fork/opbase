@@ -298,7 +298,7 @@ struct OpArgList {
     template <typename F>
     inline void VisitAt(size_t idx, const F& func) const
     {
-        if (idx >= OP_INPUT_ARG && idx <= OP_EXEC_MODE_ARG) {
+        if (args != nullptr && idx < count) {
             func(idx, args[idx]);
         }
     }
