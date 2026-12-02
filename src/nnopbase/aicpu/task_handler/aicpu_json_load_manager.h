@@ -50,7 +50,12 @@ public:
 
     static aclrtBinHandle GetAicpuCustBinaryHandle(const std::string& kernelSoPath)
     {
-        return customBinhandleInfos_[kernelSoPath].binHandle;
+        const std::lock_guard<std::mutex> lock(aicpuCustBinLoadMutex_);
+        const auto it = customBinhandleInfos_.find(kernelSoPath);
+        if (it == customBinhandleInfos_.end() || !it->second.hasLoad) {
+            return nullptr;
+        }
+        return it->second.binHandle;
     }
     static aclnnStatus LoadAicpuCustBinaryFromJson(const std::string& opType, const std::string& kernelSoName,
                                                    std::string& kernelSoPath);
