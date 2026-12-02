@@ -57,7 +57,7 @@ def down_files_native(url_list):
 
 if __name__ == "__main__":
     my_urls = [
-        "https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/json/json-3.11.3.tar.gz",
+        "https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/json/json-3.12.0.tar.gz",
         (
             "https://gitcode.com/cann-src-third-party/makeself/releases/download/"
             "release-2.5.0-patch1.0/makeself-release-2.5.0-patch1.tar.gz"
@@ -69,8 +69,8 @@ if __name__ == "__main__":
             "abseil-cpp-20230802.1.tar.gz"
         ),
         (
-            "https://raw.gitcode.com/cann/cmake/archive/refs/heads/master-057.tar.gz",
-            "cmake-master-057.tar.gz",
+            "https://raw.gitcode.com/cann/cmake/archive/refs/heads/master-066.tar.gz",
+            "cmake-master-066.tar.gz",
         ),
     ]
 
