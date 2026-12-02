@@ -152,7 +152,7 @@ bash build.sh -u --noexec
 bash build.sh -u --cov
 ```
 
-> **Note**: `--cov` is used to generate code coverage reports and depends on the lcov tool (including genhtml). If it is not installed, install it through `sudo apt-get install -y lcov` (Debian/Ubuntu) or `sudo dnf install -y lcov` (RHEL/openEuler), or install it in one click through install_deps.sh in the project root directory. For details about base dependencies, see [Install Basic Dependencies](./en/install/quick_install.md#install-basic-dependencie).
+> **Note**: `--cov` is used to generate code coverage reports and depends on the lcov tool (including genhtml). If it is not installed, install it through `sudo apt-get install -y lcov` (Debian/Ubuntu) or `sudo dnf install -y lcov` (RHEL/openEuler), or install it in one click through install_deps.sh in the project root directory. For details about base dependencies, see [Install Basic Dependencies](./en/install/quick_install.md#install-basic-dependencies).
 
 If the following content is displayed after execution, the execution is successful.
 
