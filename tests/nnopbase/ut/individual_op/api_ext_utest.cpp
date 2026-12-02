@@ -1876,6 +1876,28 @@ TEST_F(NnopbaseExtUnitTest, aclnnBninferenceDKernelRef)
     ASSERT_EQ(RunOp(aclnnBninferenceDKernelRef, unContTensor, contTensor, contTensor), OK);
 }
 
+TEST_F(NnopbaseExtUnitTest, UpdateAddrRefreshesOomStorageShape)
+{
+    NnopbaseSetStubFiles(OP_API_COMMON_UT_SRC_DIR);
+    NnopbaseInit();
+    auto unContTensor = CreateAclTensor({4, 5, 6, 7, 1}, {210, 42, 1, 7, 1}, 0, {1008, 1});
+    auto contTensor = CreateAclTensor({4, 5, 6, 7, 1}, {210, 42, 7, 1, 1}, 0, {4, 5, 6, 7, 1});
+    uint64_t workspaceSize = 0U;
+    aclOpExecutor* executor = nullptr;
+    ASSERT_EQ(aclnnBninferenceDKernelRefGetWorkspaceSize(unContTensor, contTensor, contTensor, &workspaceSize,
+                                                         &executor),
+              OK);
+    auto* nnopExecutor = reinterpret_cast<NnopbaseExecutor*>(executor);
+    auto& cachedTensor = nnopExecutor->args->inputs.extTensors[0U];
+    ASSERT_EQ(cachedTensor.storageShape.GetShapeSize(), 1008);
+
+    std::vector<uint8_t> workspace(workspaceSize);
+    ASSERT_EQ(aclnnBninferenceDKernelRef(workspace.data(), workspaceSize, executor, nullptr), OK);
+
+    EXPECT_EQ(cachedTensor.rt2Tensor.GetOriginShape().GetShapeSize(), 840);
+    EXPECT_EQ(cachedTensor.storageShape.GetShapeSize(), 840);
+}
+
 TEST_F(NnopbaseExtUnitTest, refOpTestSetOutputAddr)
 {
     auto unContTensor = CreateAclTensor({4, 5, 6, 7, 1}, {210, 42, 1, 7, 1}, 0, {4, 5, 7, 6, 1});
