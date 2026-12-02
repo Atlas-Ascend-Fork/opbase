@@ -24,8 +24,8 @@ During operator invocation/development, the basic framework capabilities and pub
 
 | Document                                                         | Description                                                         |
 | ------------------------------------------------------------ | ------------------------------------------------------------ |
-| [Operator Invocation Guide](https://gitcode.com/cann/ops-math/blob/master/docs/README.md) | Provides the invocation methods and invocation process of the operator library, including the aclnn API and graph mode invocation.<br>The invocation guides of the operator libraries math, nn, cv, and transformer are basically the same. The math repository is used as an example. |
-| [Operator Development Guide](https://gitcode.com/cann/ops-math/blob/master/docs/README.md) | Provides the development process and deliverables of AI Core/AI CPU operators.<br>The development guides of the operator libraries math, nn, cv, and transformer are basically the same. The math repository is used as an example. |
+| [Operator Invocation Guide](https://gitcode.com/cann/ops-math/blob/9.3.0/docs/README.md) | Provides the invocation methods and invocation process of the operator library, including the aclnn API and graph mode invocation.<br>The invocation guides of the operator libraries math, nn, cv, and transformer are basically the same. The math repository is used as an example. |
+| [Operator Development Guide](https://gitcode.com/cann/ops-math/blob/9.3.0/docs/README.md) | Provides the development process and deliverables of AI Core/AI CPU operators.<br>The development guides of the operator libraries math, nn, cv, and transformer are basically the same. The math repository is used as an example. |
 | aclnn API Development Guide                                            | **Under construction**. You are welcome to follow and ask questions. |
 
 ### API Documentation

@@ -86,4 +86,4 @@
 
 - [EZ9010 Unsupported\_Operator](EZ9010-Unsupported_Operator.md)
 
-- [EZ2001 Execution\_Error](https://gitcode.com/cann/runtime/blob/master/docs/en/error_code_ref/EZ2001-Execution_Error.md)
+- [EZ2001 Execution\_Error](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/error_code_ref/EZ2001-Execution_Error.md)
