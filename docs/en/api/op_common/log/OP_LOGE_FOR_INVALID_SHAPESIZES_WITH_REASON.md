@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_SHAPESIZES\_WITH\_REASON
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:47:18.135Z pushedAt=2026-12-01T08:17:17.638Z nl=2 -->
+
 ## Function
 
-Records and reports the shape size verification error for multiple parameters with a reason. When the shape sizes of multiple parameters of an operator are incorrect, outputs ERROR-level logs (including the specific reason) and reports the EZ0016 error code.
+Records and reports a shape size validation error for multiple parameters (with a reason). When the shape sizes of multiple operator parameters are incorrect, it outputs an ERROR-level log (including the specific reason) and reports the EZ0016 error code.
 
 ## Prototype
 
@@ -12,18 +14,18 @@ OP_LOGE_FOR_INVALID_SHAPESIZES_WITH_REASON(entityName, paramNames, incorrectSize
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramNames | Input| List of parameter names. Supports the const char* or std::string type.|
-| incorrectSizes | Input| List of actual shape sizes. Supports the const char* or std::string type.|
-| reason | Input| Error reason description. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramNames | Input | List of parameter names. Supported types: const char* and std::string. |
+| incorrectSizes | Input | List of actual shape sizes. Supported types: const char* and std::string. |
+| reason | Input | Error reason. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

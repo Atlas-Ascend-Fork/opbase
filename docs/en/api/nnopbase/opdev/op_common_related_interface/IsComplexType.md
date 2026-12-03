@@ -1,35 +1,37 @@
 # IsComplexType
 
-> **Note:** This API is deprecated. It is recommended that you use [IsComplexType](../data_type_utils/IsComplexType.md) instead.
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:37:22.773Z pushedAt=2026-12-01T08:17:17.421Z nl=2 -->
+
+**Note: This API will be deprecated in future releases. Use the latest [IsComplexType](../data_type_utils/IsComplexType.md) API instead.**
 
 ## Function
 
-Checks if the input data type is a complex type, including Complex128, Complex64, and Complex32.
+Determines whether the input data type is a complex type, including Complex128, Complex64, and Complex32.
 
 ## Prototype
 
 ```cpp
-bool IsComplexType(const DataType dtype)
+bool IsComplexType(const ge::DataType type)
 ```
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dtype | Input| Input data type.|
+| type | Input | Input data type. |
 
-## Returns
+## Return Values
 
 If the input data type is complex, **true** is returned. Otherwise, **false** is returned.
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// If the data type is not complex, the function returns.
+// Return if dtype is not a complex type.
 void Func(const DataType dtype) {
     if (!IsComplexType(dtype)) {
         return;

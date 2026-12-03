@@ -1,10 +1,12 @@
 # OP\_LOGE\_WITH\_INVALID\_INPUT\_DTYPE
 
-> **Note:** This API is deprecated. It is recommended that you use [OP_LOGE_FOR_INVALID_DTYPE](OP_LOGE_FOR_INVALID_DTYPE.md) instead.
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:48:16.831Z pushedAt=2026-12-01T08:17:17.665Z nl=2 -->
+
+> **Note:** This API is deprecated. Use [OP_LOGE_FOR_INVALID_DTYPE](OP_LOGE_FOR_INVALID_DTYPE.md) instead.
 
 ## Function
 
-Records and reports the operator input data type verification error. When the data type of a specified input parameter of an operator does not meet expectations, outputs ERROR-level logs and reports the EZ0007 error code.
+Records and reports an operator input data type validation error. When the data type of a specified input parameter of the operator does not match the expected type, it outputs an ERROR-level log and reports the EZ0007 error code.
 
 ## Prototype
 
@@ -14,18 +16,18 @@ OP_LOGE_WITH_INVALID_INPUT_DTYPE(entityName, paramName, dataDtype, expectedDtype
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramName | Input| Input parameter name. Supports the const char* or std::string type.|
-| dataDtype | Input| Actual data type (for example, "INT32"). Supports the const char* or std::string type.|
-| expectedDtypeList | Input| List of expected data types (for example, "FLOAT16, FLOAT"). Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramName | Input | Input parameter name. Supported types: const char* and std::string. |
+| dataDtype | Input | Actual data type (for example, "INT32"). Supported types: const char* and std::string. |
+| expectedDtypeList | Input | List of expected data types (for example, "FLOAT16, FLOAT"). Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

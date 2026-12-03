@@ -1,5 +1,7 @@
 # OP\_EMPTY\_ARG
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:26:12.803Z pushedAt=2026-12-01T08:17:17.170Z nl=2 -->
+
 ## Function
 
 Specifies an empty parameter.
@@ -14,7 +16,7 @@ OP_EMPTY_ARG
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

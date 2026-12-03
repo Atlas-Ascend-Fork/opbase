@@ -1,40 +1,43 @@
 # AllocTensor
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:39:08.628Z pushedAt=2026-12-01T08:17:17.459Z nl=2 -->
+
 ## Function
 
-This function is a member function of the `aclOpExecutor` class and is used to allocate a tensor on the device. Multiple overloaded functions are provided to specify different attributes.
+This function is a member function of the aclOpExecutor class. It allocates a device-side tensor and provides multiple overloaded functions to specify different attributes.
 
 ## Prototype
 
 ```cpp
-aclTensor *AllocTensor(const Shape &shape, DataType dataType, Format format = FORMAT_ND)
+aclTensor* AllocTensor(const op::Shape& shape, op::DataType dataType, op::Format format = op::Format::FORMAT_ND)
 ```
 
 ```cpp
-aclTensor *AllocTensor(const Shape &storageShape, const Shape &originShape, DataType dataType, Format storageFormat, Format originFormat)
+aclTensor* AllocTensor(const op::Shape& storageShape, const op::Shape& originShape, op::DataType dataType,
+                       op::Format storageFormat, op::Format originFormat)
 ```
 
 ```cpp
-aclTensor *AllocTensor(DataType dataType, Format storageFormat, Format originFormat)
+aclTensor* AllocTensor(op::DataType dataType, op::Format storageFormat, op::Format originFormat)
 ```
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| shape | Input| Sets [StorageShape](../../opdev/common_types/GetStorageShape.md) and [OriginShape](../../opdev/common_types/GetOriginalShape.md) of aclTensor to the specified shape.|
-| dataType | Input| Specifies the data type of aclTensor.|
-| format | Input| Sets [StorageFormat](../../opdev/common_types/GetStorageFormat.md) and [OriginFormat](../../opdev/common_types/GetOriginalFormat.md) of aclTensor to the specified format.|
-| storageShape | Input| Sets [StorageShape](../../opdev/common_types/GetStorageShape.md) of aclTensor to the specified shape.|
-| originShape | Input| Sets [OriginShape](../../opdev/common_types/GetOriginalShape.md) of aclTensor to the specified shape.|
-| storageFormat | Input| Sets [StorageFormat](../../opdev/common_types/GetStorageFormat.md) of aclTensor to the specified format.|
-| originFormat | Input| Sets [OriginFormat](../../opdev/common_types/GetOriginalFormat.md) of aclTensor to the specified format.|
+| shape | Input | Sets both the [StorageShape](../common_types/GetStorageShape.md) and [OriginShape](../common_types/GetOriginalShape.md) of the aclTensor to the specified shape. |
+| dataType | Input | Specifies the data type of aclTensor. |
+| format | Input | Sets both the [StorageFormat](../common_types/GetStorageFormat.md) and [OriginFormat](../common_types/GetOriginalFormat.md) of the aclTensor to the specified format. |
+| storageShape | Input | Sets the [StorageShape](../common_types/GetStorageShape.md) of the aclTensor to the specified shape. |
+| originShape | Input | Sets the [OriginShape](../common_types/GetOriginalShape.md) of the aclTensor to the specified shape. |
+| storageFormat | Input | Sets the [StorageFormat](../common_types/GetStorageFormat.md) of the aclTensor to the specified format. |
+| originFormat | Input | Sets the [OriginFormat](../common_types/GetOriginalFormat.md) of the aclTensor to the specified format. |
 
-## Returns
+## Return Values
 
 Success: allocated aclTensor. Failure: nullptr.
 
-## Restrictions
+## Constraints
 
 The input pointer cannot be null.
 

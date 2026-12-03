@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_TENSORNUMS\_WITH\_REASON
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:47:33.657Z pushedAt=2026-12-01T08:17:17.646Z nl=2 -->
+
 ## Function
 
-Records and reports the tensor quantity verification error for multiple parameters with a reason. When the tensor quantities of multiple parameters of an operator are incorrect, outputs ERROR-level logs (including the specific reason) and reports the EZ0023 error code.
+Records and reports an error of invalid number of tensors for multiple parameters (with a reason). When the number of tensors of multiple operator parameters is incorrect, an ERROR-level log (including the specific reason) is output and the EZ0023 error code is reported.
 
 ## Prototype
 
@@ -12,18 +14,18 @@ OP_LOGE_FOR_INVALID_TENSORNUMS_WITH_REASON(entityName, paramNames, incorrectNums
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramNames | Input| List of parameter names. Supports the const char* or std::string type.|
-| incorrectNums | Input| List of actual tensor quantities. Supports the const char* or std::string type.|
-| reason | Input| Error reason description. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramNames | Input | List of parameter names. Supported types: const char* and std::string. |
+| incorrectNums | Input | List of actual numbers of tensors. Supported types: const char* and std::string. |
+| reason | Input | Error reason. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

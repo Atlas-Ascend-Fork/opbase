@@ -1,8 +1,10 @@
 # BroadcastInferShape
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:41:16.102Z pushedAt=2026-12-01T08:17:17.502Z nl=2 -->
+
 ## Function
 
-Infers the broadcast shape for two shapes that meet the broadcast relationship. For details about the broadcast rules, see [NumPy](https://numpy.org/doc/stable/user/basics.broadcasting.html). For example, the broadcast shape of \[1, 10\] and \[2, 1\] is \[2, 10\].
+Infers the broadcast shape for two shapes that meet the broadcast relationship. For details about the broadcasting rules, see [NumPy](https://numpy.org/doc/stable/user/basics.broadcasting.html). For example, the broadcast shape of \[1, 10\] and \[2, 1\] is \[2, 10\].
 
 ## Prototype
 
@@ -12,24 +14,24 @@ bool BroadcastInferShape(const op::Shape &self, const op::Shape &other, op::Shap
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| self | Input| First shape.|
-| other | Input| Second shape.|
-| broadcastShape | Output| Broadcast shape for `self` and `other`.|
+| self | Input | First shape. |
+| other | Input | Second shape. |
+| broadcastShape | Output | Inferred shape for `self` and `other` after broadcast. |
 
-## Returns
+## Return Values
 
-`true` is returned if `self` and `other` satisfy broadcasting rules. Otherwise, `false` is returned.
+**true** is returned if `self` and `other` satisfy broadcasting rules. Otherwise, **false** is returned.
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// Generate two shape objects with shapes [2, 1] and [2, 10] to obtain the broadcast shape.
+// Create two Shape objects with shapes [2, 1] and [2, 10], and obtain the broadcast shape.
 void Func() {
     op::Shape shapeA;
     shapeA.AppendDim(2);

@@ -1,5 +1,7 @@
 # OP\_LOGD
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:44:33.747Z pushedAt=2026-12-01T08:17:17.570Z nl=2 -->
+
 ## Function
 
 Prints operator DEBUG logs.
@@ -12,15 +14,15 @@ OP_LOGD(opName, ...)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| opName | Input| Object to be printed. It can be an operator name, indicating that the operator information will be printed, or a function name, indicating that the information related to the function will be printed. The value can be either a `const char*` or a `std::string`.|
+| opName | Input | Object to be printed. It can be an operator name, indicating that the operator information will be printed, or a function name, indicating that the information related to the function will be printed. The value can be either a `const char*` or a `std::string`. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

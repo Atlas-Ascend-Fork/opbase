@@ -1,8 +1,10 @@
 # CanCast
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:30:38.222Z pushedAt=2026-12-01T08:17:17.272Z nl=2 -->
+
 ## Function
 
-Checks whether a source data type can be cast to a destination data type.
+Checks whether a source type can be cast to a destination type.
 
 ## Prototype
 
@@ -12,27 +14,27 @@ bool CanCast(const ge::DataType from, const ge::DataType to)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| from | Input| Source data type.|
-| to | Input| Destination data type.|
+| from | Input | Source data type. |
+| to | Input | Destination type. |
 
-## Returns
+## Return Values
 
-Returns `true` if the cast succeeds; otherwise, returns `false`.
+`true`: cast successfully; `false`: otherwise.
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// Check whether dtype can be cast to int8. If not, return in advance.
+// Check whether dtype can be cast to int8. If not, return early.
 void Func(const ge::DataType dtype) {
-    if (!op::CanCast(dtype, ge::DataType::DT_INT8)) {
+    if (!CanCast(dtype, DT_INT8)) {
         return;
     }
-    // Perform the operator computation logic.
+    // Perform the subsequent operator computation logic.
 }
 ```

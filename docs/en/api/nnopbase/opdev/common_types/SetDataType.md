@@ -1,5 +1,7 @@
 # SetDataType
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:29:19.718Z pushedAt=2026-12-01T08:17:17.243Z nl=2 -->
+
 ## Function
 
 Sets the data type of an aclTensor.
@@ -12,22 +14,22 @@ void SetDataType(op::DataType dataType)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dataType | Input| The data type is `op::DataType` (`ge::DataType`), which sets the aclTensor to `dataType`.|
+| dataType | Input | The data type is `op::DataType` (`ge::DataType`), which sets the aclTensor to `dataType`. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// Set the data type of the input to int64.
+// Set the data type of input to int64.
 void Func(aclTensor *input) {
     input->SetDataType(DT_INT64);
 }

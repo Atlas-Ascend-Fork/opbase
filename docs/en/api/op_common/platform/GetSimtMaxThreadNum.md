@@ -1,8 +1,10 @@
 # GetSimtMaxThreadNum
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:50:42.316Z pushedAt=2026-12-01T08:17:17.733Z nl=2 -->
+
 ## Function
 
-Obtains the maximum number of SIMT threads on the platform.
+Obtains the maximum SIMT thread count of the platform.
 
 ## Prototype
 
@@ -13,15 +15,15 @@ uint32_t GetSimtMaxThreadNum([[maybe_unused]] const T *context)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| context | Input| Tiling context, which is of type `TilingContext` or `TilingParseContext`.|
+| context | Input | Tiling context, which is of type `TilingContext` or `TilingParseContext`. |
 
-## Returns
+## Return Values
 
-`uint32_t`: maximum number of SIMT threads on the platform (currently 2048).
+uint32\_t: Returns the maximum SIMT thread count of the platform (currently 2,048).
 
-## Restrictions
+## Constraints
 
 None
 

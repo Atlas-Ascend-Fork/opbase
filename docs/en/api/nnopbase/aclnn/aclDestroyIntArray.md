@@ -1,5 +1,7 @@
 # aclDestroyIntArray
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:18:39.378Z pushedAt=2026-12-01T08:17:17.029Z nl=2 -->
+
 ## Function
 
 Destroys the aclIntArray created by calling the [aclCreateIntArray](aclCreateIntArray.md) API.
@@ -12,15 +14,15 @@ aclnnStatus aclDestroyIntArray(const aclIntArray *array)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| array | Input| aclIntArray to be destroyed.|
+| array | Input | aclIntArray to be destroyed. |
 
-## Returns
+## Return Values
 
-0 on success; else, failure. For details about the return codes, see [Common API Return Codes](common_api_return_codes.md).
+0: success; others: failure. For the return code list, see [Common API Return Codes](public_interface_return_code.md).
 
-## Restrictions
+## Constraints
 
 None
 

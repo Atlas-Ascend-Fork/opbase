@@ -1,8 +1,10 @@
 # FloorDiv
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:49:14.723Z pushedAt=2026-12-01T08:17:17.694Z nl=2 -->
+
 ## Function
 
-Returns the quotient rounded downward to the nearest integer.
+Returns the quotient rounded-down to the nearest integer.
 
 ## Prototype
 
@@ -13,16 +15,16 @@ auto FloorDiv(T x, T y) -> typename std::enable_if<std::is_integral<T>::value, T
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| x | Input| Dividend.|
-| y | Input| Divisor.|
+| x | Input | Dividend. |
+| y | Input | Divisor. |
 
-## Returns
+## Return Values
 
-T: Returns the rounded-down division result. If the divisor is **0**, the dividend is returned.
+T: Returns the floor division result. If the divisor is **0**, the dividend is returned.
 
-## Restrictions
+## Constraints
 
 The divisor and dividend must be integers of the same type (excluding the `bool` type).
 

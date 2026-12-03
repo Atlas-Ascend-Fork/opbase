@@ -1,10 +1,12 @@
 # OP\_LOGE\_WITH\_INVALID\_INPUT
 
-> **Note:** This API is deprecated. It is recommended that you use [OP_LOGE_FOR_INVALID_VALUE](OP_LOGE_FOR_INVALID_VALUE.md) or [OP_CHECK_NULL_WITH_CONTEXT](OP_CHECK_NULL_WITH_CONTEXT.md) instead.
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:48:50.922Z pushedAt=2026-12-01T08:17:17.681Z nl=2 -->
+
+> **Note:** This API is deprecated. Use [OP_LOGE_FOR_INVALID_VALUE](OP_LOGE_FOR_INVALID_VALUE.md) or [OP_CHECK_NULL_WITH_CONTEXT](OP_CHECK_NULL_WITH_CONTEXT.md) instead.
 
 ## Function
 
-Records and reports the empty input parameter verification error. When a required parameter of an operator is empty, outputs ERROR-level logs and reports the EZ0004 error code.
+Records and reports an empty operator input parameter error. When a required parameter of the operator is empty, an ERROR-level log is output and error code EZ0004 is reported.
 
 ## Prototype
 
@@ -14,16 +16,16 @@ OP_LOGE_WITH_INVALID_INPUT(entityName, paramName)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramName | Input| Parameter name. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramName | Input | Parameter name. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

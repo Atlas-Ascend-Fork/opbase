@@ -1,5 +1,7 @@
 # Pad
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:35:33.048Z pushedAt=2026-12-01T08:17:17.377Z nl=2 -->
+
 ## Applicable Products
 
 <!-- npu="950" id1 -->
@@ -23,7 +25,7 @@
 
 ## Function
 
-Pads each dimension of the input tensor by the size specified in paddings, with the padding value 0.
+Fills each dimension of the input tensor according to the size specified by `paddings`, with a fill value of 0.
 
 ## Prototype
 
@@ -33,30 +35,30 @@ const aclTensor* Pad(const aclTensor* self, const aclTensor* paddings, aclOpExec
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| self | Input| Input tensor to be padded. The supported data types are FLOAT16, FLOAT, INT16, UINT16, INT32, INT64, BFLOAT16, and INT8. The supported data format is ND. |
-| paddings | Input| Padding size of each dimension of the input tensor. The shape is [self.dim, 2]. The supported data types are INT32 and INT64. The supported data format is ND. |
-| executor | Input| Operator executor, which contains the operator execution flow. |
+| self | Input | Input tensor to be filled. Supported data types: FLOAT16, FLOAT, INT16, UINT16, INT32, INT64, BFLOAT16, INT8. Supported data format: ND. |
+| paddings | Input | Size by which each dimension of the input tensor is filled. Shape: [self.dim, 2]. Supported data types: INT32, INT64. Supported data format: ND. |
+| executor | Input | Op executor that contains the operator computation flow. |
 
 <!-- npu="A3,910b" id7 -->
-> **NOTE**: BFLOAT16 and INT8 are only supported on the following products:
+> **Description**: BFLOAT16 and INT8 apply only to the following products:
 >
 > - Atlas A2 products
 > - Atlas A3 products
 <!-- end id7 -->
 
-## Returns
+## Return Values
 
-A tensor padded with 0.
+Returns the tensor filled with 0.
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// Call l0op::Pad to pad self
+// Call l0op::Pad to pad self.
 l0op::Pad(self, paddings, executor);
 ```

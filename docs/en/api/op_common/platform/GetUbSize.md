@@ -1,8 +1,10 @@
 # GetUbSize
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:50:56.402Z pushedAt=2026-12-01T08:17:17.738Z nl=2 -->
+
 ## Function
 
-Obtains the size of the Unified Buffer (UB) on the platform, in bytes.
+Gets the size of the platform unified buffer (UB), in bytes.
 
 ## Prototype
 
@@ -13,15 +15,15 @@ uint32_t GetUbSize(const T *context)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| context | Input| Tiling context, which is of type `TilingContext` or `TilingParseContext`.|
+| context | Input | Tiling context, which is of type `TilingContext` or `TilingParseContext`. |
 
-## Returns
+## Return Values
 
-Size of the platform UB, as a uint64\_t. If **0** is returned, the size failed to be obtained.
+Returns the platform UB size, of uint32\_t type. A return value of 0 indicates that the retrieval failed.
 
-## Restrictions
+## Constraints
 
 None
 

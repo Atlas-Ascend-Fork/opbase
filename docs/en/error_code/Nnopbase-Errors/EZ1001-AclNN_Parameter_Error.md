@@ -1,14 +1,16 @@
 # EZ1001 AclNN\_Parameter\_Error
 
-## Symptom
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:52:26.430Z pushedAt=2026-12-01T08:17:17.762Z nl=2 -->
 
-The following is error format. The placeholder %s indicates the error information.
+## Error Message
+
+Below is the error message format. The placeholder %s indicates the error information:
 
 ```text
 %s
 ```
 
-Error example:
+The following is an error example:
 
 ```text
 Parameter validation failed. Please check the log.
@@ -16,4 +18,4 @@ Parameter validation failed. Please check the log.
 
 ## Solution
 
-Please check whether the input parameters of the aclnn APIs are correct.
+Check whether the input parameters of the aclnn API are correct.

@@ -1,8 +1,10 @@
 # GetSimtMaxDCacheSize
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:50:33.708Z pushedAt=2026-12-01T08:17:17.730Z nl=2 -->
+
 ## Function
 
-Obtains the maximum SIMT DCache size on the platform, in bytes.
+Obtains the maximum SIMT DCache size of the platform, in bytes.
 
 ## Prototype
 
@@ -13,15 +15,15 @@ uint32_t GetSimtMaxDCacheSize([[maybe_unused]] const T *context)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| context | Input| Tiling context, which is of type `TilingContext` or `TilingParseContext`.|
+| context | Input | Tiling context, which is of type `TilingContext` or `TilingParseContext`. |
 
-## Returns
+## Return Values
 
-`uint32_t`: maximum SIMT DCache size on the platform (currently 128 \* 1024B = 131072 bytes).
+uint32\_t: Returns the maximum SIMT DCache size of the platform (currently 128 \* 1024B = 131,072 bytes).
 
-## Restrictions
+## Constraints
 
 None
 

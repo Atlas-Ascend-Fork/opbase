@@ -1,8 +1,10 @@
 # EZ0024 Invalid\_Argument
 
-## Symptom
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:56:24.921Z pushedAt=2026-12-01T08:17:17.856Z nl=2 -->
 
-The following is error format. The meanings of the placeholders %s in sequence are: parameter name, operator name or API name, incorrect value, correct value.
+## Error Message
+
+Below is the error format. The placeholders %s represent the parameter name, operator name or API name, error value, and correct value in order:
 
 ```text
 Parameter %s of %s has incorrect value %s. It should be %s.

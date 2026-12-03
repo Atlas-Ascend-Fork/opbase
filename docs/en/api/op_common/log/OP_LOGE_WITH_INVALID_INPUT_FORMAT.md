@@ -1,10 +1,12 @@
 # OP\_LOGE\_WITH\_INVALID\_INPUT\_FORMAT
 
-> **Note:** This API is deprecated. It is recommended that you use [OP_LOGE_FOR_INVALID_FORMAT](OP_LOGE_FOR_INVALID_FORMAT.md) instead.
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:48:27.332Z pushedAt=2026-12-01T08:17:17.668Z nl=2 -->
+
+> **Note:** This API is deprecated. Use [OP_LOGE_FOR_INVALID_FORMAT](OP_LOGE_FOR_INVALID_FORMAT.md) instead.
 
 ## Function
 
-Records and reports the operator input format verification error. When the format of a specified input parameter of an operator does not meet expectations, outputs ERROR-level logs and reports the EZ0006 error code.
+Records and reports an operator input format validation error. When the format of a specified input parameter of the operator does not match the expected format, an ERROR-level log is output and the EZ0006 error code is reported.
 
 ## Prototype
 
@@ -14,18 +16,18 @@ OP_LOGE_WITH_INVALID_INPUT_FORMAT(entityName, paramName, dataFormat, expectedFor
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramName | Input| Input parameter name. Supports the const char* or std::string type.|
-| dataFormat | Input| Actual data format (for example, "NHWC"). Supports the const char* or std::string type.|
-| expectedFormatList | Input| List of expected formats (for example, "NCHW, NCDHW"). Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramName | Input | Input parameter name. Supported types: const char* and std::string. |
+| dataFormat | Input | Actual data format (for example, "NHWC"). Supported types: const char* and std::string. |
+| expectedFormatList | Input | Expected format list (for example, "NCHW, NCDHW"). Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

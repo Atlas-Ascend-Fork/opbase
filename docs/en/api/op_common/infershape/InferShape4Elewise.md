@@ -1,8 +1,10 @@
 # InferShape4Elewise
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:43:35.914Z pushedAt=2026-12-01T08:17:17.543Z nl=2 -->
+
 ## Function
 
-Infers an output tensor's shape. It is the `InferShape` for `Elewise` operators in graph mode.
+The InferShape method of Elewise operators in graph mode, used to infer the output tensor shape.
 
 ## Prototype
 
@@ -12,18 +14,18 @@ ge::graphStatus InferShape4Elewise(gert::InferShapeContext *context)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| context | Output| `InferShape` context passed by GE.|
+| context | Output | `InferShape` context passed by GE. |
 
-## Returns
+## Return Values
 
 The return type is `ge::graphStatus`:
 
 - ge::GRAPH\_SUCCESS: `InferShape` succeeded.
 - ge::GRAPH\_FAIL: `InferShape` failed.
 
-## Restrictions
+## Constraints
 
 None
 
@@ -32,12 +34,12 @@ None
 The following code is for reference only and should not be copied directly for execution:
 
 ```cpp
-// Apply inferShape to the IsFinite operator. The procedure follows the same process as Elewise operators, allowing direct reuse.
+// Perform inferShape inference for the IsFinite operator. Its inference process is the same as that of the Elewise operator and can be reused directly.
 ge::graphStatus InferShape4IsFinite(gert::InferShapeContext* context)
 {
     return Ops::Base::InferShape4Elewise(context);
 }
-// Register the IsFinite operator and its shape inference function with GE.
+// Register the IsFinite operator and its inference function with GE.
 IMPL_OP_INFERSHAPE(IsFinite).InferShape(InferShape4IsFinite);
 }
 ```

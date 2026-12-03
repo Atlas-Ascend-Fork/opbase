@@ -1,5 +1,7 @@
 # CeilAlign
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:49:11.296Z pushedAt=2026-12-01T08:17:17.689Z nl=2 -->
+
 ## Function
 
 Aligns upward to the nearest multiple of *align*.
@@ -13,16 +15,16 @@ auto CeilAlign(T x, T align) -> typename std::enable_if<std::is_integral<T>::val
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| x | Input| Value to be aligned upward.|
-| align | Input| Alignment unit.|
+| x | Input | Value to be aligned upward. |
+| align | Input | Alignment unit. |
 
-## Returns
+## Return Values
 
 `T`: Returns the value aligned upward to the nearest multiple of *align*. If *align* is **0**, **0** is returned.
 
-## Restrictions
+## Constraints
 
 The value to be aligned and the alignment unit must be integers of the same type (excluding the `bool` type).
 

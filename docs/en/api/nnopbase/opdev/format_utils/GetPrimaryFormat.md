@@ -1,8 +1,10 @@
 # GetPrimaryFormat
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:33:45.176Z pushedAt=2026-12-01T08:17:17.335Z nl=2 -->
+
 ## Function
 
-Obtains the root format, during which the C0 information is removed and only the format information is retained. For example, converts FORMAT\_FRACTAL\_Z\_C04 to FORMAT\_FRACTAL\_Z.
+Obtains the root format, during which the C0 information is removed and only the format information is retained. For example, converts FORMAT\_FRACTAL\_Z\_C04 into FORMAT\_FRACTAL\_Z.
 
 ## Prototype
 
@@ -16,22 +18,22 @@ Format GetPrimaryFormat(Format format)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| format | Input| Format of the original data.|
+| format | Input | Original data format. |
 
-## Returns
+## Return Values
 
 Format after the C0 information is removed.
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// If the storage format of the input is fractal Z, a return statement is executed.
+// Return when the storage format of input is fractal z.
 void Func(const aclTensor *input) {
     if (GetPrimaryFormat(input->GetStorageFormat()) == FORMAT_FRACTAL_Z){
         return;

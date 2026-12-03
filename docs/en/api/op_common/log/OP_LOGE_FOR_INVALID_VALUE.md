@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_VALUE
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:47:49.387Z pushedAt=2026-12-01T08:17:17.654Z nl=2 -->
+
 ## Function
 
-Records and reports the parameter value verification error. When the value of a specified parameter of an operator does not meet expectations, outputs ERROR-level logs and reports the EZ0024 error code.
+Records and reports a parameter value validation error. When a specified parameter value of an operator does not match the expected value, an ERROR-level log is output and error code EZ0024 is reported.
 
 ## Prototype
 
@@ -12,18 +14,18 @@ OP_LOGE_FOR_INVALID_VALUE(entityName, paramName, incorrectValue, correctValue)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramName | Input| Parameter name. Supports the const char* or std::string type.|
-| incorrectValue | Input| Actual parameter value. Supports the const char* or std::string type.|
-| correctValue | Input| Expected parameter value. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramName | Input | Parameter name. Supported types: const char* and std::string. |
+| incorrectValue | Input | Actual parameter value. Supported types: const char* and std::string. |
+| correctValue | Input | Expected parameter value. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

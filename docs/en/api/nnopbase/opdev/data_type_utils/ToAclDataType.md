@@ -1,5 +1,7 @@
 # ToAclDataType
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:32:19.539Z pushedAt=2026-12-01T08:17:17.304Z nl=2 -->
+
 ## Function
 
 Converts `op::DataType` to `aclDataType`.
@@ -12,15 +14,15 @@ aclDataType ToAclDataType(DataType type)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| type | Input| Original data type `op::DataType` to be converted.|
+| type | Input | Original data type `op::DataType` to be converted. |
 
-## Returns
+## Return Values
 
 `aclDataType` type.
 
-## Restrictions
+## Constraints
 
 None
 

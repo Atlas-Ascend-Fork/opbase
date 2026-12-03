@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_TENSORNUM
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:47:31.737Z pushedAt=2026-12-01T08:17:17.643Z nl=2 -->
+
 ## Function
 
-Records and reports the parameter tensor quantity verification error. When the tensor quantity of a specified parameter of an operator does not meet expectations, outputs ERROR-level logs and reports the EZ0022 error code.
+Records and reports a parameter tensor count validation error. When the tensor count of a specified operator parameter does not match the expected value, an ERROR-level log is output and error code EZ0022 is reported.
 
 ## Prototype
 
@@ -12,18 +14,18 @@ OP_LOGE_FOR_INVALID_TENSORNUM(entityName, paramName, incorrectNum, correctNum)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramName | Input| Parameter name. Supports the const char* or std::string type.|
-| incorrectNum | Input| Actual tensor quantity, of the int64_t type.|
-| correctNum | Input| Expected tensor quantity. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramName | Input | Parameter name. Supported types: const char* and std::string. |
+| incorrectNum | Input | Actual tensor count. int64_t type. |
+| correctNum | Input | Expected tensor count. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

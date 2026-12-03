@@ -1,5 +1,7 @@
 # GetViewStrides
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:28:25.818Z pushedAt=2026-12-01T08:17:17.227Z nl=2 -->
+
 ## Function
 
 Obtains `ViewStrides` of an `aclTensor`.
@@ -14,18 +16,18 @@ const op::Strides& GetViewStrides() const
 
 None
 
-## Returns
+## Return Values
 
-A `const op::Strides&` referring to the tensor's view strides. The returned reference does not extend the tensor lifetime. The example makes an independent value copy.
+Returns const op::Strides&, referencing the view strides held by the Tensor. The returned reference does not extend the lifetime of the Tensor; the example copies by value to obtain an independent object.
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// Obtain the view stride of the input and print the stride of each dimension in sequence.
+// Obtain the ViewStride of input and print the stride size of each dimension in turn.
 void Func(const aclTensor *input) {
     auto strides = input->GetViewStrides();
     for (int64_t stride : strides) {

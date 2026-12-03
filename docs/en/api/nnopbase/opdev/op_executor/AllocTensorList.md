@@ -1,8 +1,10 @@
 # AllocTensorList
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:39:22.532Z pushedAt=2026-12-01T08:17:17.462Z nl=2 -->
+
 ## Function
 
-This function is a member function of the `aclOpExecutor` class and is used to allocate an aclTensorList and specify the aclTensors contained in it.
+This function is a member function of the aclOpExecutor class. It allocates an aclTensorList and specifies the aclTensor objects contained in it.
 
 ## Prototype
 
@@ -12,23 +14,23 @@ aclTensorList *AllocTensorList(const aclTensor *const *tensors, uint64_t size)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| tensors | Input| Source data, which is used to initialize aclTensorList.|
-| size | Input| Number of elements in the source data.|
+| tensors | Input | Source data, which is used to initialize aclTensorList. |
+| size | Input | Number of elements in the source data. |
 
-## Returns
+## Return Values
 
 Success: allocated aclTensorList object. Failure: nullptr.
 
-## Restrictions
+## Constraints
 
 The input pointer cannot be null.
 
 ## Examples
 
 ```cpp
-// Initialize five aclTensors and encapsulate them into an aclTensorList.
+// Initialize five aclTensor objects and assemble them into an aclTensorList.
 void Func(aclOpExecutor *executor) {
     op::Shape newShape;
     for (int64_t i = 1; i <= 5; i++) {

@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_FORMAT\_WITH\_REASON
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:45:45.576Z pushedAt=2026-12-01T08:17:17.599Z nl=2 -->
+
 ## Function
 
-Records and reports the parameter format verification error with reason. When the format of a specified parameter of an operator is invalid, outputs ERROR-level logs and reports the EZ0035 error code.
+Records and reports a parameter format validation error (with a reason). When the specified parameter format of an operator is invalid, an ERROR-level log is output and error code EZ0035 is reported.
 
 ## Prototype
 
@@ -12,18 +14,18 @@ OP_LOGE_FOR_INVALID_FORMAT_WITH_REASON(entityName, paramName, incorrectFormat, r
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramName | Input| Parameter name. Supports the const char* or std::string type.|
-| incorrectFormat | Input| Actual format, for example, "NHWC". Supports the const char* or std::string type.|
-| reason | Input| Error reason. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramName | Input | Parameter name. Supported types: const char* and std::string. |
+| incorrectFormat | Input | Actual format, such as "NHWC". Supported types: const char* and std::string. |
+| reason | Input | Error cause. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

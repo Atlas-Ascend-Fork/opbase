@@ -1,8 +1,10 @@
 # IsComplexType
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:31:08.188Z pushedAt=2026-12-01T08:17:17.281Z nl=2 -->
+
 ## Function
 
-Checks whether the input data type is a complex type, including DT_COMPLEX32, DT_COMPLEX64, and DT_COMPLEX128.
+Determines whether the input data type is a complex type, including DT_COMPLEX32, DT_COMPLEX64, and DT_COMPLEX128.
 
 ## Prototype
 
@@ -12,26 +14,26 @@ bool IsComplexType(const ge::DataType type)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| type | Input| Input data type.|
+| type | Input | Input data type. |
 
-## Returns
+## Return Values
 
-Returns `true` if the input data type is a complex type; otherwise, returns `false`.
+If the input data type is complex, **true** is returned. Otherwise, **false** is returned.
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// Check whether dtype is a complex type. If not, return in advance.
+// Check whether dtype is a complex type. If not, return early.
 void Func(const ge::DataType dtype) {
-    if (!op::IsComplexType(dtype)) {
+    if (!IsComplexType(dtype)) {
         return;
     }
-    // Perform the operator computation logic.
+    // Perform the subsequent operator computation logic.
 }
 ```

@@ -1,5 +1,7 @@
 # SetIntData
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:29:44.822Z pushedAt=2026-12-01T08:17:17.254Z nl=2 -->
+
 ## Function
 
 Initializes the tensor data by using a memory block of the int64\_t type for the host tensor allocated by `AllocHostTensor`.
@@ -12,24 +14,24 @@ void SetIntData(const int64_t *value, uint64_t size, op::DataType dataType)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| value | Input| Data memory pointer to be written to the aclTensor.|
-| size | Input| Number of elements to be written.|
-| dataType | Input| The data type is `op::DataType` (`ge::DataType`), which converts data to the specified data type before it is written to the aclTensor.|
+| value | Input | Pointer to the data to be written to aclTensor. |
+| size | Input | Number of elements to be written. |
+| dataType | Input | The data type is `op::DataType` (`ge::DataType`), which converts data to the specified data type before writing it to the aclTensor. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 The input pointer cannot be null.
 
 ## Examples
 
 ```cpp
-// Initialize an int64 memory block and assign the value to the first 10 elements of the input.
+// Initialize a block of int64 memory and assign the first 10 elements of input to it.
 void Func(aclTensor *input) {
     int64_t myArray[10] = {};
     input->SetIntData(myArray, 10, DT_INT64);

@@ -1,5 +1,7 @@
 # IsNullptr
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:35:16.697Z pushedAt=2026-12-01T08:17:17.375Z nl=2 -->
+
 ## Applicable Products
 
 <!-- npu="950" id1 -->
@@ -23,7 +25,7 @@
 
 ## Function
 
-Checks whether the input pointer is null. Returns `true` and prints an error log if the pointer is null; otherwise, returns `false`.
+Determines whether the input pointer is null. If yes, returns `true` and prints an error log. Otherwise, returns `false`.
 
 ## Prototype
 
@@ -53,16 +55,16 @@ static inline bool IsNullptr(const aclFloatArray *floatArr, const char *name)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| tensor | Input| Pointer to be checked. The supported types are aclTensor*, aclTensorList*, aclScalar*, aclIntArray*, aclBoolArray*, and aclFloatArray*. |
-| name | Input| Identifier of the pointer to be checked. If the checked pointer is null, the identifier (name) is output in the printed error log. |
+| tensor | Input | The pointer to be checked. Supports the aclTensor *, aclTensorList *, aclScalar *, aclIntArray *, aclBoolArray *, and aclFloatArray * types. |
+| name | Input | An identifier of the pointer to be checked. If the checked pointer is null, this identifier (name) is output in the printed error log. |
 
-## Returns
+## Return Values
 
-Returns a `bool` value: `true` if the pointer is determined to be `nullptr`, and `false` otherwise.
+Returns a bool type. If the pointer is determined null, returns `true`. Otherwise, returns `false`.
 
-## Restrictions
+## Constraints
 
 None
 

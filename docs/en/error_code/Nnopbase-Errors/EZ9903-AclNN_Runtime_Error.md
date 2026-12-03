@@ -1,14 +1,16 @@
 # EZ9903 AclNN\_Runtime\_Error
 
-## Symptom
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:54:00.829Z pushedAt=2026-12-01T08:17:17.796Z nl=2 -->
 
-The following is error format. The placeholder %s indicates the error information.
+## Error Message
+
+Below is the error message format, where the placeholder %s indicates the error information:
 
 ```text
 %s
 ```
 
-Error example:
+The following is an error example:
 
 ```text
 Get device id failed when doing GetCurrentPlatformInfo.
@@ -16,4 +18,4 @@ Get device id failed when doing GetCurrentPlatformInfo.
 
 ## Solution
 
-In this scenario, collect the plog when the fault occurs and locate the fault based on the plog.
+Collect the plogs generated when the fault occurred, and locate the fault based on the plogs.

@@ -1,5 +1,7 @@
 # platform
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:51:15.513Z pushedAt=2026-12-01T08:17:17.745Z nl=2 -->
+
 - **[GetAivCoreNum](GetAivCoreNum.md)**  
 
 - **[GetAicCoreNum](GetAicCoreNum.md)**  

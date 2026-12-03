@@ -1,5 +1,7 @@
 # OP\_CHECK\_IF
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:44:19.191Z pushedAt=2026-12-01T08:17:17.561Z nl=2 -->
+
 ## Function
 
 Outputs a log and executes the `return` expression if the condition is true.
@@ -12,17 +14,17 @@ OP_CHECK_IF(condition, log, return_expr)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| condition | Input| Condition check.|
-| log | Input| Log to be output. The log is printed using `OP_LOGE`.|
-| return_expr | Input| `return` expression.|
+| condition | Input | Conditions for check. |
+| log | Input | Log to be output. The log is printed using `OP_LOGE`. |
+| return_expr | Input | `return` expression. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

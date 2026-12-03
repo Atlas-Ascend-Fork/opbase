@@ -1,5 +1,7 @@
 # SetUnknownShape
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:44:11.999Z pushedAt=2026-12-01T08:17:17.559Z nl=2 -->
+
 ## Function
 
 Sets the input tensor shape to a known rank and marks each dimension length as unknown in graph mode.
@@ -12,16 +14,16 @@ void SetUnknownShape(int64_t rank, gert::Shape &shape)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| rank | Input| Shape rank.|
-| shape | Output| The shape is set to a known rank, with each dimension length marked as unknown.|
+| rank | Input | Sets the dimension of shape. |
+| shape | Output | The shape is set to a known rank, with each dimension length marked as unknown. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

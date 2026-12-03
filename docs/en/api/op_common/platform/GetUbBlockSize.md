@@ -1,8 +1,10 @@
 # GetUbBlockSize
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:50:54.072Z pushedAt=2026-12-01T08:17:17.736Z nl=2 -->
+
 ## Function
 
-Obtains the block size of the Unified Buffer (UB) on the platform, in bytes.
+Obtains the block size of the platform unified buffer (UB), in bytes.
 
 ## Prototype
 
@@ -13,15 +15,15 @@ uint32_t GetUbBlockSize([[maybe_unused]] const T *context)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| context | Input| Tiling context, which is of type `TilingContext` or `TilingParseContext`.|
+| context | Input | Tiling context, which is of type `TilingContext` or `TilingParseContext`. |
 
-## Returns
+## Return Values
 
-uint32\_t: block size of the platform UB (32 bytes currently)
+uint32\_t: Returns the block size of the platform UB (currently 32 bytes).
 
-## Restrictions
+## Constraints
 
 None
 

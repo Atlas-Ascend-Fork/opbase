@@ -1,14 +1,16 @@
 # EZ0007 Invalid\_Input\_Dtype
 
-## Symptom
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:54:55.531Z pushedAt=2026-12-01T08:17:17.818Z nl=2 -->
 
-The following is error format. The meanings of the placeholders %s in sequence are: parameter name, operator name or API name, incorrect data type, correct data type.
+## Error Message
+
+Below is the error format. The placeholders %s represent the parameter name, operator name or API name, incorrect data type value, and correct data type value in order:
 
 ```text
 Input parameter %s of %s has incorrect dtype %s. It should be %s.
 ```
 
-Error example:
+The following is an error example:
 
 ```text
 Input parameter sink of aclnnFlashAttentionScore has incorrect dtype INT32. It should be FLOAT. 
@@ -16,4 +18,4 @@ Input parameter sink of aclnnFlashAttentionScore has incorrect dtype INT32. It s
 
 ## Solution
 
-N/A
+Modify the parameter value according to the error message.

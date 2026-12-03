@@ -1,6 +1,8 @@
 # OpExecMode
 
-The OpExecMode class indicates the run mode of an operator. The definition is as follows:
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:27:01.020Z pushedAt=2026-12-01T08:17:17.195Z nl=2 -->
+
+The OpExecMode enum class represents the execution mode of an operator. Its definition is as follows:
 
 ```cpp
 enum class OpExecMode : uint32_t {

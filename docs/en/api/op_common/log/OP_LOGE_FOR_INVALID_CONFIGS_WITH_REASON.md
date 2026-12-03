@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_CONFIGS\_WITH\_REASON
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:45:16.894Z pushedAt=2026-12-01T08:17:17.586Z nl=2 -->
+
 ## Function
 
-Records and reports the invalid value error for multiple configuration items with reason. When the values of multiple items in the configuration file are invalid, outputs ERROR-level logs and reports the EZ0034 error code.
+Records and reports the error of multiple invalid configuration item values (with a reason). When the values of multiple items in the configuration file are invalid, an ERROR-level log is output and error code EZ0034 is reported.
 
 ## Prototype
 
@@ -12,19 +14,19 @@ OP_LOGE_FOR_INVALID_CONFIGS_WITH_REASON(opName, configFile, items, values, reaso
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| opName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| configFile | Input| Configuration file path. Supports the const char* or std::string type.|
-| items | Input| List of configuration item names. Supports the const char* or std::string type.|
-| values | Input| List of actual values. Supports the const char* or std::string type.|
-| reason | Input| Error reason. Supports the const char* or std::string type.|
+| opName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| configFile | Input | Configuration file path. Supported types: const char* and std::string. |
+| items | Input | List of configuration item names. Supported types: const char* and std::string. |
+| values | Input | List of actual values. Supported types: const char* and std::string. |
+| reason | Input | Error reason. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

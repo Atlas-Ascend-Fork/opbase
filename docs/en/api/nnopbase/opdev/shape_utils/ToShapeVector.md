@@ -1,8 +1,10 @@
 # ToShapeVector
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:41:48.985Z pushedAt=2026-12-01T08:17:17.518Z nl=2 -->
+
 ## Function
 
-Extracts the dimension information from the input shape object to a ShapeVector container.
+Extracts the dimension information from the input Shape object into an FVector object.
 
 ## Prototype
 
@@ -12,22 +14,22 @@ op::ShapeVector ToShapeVector(const op::Shape &shape)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| shape | Input| Shape information, for example, a three-dimensional shape: [10, 20, 30].|
+| shape | Input | Shape information, for example, a three-dimensional shape: [10, 20, 30]. |
 
-## Returns
+## Return Values
 
-An FVector object that stores the size of each dimension
+Returns a [ShapeVector](../1_opdev_api_introduction.md#shapevector) object that stores the shape size of each dimension.
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// Generate a shape object whose shape is [1, 2, 3, 4, 5] and convert it to an FVector.
+// Create a Shape object with shape information [1, 2, 3, 4, 5] and convert it to FVector.
 void Func() {
     op::Shape newShape;
     for (int64_t i = 1; i <= 5; i++) {

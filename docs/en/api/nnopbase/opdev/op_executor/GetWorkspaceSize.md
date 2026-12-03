@@ -1,8 +1,10 @@
 # GetWorkspaceSize
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:39:48.541Z pushedAt=2026-12-01T08:17:17.467Z nl=2 -->
+
 ## Function
 
-This function is a member function of the `aclOpExecutor` class.
+This function is a member function of the aclOpExecutor class.
 
 Computes the required workspace size based on the L0 API called in the L2 first phase.
 
@@ -16,18 +18,18 @@ uint64_t GetWorkspaceSize()
 
 None
 
-## Returns
+## Return Values
 
-Workspace size required by the L2 API during running.
+Returns the workspace size required by the L2 first-phase API during execution.
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// Fixed writing of aclnn
+// aclnn boilerplate
 void aclnnAddGetWorkspaceSize(..., uint64_t *workspaceSize, aclOpExecutor **executor) {
     auto uniqueExecutor = CREATE_EXECUTOR();
     ......

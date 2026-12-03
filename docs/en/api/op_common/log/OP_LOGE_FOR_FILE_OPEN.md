@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_FILE\_OPEN
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:44:44.043Z pushedAt=2026-12-01T08:17:17.573Z nl=2 -->
+
 ## Function
 
-Records and reports the file opening error. When a file cannot be opened, outputs ERROR-level logs and reports the EZ0030 error code.
+Records and reports file open failures. When a file cannot be opened, outputs an ERROR-level log and reports the EZ0030 error code.
 
 ## Prototype
 
@@ -12,17 +14,17 @@ OP_LOGE_FOR_FILE_OPEN(opName, filePath, reason)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| opName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| filePath | Input| File path. Supports the const char* or std::string type.|
-| reason | Input| Reason why the file cannot be opened. Supports the const char* or std::string type.|
+| opName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| filePath | Input | File path. Supported types: const char* and std::string. |
+| reason | Input | Reason for the open failure. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

@@ -1,5 +1,7 @@
 # GetOriginalShape
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:27:51.281Z pushedAt=2026-12-01T08:17:17.211Z nl=2 -->
+
 ## Function
 
 Obtains `OriginShape` of an `aclTensor`.
@@ -16,13 +18,13 @@ const op::Shape& GetOriginalShape() const
 
 None
 
-## Returns
+## Return Values
 
-A `const op::Shape&` referring to shape information owned by the tensor, for example, a three-dimensional shape [10, 20, 30]. The returned reference does not extend the tensor lifetime. Use a value copy, as in the example, when an independent shape is required.
+The return value is `const op::Shape&`, which references the shape information held by the tensor, for example, a three-dimensional shape: \[10, 20, 30\]. The returned reference does not extend the lifetime of the tensor. If an independent shape is required, copy it by value as shown in the example.
 
-> **Note**: For details about `gert::Shape`, see "gert Namespace > Shape" in [Basic Data Structure and API Reference](https://www.hiascend.com/document/redirect/CannCommunitybasicopapi).
+> **Note**: For details about `gert::Shape`, see "gert Namespace > Shape" in [Basic Data Structures and APIs](https://www.hiascend.com/en/document/redirect/CannCommunitybasicopapi).
 
-## Restrictions
+## Constraints
 
 None
 

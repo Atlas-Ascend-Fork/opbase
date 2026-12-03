@@ -1,8 +1,10 @@
 # IsEmpty
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:28:40.883Z pushedAt=2026-12-01T08:17:17.232Z nl=2 -->
+
 ## Function
 
-Checks if an `aclTensor` is an empty tensor.
+Determines whether an `aclTensor` is an empty tensor.
 
 ## Prototype
 
@@ -14,18 +16,18 @@ bool IsEmpty() const
 
 None
 
-## Returns
+## Return Values
 
-If an `aclTensor` is an empty tensor, **true** is returned. Otherwise, **false** is returned.
+Returns `true` if an `aclTensor` is an empty tensor. Otherwise, returns `false`.
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// If the input is an empty tensor, the function returns. Otherwise, its data type is returned.
+// Return if input is an empty tensor. Otherwise, obtain its data type.
 void Func(const aclTensor *input) {
     if (input->IsEmpty()) {
         return;

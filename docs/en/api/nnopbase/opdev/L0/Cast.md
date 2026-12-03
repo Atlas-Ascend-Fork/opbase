@@ -1,5 +1,7 @@
 # Cast
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:35:05.181Z pushedAt=2026-12-01T08:17:17.367Z nl=2 -->
+
 ## Applicable Products
 
 <!-- npu="950" id1 -->
@@ -23,7 +25,7 @@
 
 ## Function
 
-Converts the input tensor to the specified data type.
+Converts an input tensor to the specified data type.
 
 ## Prototype
 
@@ -33,35 +35,35 @@ const aclTensor *Cast(const aclTensor *self, op::DataType dstDtype, aclOpExecuto
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| self | Input| Input tensor to be converted. The supported data types are FLOAT16, FLOAT, DOUBLE, BFLOAT16, INT8, UINT8, INT16, UINT16, INT32, UINT32, INT64, UINT64, BOOL, COMPLEX64, and COMPLEX128. The supported data format is ND. |
-| dstDtype | Input| Target data type after conversion. The supported data types are FLOAT16, FLOAT, DOUBLE, BFLOAT16, INT8, UINT8, INT16, UINT16, INT32, UINT32, INT64, UINT64, BOOL, COMPLEX64, and COMPLEX128. |
-| executor | Input| Operator executor, which contains the operator execution flow. |
+| self | Input | Input tensor to be converted. Supported data types: FLOAT16, FLOAT, DOUBLE, BFLOAT16, INT8, UINT8, INT16, UINT16, INT32, UINT32, INT64, UINT64, BOOL, COMPLEX64, COMPLEX128. Supported data format: ND. |
+| dstDtype | Input | Target dtype after conversion. Supported data types: FLOAT16, FLOAT, DOUBLE, BFLOAT16, INT8, UINT8, INT16, UINT16, INT32, UINT32, INT64, UINT64, BOOL, COMPLEX64, COMPLEX128. |
+| executor | Input | Op executor that contains the operator computation flow. |
 
 <!-- npu="A3,910b" id7 -->
-> **NOTE**: BFLOAT16 is only supported on the following products:
+> **Note**: BFLOAT16 applies only to the following products:
 >
 > - Atlas A2 products
 > - Atlas A3 products
 <!-- end id7 -->
 
-## Returns
+## Return Values
 
-A tensor of the `dstDtype` data type.
+Returns a tensor of the dstDtype type.
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// Standard usage: create an OpExecutor
+// Boilerplate for creating an OpExecutor.
 auto uniqueExecutor = CREATE_EXECUTOR();
 
 auto selfCasted = self;
-// If self is of the Boolean type, use Cast to convert it to the uint8 type so that integer computation can be performed
+// When self is of the boolean type, use the Cast API to convert it to uint8 for integer computation.
 if (self->GetDataType() == op::DataType::DT_BOOL) {
   selfCasted = l0op::Cast(self, op::DataType::DT_UINT8, uniqueExecutor.get());
   CHECK_RET(selfCasted != nullptr, ACLNN_ERR_PARAM_NULLPTR);

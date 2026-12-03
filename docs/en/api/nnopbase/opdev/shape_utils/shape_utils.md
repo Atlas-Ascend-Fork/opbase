@@ -1,13 +1,15 @@
 # shape\_utils
 
-- **[ToShape](ToShape.md)**  
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:41:30.398Z pushedAt=2026-12-01T08:17:17.510Z nl=2 -->
 
-- **[ToShapeVector](ToShapeVector.md)**  
+- **[ToShape](ToShape.md)**
 
-- **[ToContiguousStrides](ToContiguousStrides.md)**  
+- **[ToShapeVector](ToShapeVector.md)**
 
-- **[CheckBroadcastShape](CheckBroadcastShape.md)**  
+- **[ToContiguousStrides](ToContiguousStrides.md)**
 
-- **[BroadcastInferShape](BroadcastInferShape.md)**  
+- **[CheckBroadcastShape](CheckBroadcastShape.md)**
 
-- **[Reserved APIs](reserved_apis_shape_utils.md)** 
+- **[BroadcastInferShape](BroadcastInferShape.md)**
+
+- **[Reserved APIs](reserved_interface_shape_utils.md)**

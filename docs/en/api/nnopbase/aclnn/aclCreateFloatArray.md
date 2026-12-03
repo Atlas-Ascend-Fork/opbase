@@ -1,5 +1,7 @@
 # aclCreateFloatArray
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:17:08.119Z pushedAt=2026-12-01T08:17:17.009Z nl=2 -->
+
 ## Function
 
 Creates an aclFloatArray object as the input parameter for single-operator API execution.
@@ -14,33 +16,33 @@ aclFloatArray *aclCreateFloatArray(const float *value, uint64_t size)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| value | Input| Float pointer on the host. Its value will be copied to the aclFloatArray.|
-| size | Input| Length of a floating-point array. The value is a non-negative integer; 0 creates an empty array.|
+| value | Input | Float pointer on the host. Its value will be copied to the aclFloatArray. |
+| size | Input | Length of the floating-point array. The value is a non-negative integer. When it is 0, an empty array is created. |
 
-## Returns
+## Return Values
 
-Created aclFloatArray on success; else, nullptr.
+Success: the created aclFloatArray; failure: nullptr.
 
-## Restrictions
+## Constraints
 
 - This API must be used together with [aclDestroyFloatArray](aclDestroyFloatArray.md). They are used to create and destroy the aclFloatArray, respectively.
 - You can call the [aclGetFloatArraySize](aclGetFloatArraySize.md) API to obtain the size of the aclFloatArray.
 
 ## Examples
 
-The following code examples are for reference only and are not intended for direct copying and execution:
+The following code is for reference only and should not be copied directly for execution:
 
 ```cpp
-// Create an aclFloatArray.
+// Create aclFloatArray.
 std::vector<float> scalesData = {1.0, 1.0, 2.0, 2.0};
-aclFloatArray *scales = aclCreateFloatArray(scalesData.data(), scalesData.size());
+aclFloatArray *scales = aclCreateFloatArray(scalesData.data(),scalesData.size());
 ...
-// Use the aclFloatArray as the input parameter for single-operator API execution.
+// Use aclFloatArray as input parameters for executing the single operator API.
 auto ret = aclxxXxxGetWorkspaceSize(srcTensor, scales, ..., outTensor, ..., &workspaceSize, &executor);
 ret = aclxxXxx(...);
 ...
-// Destroy the aclFloatArray.
+// Destroy aclFloatArray.
 ret = aclDestroyFloatArray(scales);
 ```

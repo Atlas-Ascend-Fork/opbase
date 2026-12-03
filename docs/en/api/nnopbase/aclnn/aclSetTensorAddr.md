@@ -1,5 +1,7 @@
 # aclSetTensorAddr
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:22:40.359Z pushedAt=2026-12-01T08:17:17.099Z nl=2 -->
+
 ## Function
 
 After aclOpExecutor reuse is enabled by the [aclSetAclOpExecutorRepeatable](aclSetAclOpExecutorRepeatable.md) call, if the input or output device memory address changes, the device memory address recorded in the aclTensor needs to be updated.
@@ -12,31 +14,32 @@ aclnnStatus aclSetTensorAddr(aclOpExecutor *executor, const size_t index, aclTen
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| executor | Input| aclOpExecutor set to the reusable state.|
-| index | Input| Index of aclTensor to be updated. Value range: [0, total number of tensors – 1].|
-| tensor | Input| aclTensor pointer to be updated.|
-| addr | Input| Device storage address to be updated to the specified aclTensor. The address must be 32-byte aligned. Otherwise, an undefined error may occur.|
+| executor | Input | aclOpExecutor set to the reusable state. |
+| index | Input | Index of aclTensor to be updated. Value range: [0, Total number of tensors – 1]. |
+| tensor | Input | aclTensor pointer to be updated. |
+| addr | Input | Device storage address to be updated to the specified aclTensor. The address must be 32-byte aligned. Otherwise, an undefined error may occur. |
 
-## Returns
+## Return Values
 
-0 on success; else, failure. For details about the return codes, see [Common API Return Codes](common_api_return_codes.md).
+0: success; others: failure. For the return code list, see [Common API Return Codes](public_interface_return_code.md).
 
 Possible causes:
 
 - If error code 561103 is returned, `executor` or `tensor` is a null pointer.
-- If error code 161002 is returned, the index value is out of range.
-- If error code 161002 is returned, the aclTensor input is `nullptr` when the first-phase API (aclxxXxxGetWorkspaceSize) is called for the first time. The address cannot be updated.
-<!-- npu="950" id1 -->
-- For Ascend 950PR&950DT products: If PCIe through is enabled, when the new Device storage address and the original Device storage address belong to different address spaces (a PCIe address and a non-PCIe address are updated interchangeably), the update is intercepted and error code 161002 is returned.
-<!-- end id1 -->
+- Error code 161002:
+  - The `index` value is out of range.
+  - The aclTensor passed when the first-phase API aclxxXxxGetWorkspaceSize is executed for the first time is nullptr. Refreshing the address is no longer supported.
+  <!-- npu="950" id1 -->
+  - Ascend 950PR&950DT products: If PCIe through is enabled and the new device storage address and the original device storage address belong to different address spaces (PCIe addresses and non-PCIe addresses refresh each other), the refresh is intercepted.
+  <!-- end id1 -->
 
-## Restrictions
+## Constraints
 
 <!-- npu="950" id2 -->
-- For Ascend 950PR&950DT products: If PCIe through is enabled, the new Device storage address and the original Device storage address must belong to the same address space. A PCIe address can be updated only to a PCIe address, and a non-PCIe address can be updated only to a non-PCIe address. If addresses in the two address spaces are updated interchangeably, the API intercepts the operation and returns error code 161002.
-- PCIe through is a hardware capability of Ascend NPU that allows Device-side operators to directly access Host memory over the PCIe bus, eliminating data copy between Host and Device. This feature is supported only by Ascend 950PR&950DT products.
+- Ascend 950PR&950DT products: If PCIe through is enabled, the new device storage address and the original device storage address must belong to the same address space. A PCIe address can be refreshed only to a PCIe address, and a non-PCIe address can be refreshed only to a non-PCIe address. If the two address spaces refresh each other, the API intercepts the operation and returns error code 161002.
+- PCIe through is a hardware capability of Ascend NPUs. It allows device-side operators to directly access host memory through the PCIe bus, eliminating data copy between host and device. This function supports only Ascend 950PR&950DT products.
 <!-- end id2 -->
 
 ## Examples
@@ -44,7 +47,7 @@ Possible causes:
 The following code is for reference only and should not be copied directly for execution:
 
 ```cpp
-// Create the input and output (aclTensor and aclTensorList).
+// Create the input and output aclTensor and aclTensorList.
 std::vector<int64_t> shape = {1, 2, 3};
 aclTensor *tensor1 = aclCreateTensor(shape.data(), shape.size(), aclDataType::ACL_FLOAT,
 nullptr, 0, aclFormat::ACL_FORMAT_ND, shape.data(), shape.size(), nullptr);
@@ -61,17 +64,17 @@ aclOpExecutor *executor;
 // The AddCustom operator has two inputs (aclTensorList and aclTensor) and one output (aclTensor).
 // Call the first-phase API.
 aclnnAddCustomGetWorkspaceSize(tensorList, tensor3, output, &workspaceSize, &executor);
-// Set the executor to be reusable.
+// Set the executor to reusable.
 aclSetAclOpExecutorRepeatable(executor);
-// addr is the updated Device storage address provided by the caller as needed (for example, a newly allocated device memory address).
+// addr is the refreshed device storage address, provided by the user based on the actual use case (for example, a newly allocated device memory address).
 void *addr = nullptr;
-aclSetTensorAddr(executor, 0, tensor1, addr); // Update the device address of the first aclTensor in the input tensor list.
-aclSetTensorAddr(executor, 1, tensor2, addr); // Update the device address of the second aclTensor in the input tensor list.
-aclSetTensorAddr(executor, 2, tensor3, addr); // Update the device address of the input aclTensor.
-aclSetTensorAddr(executor, 3, output, addr); // Update the device address of the output aclTensor.
+aclSetTensorAddr(executor, 0, tensor1, addr); // Refresh the device address of the first aclTensor in the input tensorlist.
+aclSetTensorAddr(executor, 1, tensor2, addr); // Refresh the device address of the second aclTensor in the input tensorlist.
+aclSetTensorAddr(executor, 2, tensor3, addr); // Refresh the device address of the input aclTensor.
+aclSetTensorAddr(executor, 3, output, addr); // Refresh the device address of the output aclTensor.
 ...
 // Call the second-phase API.
 aclnnAddCustom(workspace, workspaceSize, executor, stream);
-// Destroy the executor.
+// Clean up the executor.
 aclDestroyAclOpExecutor(executor);
 ```

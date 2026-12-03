@@ -1,31 +1,29 @@
 # EZ1013 Config\_Error
 
-## Symptom
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:53:51.565Z pushedAt=2026-12-01T08:17:17.793Z nl=2 -->
 
-The following is error format. The placeholder %s indicates the operator name.
+## Error Message
+
+The error format is as follows, where the placeholder %s indicates the parameter name:
 
 ```text
 In the dynamic shape scenario, the JSON configuration file of operator %s cannot be found.
 ```
 
-Error example:
+The following is an example of the error:
 
 ```text
 In the dynamic shape scenario, the JSON configuration file of operator aclnnAdd_1_AddAiCore cannot be found.
 ```
 
-## Possible Cause
+## Possible Causes
 
-1.The operator package of the corresponding SoC version is not correctly installed.
+1. The operator package for the corresponding soc version is not installed correctly.
+2. For a custom operator, the custom operator environment variable ASCEND\_CUSTOM\_OPP\_PATH may not be configured or may be configured incorrectly.
+3. For a built-in operator, the built-in operator environment variable ASCEND\_OPP\_PATH may not be configured or may be configured incorrectly.
 
-2.If the operator is a custom operator, the environment variable ASCEND\_CUSTOM\_OPP\_PATH of the custom operator may not be configured or be incorrectly configured.
+## Solutions
 
-3.If the operator is a built-in operator, the environment variable ASCEND\_OPP\_PATH of the built-in operator may not be configured or be incorrectly configured.
-
-## Solution
-
-1.Install the operator package of the corresponding SoC version correctly.
-
-2.Set ASCEND\_CUSTOM\_OPP\_PATH to the actual installation path of the custom operator package.
-
-3.Set ASCEND\_OPP\_PATH to the actual installation path of the built-in operator package.
+1. Install the operator package for the corresponding soc version correctly.
+2. Set ASCEND\_CUSTOM\_OPP\_PATH to the actual installation path of the custom operator package.
+3. Set ASCEND\_OPP\_PATH to the actual installation path of the built-in operator package.
