@@ -285,7 +285,7 @@ const static std::string g_msg = R"(
       "Arglist": "param_name, op_name",
       "suggestion": {
         "Possible Cause": "N/A",
-        "Solution": "Check whether the requied parameters of the operator are correctly set."
+        "Solution": "Check whether the required parameters of the operator are correctly set."
       }
     },
     {
@@ -439,7 +439,7 @@ const static std::string g_msg = R"(
       "Arglist": "param_name, op_name, incorrect_format, reason",
       "suggestion": {
         "Possible Cause": "N/A",
-        "Solution": "Check whether the format of input/output tensor meet the condition."
+        "Solution": "Check whether the format of input/output tensor meets the condition."
       }
     },
     {
@@ -494,7 +494,7 @@ const static std::string g_msg = R"(
       "Arglist": "param_name, op_name, incorrect_num, correct_num",
       "suggestion": {
         "Possible Cause": "N/A",
-        "Solution": "Check whether the number of tensor in the input tensor list meets the condition."
+        "Solution": "Check whether the number of tensors in the input tensor list meets the condition."
       }
     },
     {
