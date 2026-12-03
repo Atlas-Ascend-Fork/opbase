@@ -236,33 +236,23 @@ private:
     ge::graphStatus GetPlatformInfo()
     {
         auto platformInfo = context_->GetPlatformInfo();
-        if (platformInfo == nullptr) {
-            auto compileInfoPtr = reinterpret_cast<const BroadcastCompileInfo*>(context_->GetCompileInfo());
-            OP_CHECK_IF(compileInfoPtr == nullptr, OP_LOGE(context_, "compile info is null"), return ge::GRAPH_FAILED);
-            coreNum = compileInfoPtr->coreNum;
-            ubSize = compileInfoPtr->ubSize;
+        OP_CHECK_IF(platformInfo == nullptr,
+                    OP_LOGE(context_->GetNodeName(), "platform info is nullptr, check failed"),
+                    return ge::GRAPH_FAILED);
+        auto ascendcPlatform = platform_ascendc::PlatformAscendC(platformInfo);
+        coreNum = ascendcPlatform.GetCoreNumAiv();
+        uint64_t ubSizePlatForm = 0;
+        ascendcPlatform.GetCoreMemSize(platform_ascendc::CoreMemType::UB, ubSizePlatForm);
+        ubSize = ubSizePlatForm;
+        // 目标芯片平台运行时判定：NpuArch::DAV_9201
+        isAscend960_ = (ascendcPlatform.GetCurNpuArch() == NpuArch::DAV_9201);
 
-            OP_CHECK_IF((coreNum == 0),
-                        OP_LOGE(context_->GetNodeName(), "compileInfo core num check is 0, check failed"),
-                        return ge::GRAPH_FAILED);
-            OP_CHECK_IF((ubSize == 0), OP_LOGE(context_->GetNodeName(), "compileInfo ubSize check is 0, check failed"),
-                        return ge::GRAPH_FAILED);
-        } else {
-            auto ascendcPlatform = platform_ascendc::PlatformAscendC(platformInfo);
-            coreNum = ascendcPlatform.GetCoreNumAiv();
-            uint64_t ubSizePlatForm = 0;
-            ascendcPlatform.GetCoreMemSize(platform_ascendc::CoreMemType::UB, ubSizePlatForm);
-            ubSize = ubSizePlatForm;
-            // 目标芯片平台运行时判定：NpuArch::DAV_9201
-            isAscend960_ = (ascendcPlatform.GetCurNpuArch() == NpuArch::DAV_9201);
-
-            OP_CHECK_IF((coreNum == 0),
-                        OP_LOGE(context_->GetNodeName(), "ascendcPlatform core num check is 0, check failed"),
-                        return ge::GRAPH_FAILED);
-            OP_CHECK_IF((ubSize == 0),
-                        OP_LOGE(context_->GetNodeName(), "ascendcPlatform ubSize check is 0, check failed"),
-                        return ge::GRAPH_FAILED);
-        }
+        OP_CHECK_IF((coreNum == 0),
+                    OP_LOGE(context_->GetNodeName(), "ascendcPlatform core num check is 0, check failed"),
+                    return ge::GRAPH_FAILED);
+        OP_CHECK_IF((ubSize == 0),
+                    OP_LOGE(context_->GetNodeName(), "ascendcPlatform ubSize check is 0, check failed"),
+                    return ge::GRAPH_FAILED);
 
         OP_LOGI(context_->GetNodeName(), "Broadcast GetPlatformInfo ubSize is %lu, coreNum is %lu", ubSize, coreNum);
         return ge::GRAPH_SUCCESS;
