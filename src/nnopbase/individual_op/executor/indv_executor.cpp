@@ -557,9 +557,12 @@ static aclnnStatus NnopbaseExecutorUpdateAddr(NnopbaseExecutor* executor, void* 
         for (size_t i = 0U; i < inIdxs.size(); ++i) {
             const auto addr = inWorkspace + offsets[i];
             const size_t idx = inIdxs[i];
-            auto& rt2Tensor = executor->args->inputs.extTensors[idx].rt2Tensor;
+            auto& tensor = executor->args->inputs.extTensors[idx];
+            auto& rt2Tensor = tensor.rt2Tensor;
             OP_LOGI("Op %s update input[%zu], addr is %p.", executor->opType, idx, addr);
             NNOPBASE_ASSERT_OK_RETVAL(rt2Tensor.MutableTensorData().SetAddr(addr, nullptr));
+            // 非连续输入会被拷贝到连续workspace，OOM扩展段必须按view大小登记合法范围。
+            tensor.storageShape = rt2Tensor.GetOriginShape();
         }
     }
 
