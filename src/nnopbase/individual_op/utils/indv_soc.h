@@ -37,7 +37,7 @@ constexpr uint32_t SOC_VERSION_ASCEND310P = 5U;
 constexpr uint32_t SOC_VERSION_ASCEND310B = 6U;
 constexpr uint32_t SOC_VERSION_ASCEND610Lite = 8U;
 constexpr uint32_t SOC_VERSION_ASCEND960DT = 13U;
-constexpr uint32_t SOC_VERSION_ASCEND960PR = 17U;
+constexpr uint32_t SOC_VERSION_ASCEND960PR = 21U;
 constexpr uint32_t SOC_VERSION_ASCEND350 = 16U;
 constexpr uint32_t SOC_VERSION_INVALID = 99U;
 class IndvSoc {
