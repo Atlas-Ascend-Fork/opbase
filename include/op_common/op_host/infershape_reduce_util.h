@@ -36,7 +36,11 @@ ge::graphStatus ReduceDimsWithKeepDims(const gert::Shape* xShape, const T* axesD
     dimNum = isScalar ? 1 : dimNum;
     *outputShape = *xShape;
     for (int32_t i = 0; i < axesSize; i++) {
-        OP_CHECK_IF((!CheckAxisBounds<T, T>(dimNum, axesDims[i])), OP_LOGE("reduce", "axesDims is invalid"),
+        OP_CHECK_IF((!CheckAxisBounds<T, T>(dimNum, axesDims[i])),
+                    OP_LOGE_FOR_INVALID_VALUE_WITH_REASON("reduce", "axes", std::to_string(axesDims[i]).c_str(),
+                                                          "axes is out of range [" +
+                                                              std::to_string(-static_cast<int64_t>(dimNum)) + ", " +
+                                                              std::to_string(static_cast<int64_t>(dimNum) - 1) + "]"),
                     return ge::GRAPH_FAILED);
         if (isScalar) {
             // no need to update output shape, when input is scalar
@@ -62,7 +66,11 @@ ge::graphStatus ReduceDimsWithoutKeepDims(const gert::Shape* xShape, const T* ax
     for (T j = 0; j < dimNum; j++) {
         bool reduceFlag = false;
         for (int32_t i = 0; i < axesSize; i++) {
-            OP_CHECK_IF((!CheckAxisBounds<T, T>(dimNum, axesDims[i])), OP_LOGE("reduce", "axesDims is invalid"),
+            OP_CHECK_IF((!CheckAxisBounds<T, T>(dimNum, axesDims[i])),
+                        OP_LOGE_FOR_INVALID_VALUE_WITH_REASON(
+                            "reduce", "axes", std::to_string(axesDims[i]).c_str(),
+                            "axes is out of range [" + std::to_string(-static_cast<int64_t>(dimNum)) + ", " +
+                                std::to_string(static_cast<int64_t>(dimNum) - 1) + "]"),
                         return ge::GRAPH_FAILED);
             T dim = axesDims[i] < 0 ? axesDims[i] + dimNum : axesDims[i];
             if (dim == j) {
