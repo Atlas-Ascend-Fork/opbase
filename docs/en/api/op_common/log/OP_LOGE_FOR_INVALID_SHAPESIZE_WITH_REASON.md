@@ -18,7 +18,7 @@ OP_LOGE_FOR_INVALID_SHAPESIZE_WITH_REASON(entityName, paramName, incorrectSize, 
 | --- | --- | --- |
 | entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
 | paramName | Input | Parameter name. Supported types: const char* and std::string. |
-| incorrectSize | Input | Actual shape size (total number of elements). Supported types: const char* and std::string. |
+| incorrectSize | Input | String representation of the actual shape size, for example, "144" (total number of elements) or "[144,144,1]" (shape). Supported types: const char* and std::string. |
 | reason | Input | Error reason. Supported types: const char* and std::string. |
 
 ## Return Values

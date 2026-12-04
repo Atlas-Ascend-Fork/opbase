@@ -17,7 +17,7 @@ OP_LOGE_FOR_INVALID_VALUE(entityName, paramName, incorrectValue, correctValue)
 | entityName | 输入 | 算子名称或aclnn接口名称，支持const char*或std::string类型。 |
 | paramName | 输入 | 参数名称，支持const char*或std::string类型。 |
 | incorrectValue | 输入 | 实际参数值，支持const char*或std::string类型。 |
-| correctValue | 输入 | 预期参数值，支持const char*或std::string类型。 |
+| correctValue | 输入 | 预期参数值，支持const char*或std::string类型。可传具体值或约束描述（如"in range of [1, 16]"）。 |
 
 ## 返回值说明
 

@@ -8,9 +8,9 @@
 
 ```cpp
 template <typename T>
-auto CeilDiv(T x, T y) -> typename std::enable_if<std::is_signed<T>::value, T>::type
+auto CeilDiv(T x, T y) -> typename std::enable_if<std::is_signed<T>::value, T>::type;
 template <typename T>
-auto CeilDiv(T x, T y) -> typename std::enable_if<std::is_unsigned<T>::value, T>::type
+auto CeilDiv(T x, T y) -> typename std::enable_if<std::is_unsigned<T>::value, T>::type;
 ```
 
 ## 参数说明

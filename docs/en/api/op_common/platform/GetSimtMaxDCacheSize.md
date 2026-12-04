@@ -21,7 +21,7 @@ uint32_t GetSimtMaxDCacheSize([[maybe_unused]] const T *context)
 
 ## Return Values
 
-uint32\_t: Returns the maximum SIMT DCache size of the platform (currently 128 \* 1024B = 131,072 bytes).
+uint32\_t: Returns the maximum SIMT DCache size of the platform (currently 128 \* 1024 bytes = 131,072 bytes).
 
 ## Constraints
 

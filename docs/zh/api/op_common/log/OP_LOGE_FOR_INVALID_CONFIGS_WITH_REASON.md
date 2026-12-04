@@ -16,8 +16,8 @@ OP_LOGE_FOR_INVALID_CONFIGS_WITH_REASON(opName, configFile, items, values, reaso
 | --- | --- | --- |
 | opName | 输入 | 算子名称或aclnn接口名称，支持const char*或std::string类型。 |
 | configFile | 输入 | 配置文件路径，支持const char*或std::string类型。 |
-| items | 输入 | 配置项名称列表，支持const char*或std::string类型。 |
-| values | 输入 | 实际值列表，支持const char*或std::string类型。 |
+| items | 输入 | 配置项名称列表，支持const char*或std::string类型。多个名称以英文逗号分隔，如"block_size, ub_size"。 |
+| values | 输入 | 实际值列表，支持const char*或std::string类型。多个取值以英文逗号分隔，与items中的名称个数相同且按序一一对应。 |
 | reason | 输入 | 错误原因，支持const char*或std::string类型。 |
 
 ## 返回值说明

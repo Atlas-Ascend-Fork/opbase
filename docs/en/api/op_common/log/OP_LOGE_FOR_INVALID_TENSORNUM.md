@@ -19,7 +19,7 @@ OP_LOGE_FOR_INVALID_TENSORNUM(entityName, paramName, incorrectNum, correctNum)
 | entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
 | paramName | Input | Parameter name. Supported types: const char* and std::string. |
 | incorrectNum | Input | Actual tensor count. int64_t type. |
-| correctNum | Input | Expected tensor count. Supported types: const char* and std::string. |
+| correctNum | Input | Description string of the expected tensor quantity, for example, "within the range [1, 950]" or "at least 1". Supported types: const char* and std::string. |
 
 ## Return Values
 

@@ -17,7 +17,7 @@ OP_LOGE_FOR_INVALID_TENSORNUM(entityName, paramName, incorrectNum, correctNum)
 | entityName | 输入 | 算子名称或aclnn接口名称，支持const char*或std::string类型。 |
 | paramName | 输入 | 参数名称，支持const char*或std::string类型。 |
 | incorrectNum | 输入 | 实际张量数量，int64_t类型。 |
-| correctNum | 输入 | 预期张量数量，支持const char*或std::string类型。 |
+| correctNum | 输入 | 预期张量数量的描述字符串，如"within the range [1, 950]"，支持const char*或std::string类型。 |
 
 ## 返回值说明
 

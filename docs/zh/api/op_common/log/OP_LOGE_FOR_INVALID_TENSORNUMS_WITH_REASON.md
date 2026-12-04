@@ -16,7 +16,7 @@ OP_LOGE_FOR_INVALID_TENSORNUMS_WITH_REASON(entityName, paramNames, incorrectNums
 | --- | --- | --- |
 | entityName | 输入 | 算子名称或aclnn接口名称，支持const char*或std::string类型。 |
 | paramNames | 输入 | 参数名称列表，支持const char*或std::string类型。 |
-| incorrectNums | 输入 | 实际张量数量列表，支持const char*或std::string类型。 |
+| incorrectNums | 输入 | 实际张量数量列表，支持const char*或std::string类型。多个数量值拼接入单个字符串，与paramNames中的名称个数相同且按序一一对应。 |
 | reason | 输入 | 错误原因描述，支持const char*或std::string类型。 |
 
 ## 返回值说明
@@ -32,7 +32,7 @@ OP_LOGE_FOR_INVALID_TENSORNUMS_WITH_REASON(entityName, paramNames, incorrectNums
 关键代码示例如下，仅供参考，不支持直接拷贝运行。
 
 ```cpp
-// 预期输出: Parameters lse and go of AttentionUpdate have invalid tensor nums 4 and 4.
+// 预期输出（以sp=2、lseCount=5、goCount=4为例）: Parameters lse and go of AttentionUpdate have invalid tensor nums 5 and 4.
 //          Reason: The number of tensors in input lse and go should be twice the attr sp, where sp is 2.
 if (lseCount != sp * 2 || goCount != sp * 2) {
     std::string numMsg = std::to_string(lseCount) + " and " + std::to_string(goCount);

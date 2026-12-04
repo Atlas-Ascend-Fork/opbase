@@ -18,7 +18,7 @@ OP_LOGE_FOR_INVALID_TENSORNUMS_WITH_REASON(entityName, paramNames, incorrectNums
 | --- | --- | --- |
 | entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
 | paramNames | Input | List of parameter names. Supported types: const char* and std::string. |
-| incorrectNums | Input | List of actual numbers of tensors. Supported types: const char* and std::string. |
+| incorrectNums | Input | List of actual numbers of tensors. Supported types: const char* and std::string. Multiple quantities are concatenated into a single string, in one-to-one correspondence with paramNames. |
 | reason | Input | Error reason. Supported types: const char* and std::string. |
 
 ## Return Values
@@ -34,7 +34,7 @@ None
 The following code is for reference only and should not be copied directly for execution:
 
 ```cpp
-// Expected output: Parameters lse and go of AttentionUpdate have invalid tensor nums 4 and 4.
+// Expected output (take sp=2, lseCount=5, goCount=4 as an example): Parameters lse and go of AttentionUpdate have invalid tensor nums 5 and 4.
 //          Reason: The number of tensors in input lse and go should be twice the attr sp, where sp is 2.
 if (lseCount != sp * 2 || goCount != sp * 2) {
     std::string numMsg = std::to_string(lseCount) + " and " + std::to_string(goCount);

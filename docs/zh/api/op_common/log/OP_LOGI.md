@@ -15,6 +15,7 @@ OP_LOGI(opName, ...)
 | 参数名 | 输入/输出 | 说明 |
 | --- | --- | --- |
 | opName | 输入 | 待打印对象，可以是算子名，表示打印算子信息；也可以是某个函数名，表示打印函数内相关信息。支持const char*或std::string类型。 |
+| ... | 输入 | 格式化字符串及其对应的可变参数，格式与printf一致，即原型中除opName以外的部分，如"%ld and %ld cannot broadcast!", dim1, dim2。 |
 
 ## 返回值说明
 

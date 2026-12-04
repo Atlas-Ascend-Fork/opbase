@@ -15,7 +15,7 @@ OP_LOGE_FOR_INVALID_DTYPES_WITH_REASON(entityName, paramNames, incorrectDtypes, 
 | 参数名 | 输入/输出 | 说明 |
 | --- | --- | --- |
 | entityName | 输入 | 算子名称或aclnn接口名称，支持const char*或std::string类型。 |
-| paramNames | 输入 | 参数名称列表，支持const char*或std::string类型。 |
+| paramNames | 输入 | 参数名称列表，支持const char*或std::string类型。多个名称拼接入单个字符串，写法自定义（如"x and y"）。 |
 | incorrectDtypes | 输入 | 实际数据类型列表，支持const char*或std::string类型。 |
 | reason | 输入 | 错误原因描述，支持const char*或std::string类型。 |
 

@@ -19,7 +19,7 @@ OP_LOGE_FOR_INVALID_VALUE(entityName, paramName, incorrectValue, correctValue)
 | entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
 | paramName | Input | Parameter name. Supported types: const char* and std::string. |
 | incorrectValue | Input | Actual parameter value. Supported types: const char* and std::string. |
-| correctValue | Input | Expected parameter value. Supported types: const char* and std::string. |
+| correctValue | Input | Expected parameter value. Supported types: const char* and std::string. Either a specific value or a constraint description (for example, "in range of [1, 16]") can be passed. |
 
 ## Return Values
 

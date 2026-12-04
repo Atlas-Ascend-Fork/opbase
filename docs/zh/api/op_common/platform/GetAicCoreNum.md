@@ -30,5 +30,5 @@ uint32_t GetAicCoreNum(const T *context)
 关键代码示例如下，仅供参考，不支持直接拷贝运行。
 
 ```cpp
-compileInfo->vectorCoreNum = GetAicCoreNum(context_);
+compileInfo->aicCoreNum = GetAicCoreNum(context_);
 ```

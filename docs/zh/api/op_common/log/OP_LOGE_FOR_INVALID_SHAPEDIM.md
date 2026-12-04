@@ -17,7 +17,7 @@ OP_LOGE_FOR_INVALID_SHAPEDIM(entityName, paramName, incorrectDim, correctDim)
 | entityName | 输入 | 算子名称或aclnn接口名称，支持const char*或std::string类型。 |
 | paramName | 输入 | 参数名称，支持const char*或std::string类型。 |
 | incorrectDim | 输入 | 实际维度（如"3D"），支持const char*或std::string类型。 |
-| correctDim | 输入 | 预期维度（如"4D"），支持const char*或std::string类型。 |
+| correctDim | 输入 | 预期维度的描述字符串，如"4D"或"less than or equal to 4"，支持const char*或std::string类型。 |
 
 ## 返回值说明
 

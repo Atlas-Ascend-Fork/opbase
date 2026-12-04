@@ -28,7 +28,7 @@ ge::graphStatus InferShape4Broadcast(gert::InferShapeContext* context, size_t in
 The return type is `ge::graphStatus`:
 
 - ge::GRAPH\_SUCCESS: `InferShape` succeeded.
-- ge::GRAPH\_FAIL: `InferShape` failed.
+- ge::GRAPH_FAILED: `InferShape` failed.
 
 ## Constraints
 

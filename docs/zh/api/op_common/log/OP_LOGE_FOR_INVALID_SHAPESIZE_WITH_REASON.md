@@ -16,7 +16,7 @@ OP_LOGE_FOR_INVALID_SHAPESIZE_WITH_REASON(entityName, paramName, incorrectSize, 
 | --- | --- | --- |
 | entityName | 输入 | 算子名称或aclnn接口名称，支持const char*或std::string类型。 |
 | paramName | 输入 | 参数名称，支持const char*或std::string类型。 |
-| incorrectSize | 输入 | 实际形状大小（总元素数），支持const char*或std::string类型。 |
+| incorrectSize | 输入 | 实际shape size信息的字符串表示，如总元素数"144"或形状"[144,144,1]"，支持const char*或std::string类型。 |
 | reason | 输入 | 错误原因描述，支持const char*或std::string类型。 |
 
 ## 返回值说明

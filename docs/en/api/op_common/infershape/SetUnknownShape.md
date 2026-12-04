@@ -4,7 +4,7 @@
 
 ## Function
 
-Sets the input tensor shape to a known rank and marks each dimension length as unknown in graph mode.
+Sets the rank of the specified shape and marks each dimension length as unknown in graph mode (commonly used to set an output shape to unknown).
 
 ## Prototype
 

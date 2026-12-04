@@ -19,7 +19,7 @@ OP_LOGE_FOR_INVALID_FORMAT(entityName, paramName, incorrectFormat, correctFormat
 | entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
 | paramName | Input | Parameter name. Supported types: const char* and std::string. |
 | incorrectFormat | Input | Actual format (for example, "NHWC"). Supported types: const char* and std::string. |
-| correctFormat | Input | Expected format (for example, "NCHW"). Supported types: const char* and std::string. |
+| correctFormat | Input | Expected format (for example, "NCHW"). Supported types: const char* and std::string. To describe multiple formats, concatenate them into a single string. |
 
 ## Return Values
 
