@@ -9,6 +9,7 @@
  */
 #include "cpu_kernel_cache.h"
 
+#include <cinttypes>
 #include <climits>
 
 #include "aicpu_engine_struct.h"
@@ -79,9 +80,8 @@ uint32_t CpuKernelCache::UpdateFWKOutputShape(ExtInfoMsg& ext_info_msg, const Cp
         auto shape = output->GetTensorShape();
         KERNEL_CHECK_NULLPTR(shape, KERNEL_STATUS_PARAM_INVALID, "Get output[%u] shape failed.", it->first)
         RuntimeTensorDesc* tensor_desc = reinterpret_cast<RuntimeTensorDesc*>(static_cast<uintptr_t>(it->second));
-        KERNEL_CHECK_FALSE(
-            (shape->GetDims() <= kMaxDimSize), KERNEL_STATUS_PARAM_INVALID,
-            "Max shape size[32], but got output[%u] shape size[%d]", it->first, shape->GetDims())
+        KERNEL_CHECK_FALSE((shape->GetDims() <= kMaxDimSize), KERNEL_STATUS_PARAM_INVALID,
+                           "Max shape size[32], but got output[%u] shape size[%d]", it->first, shape->GetDims())
         tensor_desc->shape[0] = shape->GetDims();
         tensor_desc->original_shape[0] = shape->GetDims();
         for (int32_t index = 0; index < shape->GetDims(); ++index) {
@@ -95,8 +95,8 @@ uint32_t CpuKernelCache::UpdateFWKOutputShape(ExtInfoMsg& ext_info_msg, const Cp
 /*
  * get shape information from framework.
  */
-void CpuKernelCache::GetDimsFromShapeAndType(
-    const FWKAdapter::ShapeAndType* shape_and_type, std::vector<int64_t>& dims) const
+void CpuKernelCache::GetDimsFromShapeAndType(const FWKAdapter::ShapeAndType* shape_and_type,
+                                             std::vector<int64_t>& dims) const
 {
     for (uint32_t index = 0; index < FWKAdapter::kMaxShapeDims; ++index) {
         // LLONG_MIN for dim end flag
@@ -117,30 +117,28 @@ void CpuKernelCache::GetDimsFromArrays(const int64_t* shape, size_t len, std::ve
     }
 }
 
-uint32_t CpuKernelCache::CheckTensorParam(
-    const std::vector<uint64_t>& io_addrs, ExtInfoMsg& ext_info_msg, CpuKernelContext& ctx) const
+uint32_t CpuKernelCache::CheckTensorParam(const std::vector<uint64_t>& io_addrs, ExtInfoMsg& ext_info_msg,
+                                          CpuKernelContext& ctx) const
 {
     if (io_addrs.size() != ctx.GetInputsSize() + ctx.GetOutputsSize()) {
-        KERNEL_LOG_ERROR(
-            "Addr number[%zu] is not equal to the sum of inputs[%u] and output[%u].", io_addrs.size(),
-            ctx.GetInputsSize(), ctx.GetOutputsSize());
+        KERNEL_LOG_ERROR("Addr number[%zu] is not equal to the sum of inputs[%u] and output[%u].", io_addrs.size(),
+                         ctx.GetInputsSize(), ctx.GetOutputsSize());
         return KERNEL_STATUS_PARAM_INVALID;
     }
 
     if ((ext_info_msg.unknown_shape) && ((ext_info_msg.input_shape_and_type.size() != ctx.GetInputsSize()) ||
                                          (ext_info_msg.output_shape_and_type.size() != ctx.GetOutputsSize()))) {
-        KERNEL_LOG_ERROR(
-            "Input shape_and_type size error, input size[%u], input "
-            "shape_and_type size[%zu], output size[%u], output shape_and_type size[%zu].",
-            ctx.GetInputsSize(), ext_info_msg.input_shape_and_type.size(), ctx.GetOutputsSize(),
-            ext_info_msg.output_shape_and_type.size());
+        KERNEL_LOG_ERROR("Input shape_and_type size error, input size[%u], input "
+                         "shape_and_type size[%zu], output size[%u], output shape_and_type size[%zu].",
+                         ctx.GetInputsSize(), ext_info_msg.input_shape_and_type.size(), ctx.GetOutputsSize(),
+                         ext_info_msg.output_shape_and_type.size());
         return KERNEL_STATUS_PARAM_INVALID;
     }
     return KERNEL_STATUS_OK;
 }
 
-uint32_t CpuKernelCache::UpdateInputTensor(
-    const std::vector<uint64_t>& io_addrs, ExtInfoMsg& ext_info_msg, CpuKernelContext& ctx, size_t& addr_index) const
+uint32_t CpuKernelCache::UpdateInputTensor(const std::vector<uint64_t>& io_addrs, ExtInfoMsg& ext_info_msg,
+                                           CpuKernelContext& ctx, size_t& addr_index) const
 {
     for (size_t i = 0; i < ctx.GetInputsSize(); ++i, ++addr_index) {
         Tensor* input = ctx.Input(static_cast<uint32_t>(i));
@@ -148,12 +146,12 @@ uint32_t CpuKernelCache::UpdateInputTensor(
         auto iter = ext_info_msg.unknown_shape_input_index_addr.find(static_cast<uint32_t>(i));
         if (iter != ext_info_msg.unknown_shape_input_index_addr.end()) {
             iter->second = io_addrs[addr_index];
-            RuntimeTensorDesc* tensor_desc =
-                reinterpret_cast<RuntimeTensorDesc*>(static_cast<uintptr_t>(io_addrs[addr_index]));
+            RuntimeTensorDesc* tensor_desc = reinterpret_cast<RuntimeTensorDesc*>(
+                static_cast<uintptr_t>(io_addrs[addr_index]));
             std::vector<int64_t> dims;
-            KERNEL_CHECK_FALSE(
-                (tensor_desc->shape[0] >= 0 && tensor_desc->shape[0] <= kMaxDimSize), KERNEL_STATUS_PARAM_INVALID,
-                "Max shape size[%ld], but got input[%zu] shape size[%ld]", kMaxDimSize, i, tensor_desc->shape[0])
+            KERNEL_CHECK_FALSE((tensor_desc->shape[0] >= 0 && tensor_desc->shape[0] <= kMaxDimSize),
+                               KERNEL_STATUS_PARAM_INVALID, "Max shape size[%ld], but got input[%zu] shape size[%ld]",
+                               kMaxDimSize, i, tensor_desc->shape[0])
             GetDimsFromArrays(&(tensor_desc->shape[1]), static_cast<size_t>(tensor_desc->shape[0]), dims);
             auto shape = input->GetTensorShape();
             KERNEL_CHECK_NULLPTR(shape, KERNEL_STATUS_PARAM_INVALID, "Get input[%zu] shape failed.", i)
@@ -174,9 +172,8 @@ uint32_t CpuKernelCache::UpdateInputTensor(
         if (io_addrs[addr_index] == 0) {
             continue;
         }
-        KERNEL_CHECK_FALSE(
-            (input->NumElements() >= 0), KERNEL_STATUS_PARAM_INVALID,
-            "Input[%zu] data elements number must be >= 0, got size[%ld].", i, input->NumElements());
+        KERNEL_CHECK_FALSE((input->NumElements() >= 0), KERNEL_STATUS_PARAM_INVALID,
+                           "Input[%zu] data elements number must be >= 0, got size[%ld].", i, input->NumElements());
         input->SetDataSize(std::max(uint64_t(0), static_cast<uint64_t>(input->CalcDataSizeByShape())));
     }
     return KERNEL_STATUS_OK;
@@ -185,8 +182,8 @@ uint32_t CpuKernelCache::UpdateInputTensor(
 /*
  * update tensor information.
  */
-uint32_t CpuKernelCache::UpdateTensor(
-    const std::vector<uint64_t>& io_addrs, ExtInfoMsg& ext_info_msg, CpuKernelContext& ctx) const
+uint32_t CpuKernelCache::UpdateTensor(const std::vector<uint64_t>& io_addrs, ExtInfoMsg& ext_info_msg,
+                                      CpuKernelContext& ctx) const
 {
     KERNEL_CHECK_RET(CheckTensorParam(io_addrs, ext_info_msg, ctx) != KERNEL_STATUS_OK, KERNEL_STATUS_PARAM_INVALID);
 
@@ -202,8 +199,8 @@ uint32_t CpuKernelCache::UpdateTensor(
         auto iter = ext_info_msg.unknown_shape_output_index_addr.find(static_cast<uint32_t>(i));
         if (iter != ext_info_msg.unknown_shape_output_index_addr.end()) {
             iter->second = io_addrs[addr_index];
-            RuntimeTensorDesc* tensor_desc =
-                reinterpret_cast<RuntimeTensorDesc*>(static_cast<uintptr_t>(io_addrs[addr_index]));
+            RuntimeTensorDesc* tensor_desc = reinterpret_cast<RuntimeTensorDesc*>(
+                static_cast<uintptr_t>(io_addrs[addr_index]));
             output->SetData(reinterpret_cast<void*>(static_cast<uintptr_t>(tensor_desc->data_addr)));
         } else {
             output->SetData(reinterpret_cast<void*>(static_cast<uintptr_t>(io_addrs[addr_index])));
@@ -217,11 +214,11 @@ uint32_t CpuKernelCache::UpdateTensor(
             shape->SetDimSizes(dims);
         }
 
-        KERNEL_CHECK_FALSE(
-            (ext_info_msg.unknown_shape || (!no_tiling) || (output->NumElements() >= 0)), KERNEL_STATUS_PARAM_INVALID,
-            "Output[%zu] data elements number must be >= 0 "
-            "when known shape, got size[%ld].",
-            i, output->NumElements());
+        KERNEL_CHECK_FALSE((ext_info_msg.unknown_shape || (!no_tiling) || (output->NumElements() >= 0)),
+                           KERNEL_STATUS_PARAM_INVALID,
+                           "Output[%zu] data elements number must be >= 0 "
+                           "when known shape, got size[%ld].",
+                           i, output->NumElements());
         output->SetDataSize(std::max(uint64_t(0), static_cast<uint64_t>(output->CalcDataSizeByShape())));
     }
     return KERNEL_STATUS_OK;
@@ -233,10 +230,9 @@ uint32_t CpuKernelCache::UpdateTensor(
 uint32_t CpuKernelCache::ParseExtShapeType(const FWKAdapter::ExtInfo* ext_info, bool& unknown_shape) const
 {
     if (ext_info->infoLen != sizeof(int32_t)) {
-        KERNEL_LOG_ERROR(
-            "Parse extend shape type failed, as info length must be [%zu], but got "
-            "[%u].",
-            sizeof(int32_t), ext_info->infoLen);
+        KERNEL_LOG_ERROR("Parse extend shape type failed, as info length must be [%zu], but got "
+                         "[%u].",
+                         sizeof(int32_t), ext_info->infoLen);
         return KERNEL_STATUS_PARAM_INVALID;
     }
 
@@ -248,8 +244,8 @@ uint32_t CpuKernelCache::ParseExtShapeType(const FWKAdapter::ExtInfo* ext_info, 
 /*
  * parse extend tensor shape and types information.
  */
-uint32_t CpuKernelCache::ParseExtShapeAndType(
-    bool unknown_shape, FWKAdapter::ExtInfo* ext_info, std::vector<FWKAdapter::ShapeAndType*>& shape_and_type) const
+uint32_t CpuKernelCache::ParseExtShapeAndType(bool unknown_shape, FWKAdapter::ExtInfo* ext_info,
+                                              std::vector<FWKAdapter::ShapeAndType*>& shape_and_type) const
 {
     if (!unknown_shape) {
         return KERNEL_STATUS_OK;
@@ -258,10 +254,9 @@ uint32_t CpuKernelCache::ParseExtShapeAndType(
     KERNEL_LOG_INFO("Parse extend shape and type, size[%u].", size);
     uint32_t check = (ext_info->infoLen) % sizeof(FWKAdapter::ShapeAndType);
     if (check != 0) {
-        KERNEL_LOG_ERROR(
-            "Parse extend info length[%u] failed, must be integer multiple of the "
-            "[%zu].",
-            ext_info->infoLen, sizeof(FWKAdapter::ShapeAndType));
+        KERNEL_LOG_ERROR("Parse extend info length[%u] failed, must be integer multiple of the "
+                         "[%zu].",
+                         ext_info->infoLen, sizeof(FWKAdapter::ShapeAndType));
         return KERNEL_STATUS_PARAM_INVALID;
     }
 
@@ -281,10 +276,9 @@ uint32_t CpuKernelCache::ParseExtSessionInfo(FWKAdapter::ExtInfo* ext_info, uint
     KERNEL_LOG_INFO("Parse extend session info");
     auto need_len = sizeof(SessionInfo);
     if (ext_info->infoLen != need_len) {
-        KERNEL_LOG_ERROR(
-            "Parse extend session info failed, as info length must be "
-            "[%zu], but got [%u].",
-            sizeof(SessionInfo), ext_info->infoLen);
+        KERNEL_LOG_ERROR("Parse extend session info failed, as info length must be "
+                         "[%zu], but got [%u].",
+                         sizeof(SessionInfo), ext_info->infoLen);
         return KERNEL_STATUS_PARAM_INVALID;
     }
 
@@ -304,10 +298,9 @@ bool CpuKernelCache::GetBitStatus(uint64_t num, uint64_t pos) const { return ((n
 uint32_t CpuKernelCache::ParseExtBitMap(const FWKAdapter::ExtInfo* ext_info, bool& unknown_shape) const
 {
     if (ext_info->infoLen != sizeof(int64_t)) {
-        KERNEL_LOG_ERROR(
-            "Parse extend bitmap failed, as info length must be [%zu], but got "
-            "[%u].",
-            sizeof(int64_t), ext_info->infoLen);
+        KERNEL_LOG_ERROR("Parse extend bitmap failed, as info length must be [%zu], but got "
+                         "[%u].",
+                         sizeof(int64_t), ext_info->infoLen);
         return KERNEL_STATUS_PARAM_INVALID;
     }
 
@@ -320,14 +313,13 @@ uint32_t CpuKernelCache::ParseExtBitMap(const FWKAdapter::ExtInfo* ext_info, boo
 /*
  * parse topictype 16bit devicetype information.
  */
-uint32_t CpuKernelCache::ParseExtTopicTypeDeviceType(
-    const FWKAdapter::ExtInfo* ext_info, bool& devicetype_host_flag) const
+uint32_t CpuKernelCache::ParseExtTopicTypeDeviceType(const FWKAdapter::ExtInfo* ext_info,
+                                                     bool& devicetype_host_flag) const
 {
     if (ext_info->infoLen != sizeof(uint32_t)) {
-        KERNEL_LOG_ERROR(
-            "Parse extend topictype failed, as info length must be [%zu], but got "
-            "[%u].",
-            sizeof(uint32_t), ext_info->infoLen);
+        KERNEL_LOG_ERROR("Parse extend topictype failed, as info length must be [%zu], but got "
+                         "[%u].",
+                         sizeof(uint32_t), ext_info->infoLen);
         return KERNEL_STATUS_PARAM_INVALID;
     }
 
@@ -341,9 +333,8 @@ uint32_t CpuKernelCache::ParseExtTopicTypeDeviceType(
 uint32_t CpuKernelCache::ParseAsyncWait(FWKAdapter::ExtInfo* ext_info, uint8_t& wait_type, uint32_t& wait_id) const
 {
     if (ext_info->infoLen != sizeof(FWKAdapter::AsyncWait)) {
-        KERNEL_LOG_ERROR(
-            "Parse extend async wait failed, as info length must be [%zu], but got [%u].",
-            sizeof(FWKAdapter::AsyncWait), ext_info->infoLen);
+        KERNEL_LOG_ERROR("Parse extend async wait failed, as info length must be [%zu], but got [%u].",
+                         sizeof(FWKAdapter::AsyncWait), ext_info->infoLen);
         return KERNEL_STATUS_PARAM_INVALID;
     }
     FWKAdapter::AsyncWait* async_info = reinterpret_cast<FWKAdapter::AsyncWait*>(ext_info->infoMsg);
@@ -353,14 +344,13 @@ uint32_t CpuKernelCache::ParseAsyncWait(FWKAdapter::ExtInfo* ext_info, uint8_t& 
     return KERNEL_STATUS_OK;
 }
 
-uint32_t CpuKernelCache::ParseExtUnknownShapeIndex(
-    FWKAdapter::ExtInfo* ext_info, std::map<uint32_t, uint64_t>& unknown_shape_index_addr) const
+uint32_t CpuKernelCache::ParseExtUnknownShapeIndex(FWKAdapter::ExtInfo* ext_info,
+                                                   std::map<uint32_t, uint64_t>& unknown_shape_index_addr) const
 {
     if (ext_info->infoLen % sizeof(uint32_t) != 0) {
-        KERNEL_LOG_ERROR(
-            "Parse unknown shape index extend info length[%u] failed, must be "
-            "integer multiple of the [%zu].",
-            ext_info->infoLen, sizeof(uint32_t));
+        KERNEL_LOG_ERROR("Parse unknown shape index extend info length[%u] failed, must be "
+                         "integer multiple of the [%zu].",
+                         ext_info->infoLen, sizeof(uint32_t));
         return KERNEL_STATUS_PARAM_INVALID;
     }
     uint32_t size = ext_info->infoLen / sizeof(uint32_t);
@@ -372,14 +362,13 @@ uint32_t CpuKernelCache::ParseExtUnknownShapeIndex(
     return KERNEL_STATUS_OK;
 }
 
-uint32_t CpuKernelCache::ParseExtWorkSpaceInfo(
-    FWKAdapter::ExtInfo* ext_info, uint64_t& workspace_size, uint64_t& workspace_addr) const
+uint32_t CpuKernelCache::ParseExtWorkSpaceInfo(FWKAdapter::ExtInfo* ext_info, uint64_t& workspace_size,
+                                               uint64_t& workspace_addr) const
 {
     if (ext_info->infoLen != sizeof(FWKAdapter::WorkSpaceInfo)) {
-        KERNEL_LOG_ERROR(
-            "Parse extend workspace_size info failed, as info length must be "
-            "[%zu], but got [%u].",
-            sizeof(FWKAdapter::WorkSpaceInfo), ext_info->infoLen);
+        KERNEL_LOG_ERROR("Parse extend workspace_size info failed, as info length must be "
+                         "[%zu], but got [%u].",
+                         sizeof(FWKAdapter::WorkSpaceInfo), ext_info->infoLen);
         return KERNEL_STATUS_PARAM_INVALID;
     }
     FWKAdapter::WorkSpaceInfo* workspace_info = reinterpret_cast<FWKAdapter::WorkSpaceInfo*>(ext_info->infoMsg);
@@ -402,10 +391,9 @@ uint32_t CpuKernelCache::ParseExtMsg(AicpuParamHead* param_head, ExtInfoMsg& ext
     while (offset + sizeof(FWKAdapter::ExtInfo) <= param_head->extInfoLength) {
         ext_info = reinterpret_cast<FWKAdapter::ExtInfo*>(ext_info_addr + offset);
         if (ext_info == nullptr) {
-            KERNEL_LOG_ERROR(
-                "Extend info is nullptr, extInfo length[%u], extend info addr[%ld], "
-                "offset[%u].",
-                param_head->extInfoLength, param_head->extInfoAddr, offset);
+            KERNEL_LOG_ERROR("Extend info is nullptr, extInfo length[%u], extend info addr[%ld], "
+                             "offset[%u].",
+                             param_head->extInfoLength, param_head->extInfoAddr, offset);
             return KERNEL_STATUS_PARAM_INVALID;
         }
 
@@ -432,12 +420,11 @@ uint32_t CpuKernelCache::ParseExtMsg(AicpuParamHead* param_head, ExtInfoMsg& ext
                 break;
             case FWKAdapter::FWK_ADPT_EXT_ASYNCWAIT: {
                 ret = ParseAsyncWait(ext_info, ext_info_msg.wait_type, ext_info_msg.wait_id);
-                bool flag =
-                    ((ret == KERNEL_STATUS_OK) &&
-                     (ext_info_msg.wait_type !=
-                      static_cast<uint8_t>(FWKAdapter::FWKExtWaitType::FWK_ADPT_WAIT_TYPE_NULL)) &&
-                     (ext_info_msg.wait_type !=
-                      static_cast<uint8_t>(FWKAdapter::FWKExtWaitType::FWK_ADPT_WAIT_TYPE_INVALID)));
+                bool flag = ((ret == KERNEL_STATUS_OK) &&
+                             (ext_info_msg.wait_type !=
+                              static_cast<uint8_t>(FWKAdapter::FWKExtWaitType::FWK_ADPT_WAIT_TYPE_NULL)) &&
+                             (ext_info_msg.wait_type !=
+                              static_cast<uint8_t>(FWKAdapter::FWKExtWaitType::FWK_ADPT_WAIT_TYPE_INVALID)));
                 if (flag) {
                     ext_info_msg.async_flag = true;
                 }
@@ -472,8 +459,8 @@ uint32_t CpuKernelCache::ParseExtMsg(AicpuParamHead* param_head, ExtInfoMsg& ext
 /*
  * parse io address.
  */
-uint32_t CpuKernelCache::ParseIoAddr(
-    AicpuParamHead* param_head, std::vector<uint64_t>& io_addrs, char*& nodedef, uint32_t& nodedef_len) const
+uint32_t CpuKernelCache::ParseIoAddr(AicpuParamHead* param_head, std::vector<uint64_t>& io_addrs, char*& nodedef,
+                                     uint32_t& nodedef_len) const
 {
     auto param_base = reinterpret_cast<char*>(param_head);
     char* extend_param_base = param_base + sizeof(AicpuParamHead);
@@ -482,10 +469,9 @@ uint32_t CpuKernelCache::ParseIoAddr(
     if (param_head->ioAddrNum > 0) {
         uint32_t addr_len = static_cast<uint32_t>(param_head->ioAddrNum * sizeof(uint64_t));
         if (extend_param_len < addr_len) {
-            KERNEL_LOG_ERROR(
-                "Extend param is not enough for io addr, ioAddrNum[%u], "
-                "extend_param_len[%u].",
-                param_head->ioAddrNum, extend_param_len);
+            KERNEL_LOG_ERROR("Extend param is not enough for io addr, ioAddrNum[%u], "
+                             "extend_param_len[%u].",
+                             param_head->ioAddrNum, extend_param_len);
             return KERNEL_STATUS_PARAM_INVALID;
         }
 
@@ -498,10 +484,9 @@ uint32_t CpuKernelCache::ParseIoAddr(
     }
 
     if (extend_param_len < sizeof(uint32_t)) {
-        KERNEL_LOG_ERROR(
-            "Extend param is not enough for addr, needLen[%zu], "
-            "extend_param_len[%u].",
-            sizeof(uint32_t), extend_param_len);
+        KERNEL_LOG_ERROR("Extend param is not enough for addr, needLen[%zu], "
+                         "extend_param_len[%u].",
+                         sizeof(uint32_t), extend_param_len);
         return KERNEL_STATUS_PARAM_INVALID;
     }
 
@@ -515,9 +500,9 @@ uint32_t CpuKernelCache::ParseIoAddr(
 /*
  * get cpu kernel context from cache
  */
-std::shared_ptr<CpuKernelContext> CpuKernelCache::GetCpuKernelContext(
-    std::shared_ptr<ExtInfoMsg> ext_info_msg, const char* nodedef, uint32_t nodedef_len,
-    std::shared_ptr<NodeDef>& nodedef_proto)
+std::shared_ptr<CpuKernelContext> CpuKernelCache::GetCpuKernelContext(std::shared_ptr<ExtInfoMsg> ext_info_msg,
+                                                                      const char* nodedef, uint32_t nodedef_len,
+                                                                      std::shared_ptr<NodeDef>& nodedef_proto)
 {
     std::shared_ptr<CpuKernelContext> ctx = nullptr;
     bool has_sess_info = ext_info_msg->has_sess_info;
@@ -527,11 +512,11 @@ std::shared_ptr<CpuKernelContext> CpuKernelCache::GetCpuKernelContext(
         auto cache = GetCache(ext_kernel_id);
         if (cache != nullptr) {
             if (ext_info_msg->workspace_size > 0UL) {
-                CpuKernelUtils::UpdateCustWorkSpaceInfo(
-                    cache->context.get(), ext_info_msg->workspace_size, ext_info_msg->workspace_addr);
+                CpuKernelUtils::UpdateCustWorkSpaceInfo(cache->context.get(), ext_info_msg->workspace_size,
+                                                        ext_info_msg->workspace_addr);
             }
-            KERNEL_LOG_DEBUG(
-                "get cache success, workspace addr=%ld.", ext_info_msg->workspace_addr, ext_info_msg->workspace_size);
+            KERNEL_LOG_DEBUG("get cache success, workspace addr=0x%" PRIx64 ", workspace size=%" PRIu64 " bytes.",
+                             ext_info_msg->workspace_addr, ext_info_msg->workspace_size);
             nodedef_proto = cache->proto;
             return cache->context;
         }
@@ -568,8 +553,8 @@ std::shared_ptr<CpuKernelContext> CpuKernelCache::GetCpuKernelContext(
 
     if (ext_info_msg->workspace_size > 0UL) {
         CpuKernelUtils::UpdateCustWorkSpaceInfo(ctx.get(), ext_info_msg->workspace_size, ext_info_msg->workspace_addr);
-        KERNEL_LOG_DEBUG(
-            "workspace addr=%ld, workspace size is [%lu].", ext_info_msg->workspace_addr, ext_info_msg->workspace_size);
+        KERNEL_LOG_DEBUG("workspace addr=%ld, workspace size is [%lu].", ext_info_msg->workspace_addr,
+                         ext_info_msg->workspace_size);
     }
 
     if (has_sess_info) {
@@ -587,9 +572,8 @@ std::shared_ptr<CpuKernelContext> CpuKernelCache::GetCpuKernelContext(
 /*
  * parse io addrs and ext info from kernel param.
  */
-int32_t CpuKernelCache::ParseRunKernelParam(
-    void* param, std::vector<uint64_t>& io_addrs, char*& node_def, uint32_t& node_def_len,
-    std::shared_ptr<ExtInfoMsg>& ext_info_msg) const
+int32_t CpuKernelCache::ParseRunKernelParam(void* param, std::vector<uint64_t>& io_addrs, char*& node_def,
+                                            uint32_t& node_def_len, std::shared_ptr<ExtInfoMsg>& ext_info_msg) const
 {
     AicpuParamHead* param_head = static_cast<AicpuParamHead*>(param);
     uint32_t ret = ParseIoAddr(param_head, io_addrs, node_def, node_def_len);
@@ -623,12 +607,13 @@ uint32_t CpuKernelCache::DispatchCpuKernel(const std::shared_ptr<CpuKernelContex
             (void)nodedef_proto;
             return UpdateFWKOutputShape(*ext_info_msg, *ctx);
         };
-        return hit_v2 ? CpuKernelRegister::Instance().RunCpuKernelAsyncV2(
-                            *ctx, ext_info_msg->wait_type, ext_info_msg->wait_id, cb) :
-                        CpuKernelRegister::Instance().RunCpuKernelAsync(
-                            *ctx, ext_info_msg->wait_type, ext_info_msg->wait_id, cb);
+        return hit_v2 ? CpuKernelRegister::Instance().RunCpuKernelAsyncV2(*ctx, ext_info_msg->wait_type,
+                                                                          ext_info_msg->wait_id, cb) :
+                        CpuKernelRegister::Instance().RunCpuKernelAsync(*ctx, ext_info_msg->wait_type,
+                                                                        ext_info_msg->wait_id, cb);
     }
-    return hit_v2 ? CpuKernelRegister::Instance().RunCpuKernelV2(*ctx) : CpuKernelRegister::Instance().RunCpuKernel(*ctx);
+    return hit_v2 ? CpuKernelRegister::Instance().RunCpuKernelV2(*ctx) :
+                    CpuKernelRegister::Instance().RunCpuKernel(*ctx);
 }
 
 int32_t CpuKernelCache::RunKernel(void* param)
@@ -644,8 +629,8 @@ int32_t CpuKernelCache::RunKernel(void* param)
 
     std::shared_ptr<NodeDef> node_def_proto = nullptr;
     auto ctx = GetCpuKernelContext(ext_info_msg, node_def, node_def_len, node_def_proto);
-    KERNEL_CHECK_NULLPTR(
-        ctx, static_cast<int32_t>(KERNEL_STATUS_INNER_ERROR), "Get cpu kernel context from buff failed.")
+    KERNEL_CHECK_NULLPTR(ctx, static_cast<int32_t>(KERNEL_STATUS_INNER_ERROR),
+                         "Get cpu kernel context from buff failed.")
 
     uint32_t ret = UpdateTensor(io_addrs, *ext_info_msg, *ctx);
     if (ret != KERNEL_STATUS_OK) {
@@ -689,8 +674,8 @@ int32_t CpuKernelCache::RunCpuKernelWithBlock(void* param, struct BlkDimInfo* bl
 
     std::shared_ptr<NodeDef> node_def_proto = nullptr;
     auto ctx = GetCpuKernelContextWithBlock(ext_info_msg, node_def, node_def_len, node_def_proto, blkdim_info);
-    KERNEL_CHECK_NULLPTR(
-        ctx, static_cast<int32_t>(KERNEL_STATUS_INNER_ERROR), "Get cpu kernel context from buff failed.")
+    KERNEL_CHECK_NULLPTR(ctx, static_cast<int32_t>(KERNEL_STATUS_INNER_ERROR),
+                         "Get cpu kernel context from buff failed.")
 
     uint32_t ret = UpdateTensor(io_addrs, *ext_info_msg, *ctx);
     if (ret != KERNEL_STATUS_OK) {
@@ -712,9 +697,11 @@ int32_t CpuKernelCache::RunCpuKernelWithBlock(void* param, struct BlkDimInfo* bl
 /*
  * get cpu kernel context from cache
  */
-std::shared_ptr<CpuKernelContext> CpuKernelCache::GetCpuKernelContextWithBlock(
-    std::shared_ptr<ExtInfoMsg> ext_info_msg, const char* nodedef, uint32_t nodedef_len,
-    std::shared_ptr<NodeDef>& nodedef_proto, struct BlkDimInfo* blkdim_info)
+std::shared_ptr<CpuKernelContext> CpuKernelCache::GetCpuKernelContextWithBlock(std::shared_ptr<ExtInfoMsg> ext_info_msg,
+                                                                               const char* nodedef,
+                                                                               uint32_t nodedef_len,
+                                                                               std::shared_ptr<NodeDef>& nodedef_proto,
+                                                                               struct BlkDimInfo* blkdim_info)
 {
     std::shared_ptr<CpuKernelContext> ctx = nullptr;
     const uint64_t kernel_id = ext_info_msg->kernel_id;
@@ -729,8 +716,8 @@ std::shared_ptr<CpuKernelContext> CpuKernelCache::GetCpuKernelContextWithBlock(
     }
     std::string str_data(nodedef, nodedef_len);
     nodedef_proto = CpuKernelUtils::CreateNodeDef();
-    KERNEL_CHECK_NULLPTR(
-        nodedef_proto, std::shared_ptr<CpuKernelContext>(nullptr), "Create node def with block info failed.")
+    KERNEL_CHECK_NULLPTR(nodedef_proto, std::shared_ptr<CpuKernelContext>(nullptr),
+                         "Create node def with block info failed.")
     if (!nodedef_proto->ParseFromString(str_data)) {
         return std::shared_ptr<CpuKernelContext>(nullptr);
     }
@@ -743,8 +730,8 @@ std::shared_ptr<CpuKernelContext> CpuKernelCache::GetCpuKernelContextWithBlock(
         auto blockid = CpuKernelUtils::CreateAttrValue();
         blockid->SetInt(blkdim_info->block_id);
         (void)nodedef_proto->AddAttrs("block_id", blockid.get());
-        KERNEL_LOG_INFO(
-            "AddAttrs block info , block_num[%u] block_id[%u].", blkdim_info->block_num, blkdim_info->block_id);
+        KERNEL_LOG_INFO("AddAttrs block info , block_num[%u] block_id[%u].", blkdim_info->block_num,
+                        blkdim_info->block_id);
     }
 
     CpuKernelContext* tmp = new (std::nothrow) CpuKernelContext(DEVICE);
@@ -770,11 +757,10 @@ std::shared_ptr<CpuKernelContext> CpuKernelCache::GetCpuKernelContextWithBlock(
         uint64_t block_workspace_size = blkdim_info->block_id < (blkdim_info->block_num - 1) ?
                                             per_unit :
                                             (ext_info_msg->workspace_size - (per_unit * (blkdim_info->block_num - 1)));
-        CpuKernelUtils::UpdateCustWorkSpaceInfo(
-            ctx.get(), block_workspace_size, ext_info_msg->workspace_addr + start_pos);
-        KERNEL_LOG_DEBUG(
-            "UpdateCustWorkSpaceInfo success, workspace size is [%lu], start_pos is [%lu].", block_workspace_size,
-            start_pos);
+        CpuKernelUtils::UpdateCustWorkSpaceInfo(ctx.get(), block_workspace_size,
+                                                ext_info_msg->workspace_addr + start_pos);
+        KERNEL_LOG_DEBUG("UpdateCustWorkSpaceInfo success, workspace size is [%lu], start_pos is [%lu].",
+                         block_workspace_size, start_pos);
     }
 
     KERNEL_LOG_INFO("Get cpu kernel context success. kernel id[%lu].", kernel_id);

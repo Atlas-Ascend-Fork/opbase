@@ -359,7 +359,7 @@ int32_t BuildInputTensors(const gert::HostCpuOpExecutionContext* ctx, const std:
 int32_t ValidateOutputInstanceNum(const std::string& name, const std::string& type, const size_t instance_num)
 {
     if ((type == kIrOutputRequired) && (instance_num != 1U)) {
-        KERNEL_LOG_WARN("Required output[%s] has instance number[%zu].", name.c_str(), instance_num);
+        KERNEL_LOG_WARN("Required output[%s] expects 1 instance, but got %zu.", name.c_str(), instance_num);
         return -1;
     }
     if ((type != kIrOutputRequired) && (type != kIrOutputDynamic)) {

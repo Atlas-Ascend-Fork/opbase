@@ -177,7 +177,7 @@ AttrValue* CpuKernelContext::GetAttr(std::string name) const
 {
     auto it = attrs_.find(name);
     if (it == attrs_.end()) {
-        KERNEL_LOG_WARN("Attr[%s] is not exist.", name.c_str());
+        KERNEL_LOG_WARN("Attr[%s] does not exist.", name.c_str());
         return nullptr;
     }
 

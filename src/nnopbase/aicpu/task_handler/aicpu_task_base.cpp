@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <atomic>
 #include <array>
+#include <cinttypes>
 #include <exception>
 #include <list>
 #include <limits>
@@ -128,7 +129,7 @@ void AicpuPrintTimeInfo(const char* info, unsigned short startIndex, unsigned sh
         } else {
             time = gAicpuTimeStamp.tp[endIndex].tv_nsec - gAicpuTimeStamp.tp[startIndex].tv_nsec;
         }
-        printf("%s : %f \n", info, time / 1000.0); // 1000.0 for time us
+        printf("%s : %f us\n", info, time / 1000.0);
     }
 }
 
@@ -420,7 +421,7 @@ AicpuTask* AicpuTaskSpace::FindTaskImpl(aclOpExecutor* executor, op::OpArgContex
         OP_LOGI("Do not find %s task, need to create task.", opType_.c_str());
         return nullptr;
     }
-    OP_LOGI("Find %s task success, no need create, cache_size=%lu.", opType_.c_str(),
+    OP_LOGI("Find %s task success, no need create, workspace_bytes=%" PRIu64 ".", opType_.c_str(),
             executor->workspaceDeviceAicpuMem_);
     return task;
 }
@@ -531,8 +532,8 @@ AicpuTask* AicpuCommitTask(const TaskSpaceCtx& taskCache, std::unique_ptr<AicpuT
         taskCache.hashMap[seed].emplace_back(std::move(task));
         IncCachedTaskNum(taskCache.space);
         RegisterCachedTask(taskCache.space, taskCache.hashMap[seed].back().get(), seed);
-        OP_LOGI("Create %s task success, total=%zu, cache_size=%lu.", taskCache.opType.c_str(), cachedTaskNum + 1U,
-                executor->workspaceDeviceAicpuMem_);
+        OP_LOGI("Create %s task success, total=%zu, workspace_bytes=%" PRIu64 ".", taskCache.opType.c_str(),
+                cachedTaskNum + 1U, executor->workspaceDeviceAicpuMem_);
         return taskCache.hashMap[seed].back().get();
     }
     AicpuTask* const overflow = SavePendingOverflowTask(std::move(task));
@@ -540,7 +541,7 @@ AicpuTask* AicpuCommitTask(const TaskSpaceCtx& taskCache, std::unique_ptr<AicpuT
         OP_LOGE(ACLNN_ERR_INNER, "Create %s overflow task failed.", taskCache.opType.c_str());
         return nullptr;
     }
-    OP_LOGI("Create %s task success without cache, cache full: total=%zu, max=%zu, cache_size=%lu.",
+    OP_LOGI("Create %s task success without cache, cache full: total=%zu, max=%zu, workspace_bytes=%" PRIu64 ".",
             taskCache.opType.c_str(), cachedTaskNum, kAicpuCacheLimit, executor->workspaceDeviceAicpuMem_);
     return overflow;
 }
