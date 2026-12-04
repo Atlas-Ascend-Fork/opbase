@@ -137,7 +137,7 @@ If compilation is performed in an environment without internet access, prepare t
 
 ## Local Verification
 
-After the source code package is deployed, execute UT/ST cases through `build.sh` in the project root directory to verify whether the project functions are normal.
+After the source code package is deployed, execute UT cases through `build.sh` in the project root directory to verify whether the project functions are normal.
 
 > **Note**: Executing UT cases depends on the GoogleTest unit test framework. For details, visit the [GoogleTest website](https://google.github.io/googletest/advanced.html#running-a-subset-of-the-tests).
 
