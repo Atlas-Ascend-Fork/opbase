@@ -47,7 +47,9 @@ ge::graphStatus ElewiseTiling(const ElewiseTilingParams& elewiseTilingParams, El
     int64_t dim0 = 1;
     for (uint64_t i = 0; i < elewiseTilingParams.shape.GetDimNum(); i++) {
         OP_CHECK_IF(elewiseTilingParams.shape.GetDim(i) == 0,
-                    OP_LOGE("ElewiseTiling", "elewiseTiling dim can not be 0"), return ge::GRAPH_FAILED);
+                    OP_LOGE_FOR_INVALID_SHAPE_WITH_REASON(
+                        "ElewiseTiling", "input", ToString(elewiseTilingParams.shape).c_str(), "dim can not be 0"),
+                    return ge::GRAPH_FAILED);
         dim0 = dim0 * elewiseTilingParams.shape.GetDim(i);
     }
 
@@ -62,11 +64,17 @@ ge::graphStatus ElewiseTiling(const ElewiseTilingParams& elewiseTilingParams, El
         return ge::GRAPH_FAILED;
     }
 
-    OP_CHECK_IF(elewiseTilingParams.coreNum == 0, OP_LOGE("ElewiseTiling", "coreNum can not be 0"),
+    OP_CHECK_IF(elewiseTilingParams.coreNum == 0,
+                OP_LOGE_FOR_INVALID_VALUE_WITH_REASON("ElewiseTiling", "coreNum",
+                                                      std::to_string(elewiseTilingParams.coreNum).c_str(),
+                                                      "value of vector core num must be greater than 0"),
                 return ge::GRAPH_FAILED);
 
     OP_CHECK_IF(elewiseTilingParams.ubSize < computeParams.extraSize[0],
-                OP_LOGE("ElewiseTiling", "ubSize is smaller than extra size"), return ge::GRAPH_FAILED);
+                OP_LOGE_FOR_INVALID_VALUE_WITH_REASON("ElewiseTiling", "ubSize",
+                                                      std::to_string(elewiseTilingParams.ubSize).c_str(),
+                                                      "ub size must be greater than extra size"),
+                return ge::GRAPH_FAILED);
 
     int64_t coreNum = (dim0 * computeParams.minDtypeBits + MIN_TILING_BITS_SIZE_PER_CORE - 1) /
                       MIN_TILING_BITS_SIZE_PER_CORE;
@@ -80,7 +88,10 @@ ge::graphStatus ElewiseTiling(const ElewiseTilingParams& elewiseTilingParams, El
 
     int64_t maxElemNum = GetMaxElemNum(elewiseTilingParams.ubSize, computeParams);
     int64_t ubFormer = maxElemNum;
-    OP_CHECK_IF(ubFormer == 0, OP_LOGE("ElewiseTiling", "ubFormer can not be 0"), return ge::GRAPH_FAILED);
+    OP_CHECK_IF(ubFormer == 0,
+                OP_LOGE_FOR_INVALID_VALUE_WITH_REASON("ElewiseTiling", "ubFormer", std::to_string(ubFormer).c_str(),
+                                                      "ubFormer must be greater than 0"),
+                return ge::GRAPH_FAILED);
     int64_t ubLoopOfFormerBlock = (blockFormer + ubFormer - 1) / ubFormer;
     int64_t ubLoopOfTailBlock = (blockTail + ubFormer - 1) / ubFormer;
     int64_t ubTailOfFormerBlock = blockFormer - (ubLoopOfFormerBlock - 1) * ubFormer;
@@ -109,15 +120,18 @@ bool IsSameElewiseShape(const gert::Shape& shape1, const gert::Shape& shape2)
     }
 
     if (shape1.GetDimNum() != shape2.GetDimNum()) {
-        OP_LOGE("ElewiseTiling", "elewise shape dim num is not equal, shape1 is %zu, shape2 is %zu", shape1.GetDimNum(),
-                shape2.GetDimNum());
+        OP_LOGE_FOR_INVALID_SHAPEDIMS_WITH_REASON(
+            "ElewiseTiling", "input,output",
+            (std::to_string(shape1.GetDimNum()) + " and " + std::to_string(shape2.GetDimNum())).c_str(),
+            "shape dim num not equal");
         return false;
     }
 
     for (size_t i = 0; i < shape1.GetDimNum(); i++) {
         if (shape1.GetDim(i) != shape2.GetDim(i)) {
-            OP_LOGE("ElewiseTiling", "elewise shape dim %zu not equal, shape1 is %ld, shape2 is %ld", i,
-                    shape1.GetDim(i), shape2.GetDim(i));
+            OP_LOGE_FOR_INVALID_SHAPES_WITH_REASON("ElewiseTiling", "input,output",
+                                                   (ToString(shape1) + " and " + ToString(shape2)).c_str(),
+                                                   "shape dim value not equal");
             return false;
         }
     }
