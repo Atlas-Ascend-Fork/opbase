@@ -1,7 +1,6 @@
 # Common API Return Codes
 
-The below table describes the common return codes. To obtain error messages, call the `aclGetRecentErrMsg` API described in *Runtime APIs*. You can rectify faults based on the error messages or contact technical support.
-
+The below table describes the common return codes. To obtain error messages, obtain the exception information through the [aclGetRecentErrMsg API](https://hiascend.com/en/document/redirect/CannCommunityruntimeapiaclGetRecentErrMsg). You can troubleshoot the problem based on the error message or submit an [issue](https://gitcode.com/cann/opbase/issues).
 **Table 1** Returned status codes
 
 | Error Code| Value| Description|
