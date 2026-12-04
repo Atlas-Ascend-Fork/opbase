@@ -153,7 +153,7 @@ ge::graphStatus ElewiseBaseTiling::GetShapeInfo()
         OP_CHECK_NULL_WITH_CONTEXT(context_, inputShape);
         auto storageShape = inputShape->GetStorageShape();
         if (!IsSameElewiseShape(shape, storageShape)) {
-            OP_LOGE(context_, "Input[%lu] shape is not equal with output shape", i);
+            OP_LOGE_WITHOUT_REPORT(context_, "Input[%lu] shape is not equal with output shape", i);
             return ge::GRAPH_FAILED;
         }
     }
@@ -167,12 +167,12 @@ ge::graphStatus ElewiseBaseTiling::DoTiling4Bits(ElewiseTilingData& elewiseTilin
 {
     auto status = GetPlatformInfo();
     if (status != ge::GRAPH_SUCCESS) {
-        OP_LOGE(context_, "Get platform info failed.");
+        OP_LOGE_WITHOUT_REPORT(context_, "Get platform info failed.");
         return ge::GRAPH_FAILED;
     }
     status = GetShapeInfo<CheckShape>();
     if (status != ge::GRAPH_SUCCESS) {
-        OP_LOGE(context_, "Get shape info failed.");
+        OP_LOGE_WITHOUT_REPORT(context_, "Get shape info failed.");
         return ge::GRAPH_FAILED;
     }
     ComputeParams params;
@@ -184,7 +184,9 @@ ge::graphStatus ElewiseBaseTiling::DoTiling4Bits(ElewiseTilingData& elewiseTilin
     // 合轴
     int64_t dim0 = 1;
     for (uint64_t i = 0; i < shape.GetDimNum(); i++) {
-        OP_CHECK_IF(shape.GetDim(i) == 0, OP_LOGE("ElewiseBaseTiling::DoTiling4Bits", "elewiseTiling dim can not be 0"),
+        OP_CHECK_IF(shape.GetDim(i) == 0,
+                    OP_LOGE_FOR_INVALID_SHAPE_WITH_REASON(context_->GetNodeName(), "input", ToString(shape).c_str(),
+                                                          "dim can not be 0"),
                     return ge::GRAPH_FAILED);
         dim0 = dim0 * shape.GetDim(i);
     }
@@ -198,7 +200,7 @@ ge::graphStatus ElewiseBaseTiling::DoTiling4Bits(ElewiseTilingData& elewiseTilin
     elewiseTilingParams.computeMap = {{0, params}};
     status = ElewiseTiling(elewiseTilingParams, elewiseTilingData);
     if (status != ge::GRAPH_SUCCESS) {
-        OP_LOGE(context_, "Do elewise tiling failed.");
+        OP_LOGE_WITHOUT_REPORT(context_, "Do elewise tiling failed.");
         return ge::GRAPH_FAILED;
     }
     return ge::GRAPH_SUCCESS;
@@ -212,7 +214,7 @@ ge::graphStatus ElewiseBaseTiling::DoTiling4Bits(EleBaseTilingData& eleTilingDat
     ElewiseTilingData elewiseTilingData;
     auto status = DoTiling4Bits<OpDag, CheckShape>(elewiseTilingData, extraSize, extraBufferNum);
     if (status != ge::GRAPH_SUCCESS) {
-        OP_LOGE(context_, "Do elewise tiling failed.");
+        OP_LOGE_WITHOUT_REPORT(context_, "Do elewise tiling failed.");
         return ge::GRAPH_FAILED;
     }
     AdaptEleBaseTilingData(elewiseTilingData, eleTilingData);
@@ -225,12 +227,12 @@ ge::graphStatus ElewiseBaseTiling::DoTiling(ElewiseTilingData& elewiseTilingData
 {
     auto status = GetPlatformInfo();
     if (status != ge::GRAPH_SUCCESS) {
-        OP_LOGE(context_, "Get platform info failed.");
+        OP_LOGE_WITHOUT_REPORT(context_, "Get platform info failed.");
         return ge::GRAPH_FAILED;
     }
     status = GetShapeInfo<CheckShape>();
     if (status != ge::GRAPH_SUCCESS) {
-        OP_LOGE(context_, "Get shape info failed.");
+        OP_LOGE_WITHOUT_REPORT(context_, "Get shape info failed.");
         return ge::GRAPH_FAILED;
     }
     ComputeParams params;
@@ -246,7 +248,7 @@ ge::graphStatus ElewiseBaseTiling::DoTiling(ElewiseTilingData& elewiseTilingData
     elewiseTilingParams.computeMap = {{0, params}};
     status = ElewiseTiling(elewiseTilingParams, elewiseTilingData);
     if (status != ge::GRAPH_SUCCESS) {
-        OP_LOGE(context_, "Do elewise tiling failed.");
+        OP_LOGE_WITHOUT_REPORT(context_, "Do elewise tiling failed.");
         return ge::GRAPH_FAILED;
     }
     return ge::GRAPH_SUCCESS;
@@ -258,7 +260,7 @@ ge::graphStatus ElewiseBaseTiling::DoTiling(EleBaseTilingData& eleTilingData, in
     ElewiseTilingData elewiseTilingData;
     auto status = DoTiling<OpDag, CheckShape>(elewiseTilingData, extraSize, extraBufferNum);
     if (status != ge::GRAPH_SUCCESS) {
-        OP_LOGE(context_, "Do elewise tiling failed.");
+        OP_LOGE_WITHOUT_REPORT(context_, "Do elewise tiling failed.");
         return ge::GRAPH_FAILED;
     }
     AdaptEleBaseTilingData(elewiseTilingData, eleTilingData);
@@ -272,7 +274,7 @@ ge::graphStatus ElewiseBaseTiling::DoTiling(EleBaseTilingData16B& eleTilingData1
     ElewiseTilingData elewiseTilingData;
     auto status = DoTiling<OpDag, CheckShape>(elewiseTilingData, extraSize, extraBufferNum);
     if (status != ge::GRAPH_SUCCESS) {
-        OP_LOGE(context_, "Do elewise tiling failed.");
+        OP_LOGE_WITHOUT_REPORT(context_, "Do elewise tiling failed.");
         return ge::GRAPH_FAILED;
     }
     AdaptEleBaseTilingData16B(elewiseTilingData, eleTilingData16B);
@@ -285,7 +287,7 @@ ge::graphStatus ElewiseBaseTiling::DoTiling24B(int64_t extraSize, int64_t extraB
     ElewiseTilingData elewiseTilingData;
     auto status = DoTiling<OpDag, CheckShape>(elewiseTilingData, extraSize, extraBufferNum);
     if (status != ge::GRAPH_SUCCESS) {
-        OP_LOGE(context_, "Do elewise tiling failed.");
+        OP_LOGE_WITHOUT_REPORT(context_, "Do elewise tiling failed.");
         return ge::GRAPH_FAILED;
     }
     return AdaptEleBaseTilingData24B(elewiseTilingData);
@@ -297,7 +299,7 @@ ge::graphStatus ElewiseBaseTiling::DoTiling32B(int64_t extraSize, int64_t extraB
     ElewiseTilingData elewiseTilingData;
     auto status = DoTiling<OpDag, CheckShape>(elewiseTilingData, extraSize, extraBufferNum);
     if (status != ge::GRAPH_SUCCESS) {
-        OP_LOGE(context_, "Do elewise tiling failed.");
+        OP_LOGE_WITHOUT_REPORT(context_, "Do elewise tiling failed.");
         return ge::GRAPH_FAILED;
     }
     return AdaptEleBaseTilingData32B(elewiseTilingData);
