@@ -135,7 +135,7 @@ bash install_deps.sh
 
 ## 本地验证
 
-源码包部署后，可通过项目根目录build.sh执行UT/ST用例，验证项目功能是否正常。
+源码包部署后，可通过项目根目录build.sh执行UT用例，验证项目功能是否正常。
 
 > **说明**：执行UT用例依赖googletest单元测试框架，详细介绍参见[googletest官网](https://google.github.io/googletest/advanced.html#running-a-subset-of-the-tests)。
 
