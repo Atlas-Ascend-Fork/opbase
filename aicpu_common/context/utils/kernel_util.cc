@@ -138,8 +138,8 @@ uint32_t NormalMathCheck(CpuKernelContext& ctx)
     const uint32_t k_output_num = 1;
 
     if ((ctx.GetInputsSize() != k_input_num) || (ctx.GetOutputsSize() != k_output_num)) {
-        KERNEL_LOG_ERROR("[%s] Input size or Output size is unexpected,"
-                         "expected input size [%u], real input size [%u],"
+        KERNEL_LOG_ERROR("[%s] Input size or Output size is unexpected, "
+                         "expected input size [%u], real input size [%u], "
                          "expected output size [%u], real output size [%u]",
                          ctx.GetOpType().c_str(), k_input_num, ctx.GetInputsSize(), k_output_num, ctx.GetOutputsSize());
         return KERNEL_STATUS_PARAM_INVALID;

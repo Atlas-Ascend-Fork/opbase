@@ -222,9 +222,8 @@ uint32_t Bcast::GenerateBcastInfo(const BCalcInfo& calc_info)
     }
     for (size_t i = 0; i < max_size; i++) {
         if (shape_out_[i] != std::max(x_reshape_[i], y_reshape_[i])) {
-            KERNEL_LOG_ERROR(
-                "shape mismatch, dim_x[%zu]=%ld, dim_y[%zu]=%ld, dim_out[%zu]=%ld.", i, x_reshape_[i], i, y_reshape_[i],
-                i, shape_out_[i]);
+            KERNEL_LOG_ERROR("shape mismatch, dim_x[%zu]=%ld, dim_y[%zu]=%ld, dim_out[%zu]=%ld.", i, x_reshape_[i], i,
+                             y_reshape_[i], i, shape_out_[i]);
             return KERNEL_STATUS_PARAM_INVALID;
         }
     }
@@ -241,8 +240,8 @@ uint32_t Bcast::GenerateBcastInfo(const BCalcInfo& calc_info)
         } else if (y_reshape_[i] == kNoBroadcastValue) {
             y_bcast_[i] = x_reshape_[i];
         } else {
-            KERNEL_LOG_ERROR(
-                "Broadcast not support, dim_x[%zu]=%ld, dim_y[%zu]=%ld.", i, x_reshape_[i], i, y_reshape_[i]);
+            KERNEL_LOG_ERROR("Broadcast is not supported, dim_x[%zu]=%ld, dim_y[%zu]=%ld.", i, x_reshape_[i], i,
+                             y_reshape_[i]);
             return KERNEL_STATUS_PARAM_INVALID;
         }
     }
