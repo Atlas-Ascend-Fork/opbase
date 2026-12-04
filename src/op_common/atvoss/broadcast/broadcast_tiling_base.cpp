@@ -35,9 +35,20 @@ uint64_t BroadcastGetScheduleKey(uint32_t axisInsideUB)
 
 int64_t BroadcastGetMaxElemNum(int64_t ubSize, const BroadcastComputeParams& computeParams)
 {
+    // extraSize / bufferDivisor 由调用方传入，不能为空
+    OP_CHECK_IF(computeParams.extraSize.empty() || computeParams.bufferDivisor.empty(),
+                OP_LOGE("BroadcastTiling", "compute params extraSize/bufferDivisor can not be empty"), return 0);
     int64_t minDtypeBits = computeParams.minDtypeBits;
     int64_t extraSize = computeParams.extraSize[0];
     int64_t bufferDivisor = computeParams.bufferDivisor[0];
+    // 校验调用方传入的计算参数，非法时返回 0
+    OP_CHECK_IF(bufferDivisor <= 0 || minDtypeBits <= 0 || minDtypeBits > BLOCK_LENGTH * BROADCAST_BITS_NUM ||
+                    extraSize < 0 || extraSize > ubSize,
+                OP_LOGE("BroadcastTiling",
+                        "invalid compute params from caller, ubSize: %ld, extraSize: %ld, bufferDivisor: %ld, "
+                        "minDtypeBits: %ld",
+                        ubSize, extraSize, bufferDivisor, minDtypeBits),
+                return 0);
     int64_t maxElemNums = (ubSize - extraSize) * BROADCAST_BITS_NUM / bufferDivisor;
     int64_t alignFactor = BROADCAST_REPEAT_BYTES * BROADCAST_BITS_NUM / minDtypeBits;
     int64_t maxElemNumAlign = maxElemNums / alignFactor * alignFactor;

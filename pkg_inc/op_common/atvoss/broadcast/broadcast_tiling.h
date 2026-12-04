@@ -86,13 +86,20 @@ public:
      */
     ge::graphStatus DoTiling(int64_t extraSize = 0, int64_t extraBufferNum = 0, bool preferMultiCore = false)
     {
+        // extraSize / extraBufferNum 由调用方传入，不能为负
+        OP_CHECK_IF(extraSize < 0 || extraBufferNum < 0,
+                    OP_LOGE(context_,
+                            "extraSize(%ld) or extraBufferNum(%ld) given by the caller host tiling can not be negative",
+                            extraSize, extraBufferNum),
+                    return ge::GRAPH_FAILED);
+
+        tmpExtraSize = extraSize;
+        tmpExtraBufferNum = extraBufferNum;
+
         OP_LOGI(context_->GetNodeName(),
                 "Broadcast DoTiling. extraSize: %ld extraBufNum: %ld "
                 "Broadcast dag param InputSize is %u, CopyBrcSize is %u, VecBrcSize is %u ",
                 tmpExtraSize, tmpExtraBufferNum, OpDag::InputSize, OpDag::CopyBrcSize, OpDag::VecBrcSize);
-
-        tmpExtraSize = extraSize;
-        tmpExtraBufferNum = extraBufferNum;
         BroadcastTilingParams broadcastTilingParams;
 
         // 1. 获取平台信息
