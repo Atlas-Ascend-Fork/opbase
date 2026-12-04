@@ -16,8 +16,8 @@ OP_LOGE_FOR_INVALID_CONFIGS_WITH_REASON(opName, configFile, items, values, reaso
 | --- | --- | --- |
 | opName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
 | configFile | Input| Configuration file path. Supports the const char* or std::string type.|
-| items | Input| List of configuration item names. Supports the const char* or std::string type.|
-| values | Input| List of actual values. Supports the const char* or std::string type.|
+| items | Input| List of configuration item names. Supports the const char* or std::string type. Multiple names are separated by commas, for example, "block_size, ub_size".|
+| values | Input| List of actual values. Supports the const char* or std::string type. Multiple values are separated by commas, in one-to-one correspondence with items.|
 | reason | Input| Error reason. Supports the const char* or std::string type.|
 
 ## Returns

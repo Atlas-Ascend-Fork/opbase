@@ -34,7 +34,8 @@ bool IsUnknownShape(const gert::Shape &shape)
 关键代码示例如下，仅供参考，不支持直接拷贝运行。
 
 ```cpp
-const gert::Shape* inputShape = context->GetInputShape(DIAGFLAT_IN_X_IDX);
+constexpr size_t IN_X_IDX = 0; // 输入索引常量，实际使用时按算子的输入定义取值
+const gert::Shape* inputShape = context->GetInputShape(IN_X_IDX);
 OP_CHECK_NULL_WITH_CONTEXT(context, inputShape);
 if (Ops::Base::IsUnknownShape(*inputShape)) {
     output_y_shape->SetDimNum(input_dim_num);

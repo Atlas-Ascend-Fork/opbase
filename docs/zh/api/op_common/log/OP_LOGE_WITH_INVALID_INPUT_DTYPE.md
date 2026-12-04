@@ -35,7 +35,7 @@ OP_LOGE_WITH_INVALID_INPUT_DTYPE(entityName, paramName, dataDtype, expectedDtype
 
 ```cpp
 // 预期输出: Input parameter x of SoftmaxV2 has incorrect dtype INT32. It should be FLOAT, FLOAT16 or BF16.
-if (dtype_ != FLOAT && dtype_ != FLOAT16 && dtype_ != BF16) {
+if (dtype_ != ge::DT_FLOAT && dtype_ != ge::DT_FLOAT16 && dtype_ != ge::DT_BF16) {
     OP_LOGE_WITH_INVALID_INPUT_DTYPE("SoftmaxV2", "x",
         Ops::Base::ToString(dtype_).c_str(), "FLOAT, FLOAT16 or BF16");
     return ge::GRAPH_FAILED;

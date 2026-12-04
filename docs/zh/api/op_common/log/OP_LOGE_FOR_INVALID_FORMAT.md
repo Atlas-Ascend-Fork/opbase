@@ -17,7 +17,7 @@ OP_LOGE_FOR_INVALID_FORMAT(entityName, paramName, incorrectFormat, correctFormat
 | entityName | 输入 | 算子名称或aclnn接口名称，支持const char*或std::string类型。 |
 | paramName | 输入 | 参数名称，支持const char*或std::string类型。 |
 | incorrectFormat | 输入 | 实际格式（如"NHWC"），支持const char*或std::string类型。 |
-| correctFormat | 输入 | 预期格式（如"NCHW"），支持const char*或std::string类型。 |
+| correctFormat | 输入 | 预期格式（如"NCHW"），支持const char*或std::string类型。如需表达多个格式，自行拼接入单个字符串。 |
 
 ## 返回值说明
 

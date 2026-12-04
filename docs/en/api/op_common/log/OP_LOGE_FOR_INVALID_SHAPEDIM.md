@@ -17,7 +17,7 @@ OP_LOGE_FOR_INVALID_SHAPEDIM(entityName, paramName, incorrectDim, correctDim)
 | entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
 | paramName | Input| Parameter name. Supports the const char* or std::string type.|
 | incorrectDim | Input| Actual dimension (for example, "3D"). Supports the const char* or std::string type.|
-| correctDim | Input| Expected dimension (for example, "4D"). Supports the const char* or std::string type.|
+| correctDim | Input| Description string of the expected dimension, for example, "4D" or "less than or equal to 4". Supports the const char* or std::string type.|
 
 ## Returns
 

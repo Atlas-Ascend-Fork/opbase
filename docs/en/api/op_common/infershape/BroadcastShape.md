@@ -49,8 +49,8 @@ if (!Ops::Base::BroadcastShape(in1Shape, in2Shape, outShape)) {
 
 // Multi-input scenario
 std::vector<const gert::Shape*> inShapes = {context->GetInputShape(0), context->GetInputShape(1), context->GetInputShape(2)};
-auto outShape = context->GetOutputShape(0);
-if (!Ops::Base::BroadcastShape(inShapes, outShape)) {
+auto outShapeMulti = context->GetOutputShape(0);
+if (!Ops::Base::BroadcastShape(inShapes, outShapeMulti)) {
     return ge::GRAPH_FAILED;
 }
 ```

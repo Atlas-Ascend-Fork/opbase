@@ -15,7 +15,7 @@ OP_LOGE_FOR_INVALID_DTYPES_WITH_REASON(entityName, paramNames, incorrectDtypes, 
 | Parameter| Input/Output| Description|
 | --- | --- | --- |
 | entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramNames | Input| List of parameter names. Supports the const char* or std::string type.|
+| paramNames | Input| List of parameter names. Supports the const char* or std::string type. Multiple names are concatenated into a single string in a self-defined format (for example, "x and y").|
 | incorrectDtypes | Input| List of actual data types. Supports the const char* or std::string type.|
 | reason | Input| Error reason description. Supports the const char* or std::string type.|
 

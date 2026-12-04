@@ -15,8 +15,8 @@ OP_LOGE_FOR_INVALID_FORMATS_WITH_REASON(entityName, paramNames, incorrectFormats
 | Parameter| Input/Output| Description|
 | --- | --- | --- |
 | entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramNames | Input| List of parameter names. Supports the const char* or std::string type.|
-| incorrectFormats | Input| List of actual formats. Supports the const char* or std::string type.|
+| paramNames | Input| List of parameter names. Supports the const char* or std::string type. Multiple names are concatenated into a single string in a self-defined format (for example, "x, mask").|
+| incorrectFormats | Input| List of actual formats. Supports the const char* or std::string type. Multiple values are concatenated into a single string, in one-to-one correspondence with paramNames.|
 | reason | Input| Error reason description. Supports the const char* or std::string type.|
 
 ## Returns

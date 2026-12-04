@@ -15,8 +15,8 @@ OP_LOGE_FOR_INVALID_SHAPESIZES_WITH_REASON(entityName, paramNames, incorrectSize
 | Parameter| Input/Output| Description|
 | --- | --- | --- |
 | entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramNames | Input| List of parameter names. Supports the const char* or std::string type.|
-| incorrectSizes | Input| List of actual shape sizes. Supports the const char* or std::string type.|
+| paramNames | Input| List of parameter names. Supports the const char* or std::string type. Multiple names are concatenated into a single string in a self-defined format (for example, "x, mask").|
+| incorrectSizes | Input| List of actual shape sizes. Supports the const char* or std::string type. Multiple values are concatenated into a single string, in one-to-one correspondence with paramNames.|
 | reason | Input| Error reason description. Supports the const char* or std::string type.|
 
 ## Returns

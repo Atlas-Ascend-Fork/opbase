@@ -2,7 +2,7 @@
 
 ## Function
 
-The aclnn API is a general execution API in graph scenarios (asynchronous API). It internally calls the first-phase API and registers the second-phase call with the GE context.
+The aclnn API is a general execution API in graph scenarios (asynchronous API). It internally calls the first-phase API and registers the second-phase call with the graph engine (GE) context.
 
 ## Prototype
 

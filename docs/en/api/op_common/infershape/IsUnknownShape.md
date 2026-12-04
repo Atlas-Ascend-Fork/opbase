@@ -35,7 +35,8 @@ None
 The following code is for reference only and should not be copied directly for execution:
 
 ```cpp
-const gert::Shape* inputShape = context->GetInputShape(DIAGFLAT_IN_X_IDX);
+constexpr size_t IN_X_IDX = 0; // Input index constant. Use the input definition of your operator in actual use.
+const gert::Shape* inputShape = context->GetInputShape(IN_X_IDX);
 OP_CHECK_NULL_WITH_CONTEXT(context, inputShape);
 if (Ops::Base::IsUnknownShape(*inputShape)) {
     output_y_shape->SetDimNum(input_dim_num);

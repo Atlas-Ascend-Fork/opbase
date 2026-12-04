@@ -14,7 +14,7 @@ ge::graphStatus InferShape4Elewise(gert::InferShapeContext *context)
 
 | Parameter| Input/Output| Description|
 | --- | --- | --- |
-| context | Output| `InferShape` context passed by GE.|
+| context | Input| `InferShape` context passed by GE.|
 
 ## Returns
 
@@ -39,5 +39,4 @@ ge::graphStatus InferShape4IsFinite(gert::InferShapeContext* context)
 }
 // Register the IsFinite operator and its shape inference function with GE.
 IMPL_OP_INFERSHAPE(IsFinite).InferShape(InferShape4IsFinite);
-}
 ```

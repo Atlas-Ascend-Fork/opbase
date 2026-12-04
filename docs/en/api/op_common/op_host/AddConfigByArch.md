@@ -65,7 +65,7 @@ public:
         aicoreConfig.DynamicCompileStaticFlag(true).DynamicFormatFlag(true);
         // A single call registers both ascend910b and ascend910_93
         opbase::ArchConfigHelper::AddConfigByArch(this->AICore(), Ops::Base::DAV_2201, aicoreConfig);
-        // Registers ascend950 with the default configuration
+        // Registers ascend950 and ascend350 with the default configuration
         opbase::ArchConfigHelper::AddConfigByArch(this->AICore(), Ops::Base::DAV_3510);
     }
 };

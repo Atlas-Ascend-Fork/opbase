@@ -30,5 +30,5 @@ None
 The following code is for reference only and should not be copied directly for execution:
 
 ```cpp
-compileInfo->vectorCoreNum = GetAicCoreNum(context_);
+compileInfo->aicCoreNum = GetAicCoreNum(context_);
 ```

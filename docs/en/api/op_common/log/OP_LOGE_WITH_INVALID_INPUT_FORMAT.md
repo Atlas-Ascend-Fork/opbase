@@ -19,7 +19,7 @@ OP_LOGE_WITH_INVALID_INPUT_FORMAT(entityName, paramName, dataFormat, expectedFor
 | entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
 | paramName | Input| Input parameter name. Supports the const char* or std::string type.|
 | dataFormat | Input| Actual data format (for example, "NHWC"). Supports the const char* or std::string type.|
-| expectedFormatList | Input| List of expected formats (for example, "NCHW, NCDHW"). Supports the const char* or std::string type.|
+| expectedFormatList | Input| String of expected formats. Multiple formats are concatenated into a single string, for example, "NCHW, NCDHW" or "NCHW or NHWC". Supports the const char* or std::string type.|
 
 ## Returns
 

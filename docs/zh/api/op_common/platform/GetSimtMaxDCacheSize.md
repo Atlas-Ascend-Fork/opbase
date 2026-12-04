@@ -19,7 +19,7 @@ uint32_t GetSimtMaxDCacheSize([[maybe_unused]] const T *context)
 
 ## 返回值说明
 
-uint32\_t:返回平台SIMT最大DCache大小(当前为128 \* 1024B = 131072bytes)。
+uint32\_t:返回平台SIMT最大DCache大小(当前为128 \* 1024 bytes = 131072 bytes)。
 
 ## 约束说明
 

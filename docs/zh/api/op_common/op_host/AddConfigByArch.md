@@ -65,7 +65,7 @@ public:
         aicoreConfig.DynamicCompileStaticFlag(true).DynamicFormatFlag(true);
         // 一次调用同时注册ascend910b与ascend910_93
         opbase::ArchConfigHelper::AddConfigByArch(this->AICore(), Ops::Base::DAV_2201, aicoreConfig);
-        // 注册ascend950，使用默认配置
+        // 注册ascend950和ascend350，使用默认配置
         opbase::ArchConfigHelper::AddConfigByArch(this->AICore(), Ops::Base::DAV_3510);
     }
 };

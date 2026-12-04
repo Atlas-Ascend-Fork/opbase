@@ -15,6 +15,7 @@ OP_LOGE(opName, ...)
 | Parameter| Input/Output| Description|
 | --- | --- | --- |
 | opName | Input| Object to be printed. It can be an operator name, indicating that the operator information will be printed, or a function name, indicating that the information related to the function will be printed. The value can be either a `const char*` or a `std::string`.|
+| ... | Input| Format string and its corresponding variable arguments, in the same format as printf, i.e., all arguments of the prototype except opName, for example, "%ld and %ld cannot broadcast!", dim1, dim2.|
 
 ## Returns
 

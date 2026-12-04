@@ -14,7 +14,7 @@ ge::graphStatus InferShape4Elewise(gert::InferShapeContext *context)
 
 | 参数名 | 输入/输出 | 说明 |
 | --- | --- | --- |
-| context | 输出 | GE传入的InferShape上下文。 |
+| context | 输入 | GE传入的InferShape上下文。 |
 
 ## 返回值说明
 
@@ -39,5 +39,4 @@ ge::graphStatus InferShape4IsFinite(gert::InferShapeContext* context)
 }
 // IsFinite算子及其推导函数注册到GE
 IMPL_OP_INFERSHAPE(IsFinite).InferShape(InferShape4IsFinite);
-}
 ```

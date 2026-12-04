@@ -38,8 +38,8 @@ if (op.GetAttr("delta", delta) == ge::GRAPH_FAILED) {
     return GRAPH_FAILED;
 }
 if (IsFloatEqual(delta, 0.0f)) {
-    string excepted_value = ConcatString("not equal to 0");
-    std::string err_msg = GetAttrValueErrMsg("delta", ConcatString("delta"), excepted_value);
+    std::string expected_value = ConcatString("not equal to 0");
+    std::string err_msg = GetAttrValueErrMsg("delta", ConcatString("delta"), expected_value);
     VECTOR_INFER_SHAPE_INNER_ERR_REPORT(TbeGetName(op), err_msg);
     return GRAPH_FAILED;
 }
