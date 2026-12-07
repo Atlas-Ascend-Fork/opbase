@@ -852,7 +852,8 @@ void PrepareL2DumpTensor(std::vector<Adx::TensorInfoV2>& dumpTensors, const std:
             op::CalcShapeBytes(aclTensors[i]->GetStorageShape().GetShapeSize(), aclTensors[i]->GetDataType()));
         info.format = aclTensors[i]->GetStorageFormat();
         info.dataType = aclTensors[i]->GetDataType();
-        info.tensorAddr = static_cast<int64_t*>(aclTensors[i]->GetData());
+        // 非连续场景, L2 tensor的storage shape含offset前缀, 地址须用不带偏移的storage首地址, GetData()带偏移会越界读
+        info.tensorAddr = static_cast<int64_t*>(aclTensors[i]->GetStorageAddr());
         info.addrType = Adx::AddressType::TRADITIONAL;
         info.placement = aclTensors[i]->GetPlacement();
         auto& storageShape = aclTensors[i]->GetStorageShape();

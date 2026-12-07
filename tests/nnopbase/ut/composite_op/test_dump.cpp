@@ -90,6 +90,64 @@ TEST_F(DumpUt, dump_l2)
 
 TEST_F(DumpUt, exception_dump) { op::internal::IsExceptionDumpEnable(); }
 
+// L2 dump 的配套约定: 非连续/带偏移 tensor 的 storage shape 含 offset 前缀(storageSize = offset + viewSize),
+// tensorAddr 必须是不带偏移的 storage 首地址, 若误用已含偏移的 GetData() 会与 storage shape 叠加导致越界读
+TEST_F(DumpUt, prepare_l2_dump_tensor_uses_storage_addr_for_tensor_with_offset)
+{
+    vector<int64_t> viewDims = {3};
+    vector<int64_t> strides = {1};
+    vector<int64_t> storageDims = {83968};
+    void* deviceData = nullptr;
+    const aclTensor* tensor = aclCreateTensor(viewDims.data(), viewDims.size(), aclDataType::ACL_FLOAT, strides.data(),
+                                              /*offset*/ 83965, aclFormat::ACL_FORMAT_ND, storageDims.data(),
+                                              storageDims.size(), deviceData);
+    ASSERT_NE(tensor, nullptr);
+
+    std::vector<Adx::TensorInfoV2> dumpTensors;
+    op::internal::PrepareL2DumpTensor(dumpTensors, {tensor}, OpInputType);
+    ASSERT_EQ(dumpTensors.size(), 1UL);
+    // 地址与 shape 配套: storage 首地址 + 完整 storage shape[83968]
+    EXPECT_EQ(dumpTensors[0].tensorAddr, static_cast<int64_t*>(tensor->GetStorageAddr()));
+    EXPECT_NE(dumpTensors[0].tensorAddr, static_cast<int64_t*>(tensor->GetData()));
+    EXPECT_EQ(dumpTensors[0].shape, vector<int64_t>({83968}));
+    EXPECT_EQ(dumpTensors[0].tensorSize, 83968UL * sizeof(float));
+
+    aclDestroyTensor(tensor);
+}
+
+// L0 dump 的配套约定与 L2 相反: Contiguous 归一化后的 tensor(经 CreateView 构造, 与 ops-math
+// l0op::Contiguous 同路径)地址为带偏移的下发地址, storage shape 已扣减 offset, 两者叠加恰好覆盖 view 数据;
+// 若误改为 storage 首地址会读到偏移前的无关数据
+TEST_F(DumpUt, prepare_dump_tensor_keeps_offset_addr_for_contiguous_view)
+{
+    vector<int64_t> viewDims = {3};
+    vector<int64_t> strides = {1};
+    vector<int64_t> storageDims = {83968};
+    void* deviceData = nullptr;
+    const aclTensor* tensor = aclCreateTensor(viewDims.data(), viewDims.size(), aclDataType::ACL_FLOAT, strides.data(),
+                                              /*offset*/ 83965, aclFormat::ACL_FORMAT_ND, storageDims.data(),
+                                              storageDims.size(), deviceData);
+    ASSERT_NE(tensor, nullptr);
+    aclOpExecutor executor;
+    aclTensor* view = executor.CreateView(tensor, op::Shape({3}), /*offset*/ 83965);
+    ASSERT_NE(view, nullptr);
+    // 前置确认归一化形态: CreateView 后 storage shape 已扣减 offset, 与 Contiguous 输出一致
+    ASSERT_EQ(view->GetStorageShape().GetShapeSize(), 3);
+
+    std::vector<Adx::TensorInfoV2> dumpTensors;
+    std::vector<op::internal::AddrRestorer> record;
+    op::internal::PrepareDumpTensor(dumpTensors, {view}, OpInputType, record);
+    ASSERT_EQ(dumpTensors.size(), 1UL);
+    // 地址与 shape 配套: 带偏移的 GetData() + 扣减后 storage shape[3]
+    EXPECT_EQ(dumpTensors[0].tensorAddr, static_cast<int64_t*>(view->GetData()));
+    EXPECT_NE(dumpTensors[0].tensorAddr, static_cast<int64_t*>(view->GetStorageAddr()));
+    EXPECT_EQ(dumpTensors[0].shape, vector<int64_t>({3}));
+    EXPECT_EQ(dumpTensors[0].tensorSize, 3UL * sizeof(float));
+    op::internal::RecoverAclTensorAddr(record);
+
+    aclDestroyTensor(tensor);
+}
+
 TEST_F(DumpUt, exception_dump_assert)
 {
     UtArgsExceptionDump dumpStub;
