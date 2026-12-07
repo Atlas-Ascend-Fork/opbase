@@ -952,10 +952,7 @@ aclnnStatus LaunchArgCache::RunFromCache(aclrtStream stream, void* cache)
     size_t currHostDataLen = 0;
     RtsArg::placeHolderInfo_.clear();
     std::vector<aclrtPlaceHolderInfo>& placeHolderInfo = RtsArg::placeHolderInfo_;
-    OP_CHECK(launchCache->GetRtsApiType() == LaunchArgCache::RTS_OLD,
-             OP_LOGE(ACLNN_ERR_RUNTIME_ERROR, "The cache only supports old rts, type is %u.",
-                     static_cast<uint32_t>(launchCache->GetRtsApiType())),
-             return ACLNN_ERR_RUNTIME_ERROR);
+
     rtArgs_t rtArg;
     rtArg.args = rawArg;
     rtArg.hasTiling = true;

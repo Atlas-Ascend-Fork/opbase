@@ -949,6 +949,31 @@ TEST_F(CommonTypesTest, CreateViewStorageShapeOverflowReturnsNull)
     EXPECT_EQ(view, nullptr);
 }
 
+// offset 越界时应被拦截并返回 nullptr，同时走 EZ1010 外部错误上报（UT 下经 OP_TEST_LOG 打印到 stdout，
+// 用于看护 op_executor.cpp 中 CreateView 的 offset 入参校验分支）
+TEST_F(CommonTypesTest, CreateViewOffsetOutOfRangeReturnsNull)
+{
+    aclTensor src(Shape({16}), DataType::DT_FLOAT, Format::FORMAT_ND, nullptr);
+    aclOpExecutor exe;
+    // offset(32) > storageSize(16)：actualShapeLen < 0，走错误分支
+    aclTensor* view = exe.CreateView(&src, Shape({8}), Shape({16}), src.GetViewStrides(), 32);
+    EXPECT_EQ(view, nullptr);
+    // 负 offset 同样应被拦截
+    view = exe.CreateView(&src, Shape({8}), Shape({16}), src.GetViewStrides(), -1);
+    EXPECT_EQ(view, nullptr);
+}
+
+// 边界：offset == storageSize 时 actualShapeLen == 0 合法（闭区间语义 [0, storageSize]），不应误拦截；
+// 同时看护 storageShape 按 actualShapeLen 修正为 {0} 的行为（SetDim 回归时能被发现）
+TEST_F(CommonTypesTest, CreateViewOffsetEqualToStorageSizeSucceeds)
+{
+    aclTensor src(Shape({16}), DataType::DT_FLOAT, Format::FORMAT_ND, nullptr);
+    aclOpExecutor exe;
+    aclTensor* view = exe.CreateView(&src, Shape({0}), Shape({16}), src.GetViewStrides(), 16);
+    EXPECT_NE(view, nullptr);
+    EXPECT_EQ(view->GetStorageShape(), Shape({0}));
+}
+
 #define CHECK_ARRAY(arrayName, value, count, valueType, arrayType)                   \
     acl##arrayType##Array arrayName(value, count);                                   \
     if (value != nullptr && count != 0) {                                            \
