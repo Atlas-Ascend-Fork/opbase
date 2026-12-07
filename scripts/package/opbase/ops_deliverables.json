@@ -53,7 +53,8 @@
                 "{ASCEND_OPP_PATH}/built-in/framework/tensorflow/liboptf_plugin_nn.so",
                 "{ASCEND_OPP_PATH}/built-in/framework/tensorflow/liboptf_plugin_cv.so",
                 "{ASCEND_OPP_PATH}/built-in/framework/tensorflow/liboptf_plugin_transformer.so",
-                "{ASCEND_OPP_PATH}/built-in/framework/tensorflow/liboptf_plugin_legacy.so"
+                "{ASCEND_OPP_PATH}/built-in/framework/tensorflow/liboptf_plugin_legacy.so",
+                "{ASCEND_OPP_PATH}/built-in/framework/tensorflow/libops_all_plugin.so"
             ]
         },
         {
@@ -65,7 +66,8 @@
                 "{ASCEND_OPP_PATH}/built-in/framework/onnx/liboponnx_plugin_math.so",
                 "{ASCEND_OPP_PATH}/built-in/framework/onnx/liboponnx_plugin_nn.so",
                 "{ASCEND_OPP_PATH}/built-in/framework/onnx/liboponnx_plugin_transformer.so",
-                "{ASCEND_OPP_PATH}/built-in/framework/onnx/liboponnx_plugin_legacy.so"
+                "{ASCEND_OPP_PATH}/built-in/framework/onnx/liboponnx_plugin_legacy.so",
+                "{ASCEND_OPP_PATH}/built-in/framework/onnx/libops_all_onnx_plugin.so"
             ]
         },
         {
