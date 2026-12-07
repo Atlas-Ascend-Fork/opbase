@@ -35,7 +35,7 @@ nlohmann::json StrAttrsToJson(const gert::RuntimeAttrs* attrs, size_t index)
 {
     nlohmann::json j;
     if (attrs == nullptr) {
-        OP_LOGW("Attr[%zu] is nullptr, skip dump.");
+        OP_LOGW("Attr[%zu] is nullptr, skip dump.", index);
         return j;
     }
     j["value"] = attrs->GetStr(index);
@@ -46,7 +46,7 @@ nlohmann::json BoolAttrsToJson(const gert::RuntimeAttrs* attrs, size_t index)
 {
     nlohmann::json j;
     if (attrs == nullptr) {
-        OP_LOGW("Attr[%zu] is nullptr, skip dump.");
+        OP_LOGW("Attr[%zu] is nullptr, skip dump.", index);
         return j;
     }
     j["value"] = *attrs->GetBool(index);
@@ -57,7 +57,7 @@ nlohmann::json IntAttrsToJson(const gert::RuntimeAttrs* attrs, size_t index)
 {
     nlohmann::json j;
     if (attrs == nullptr) {
-        OP_LOGW("Attr[%zu] is nullptr, skip dump.");
+        OP_LOGW("Attr[%zu] is nullptr, skip dump.", index);
         return j;
     }
     j["value"] = *attrs->GetInt(index);
@@ -68,7 +68,7 @@ nlohmann::json ListIntAttrsToJson(const gert::RuntimeAttrs* attrs, size_t index)
 {
     nlohmann::json j;
     if (attrs == nullptr) {
-        OP_LOGW("Attr[%zu] is nullptr, skip dump.");
+        OP_LOGW("Attr[%zu] is nullptr, skip dump.", index);
         return j;
     }
     const auto* listInt = attrs->GetListInt(index);
@@ -85,7 +85,7 @@ nlohmann::json FloatAttrsToJson(const gert::RuntimeAttrs* attrs, size_t index)
 {
     nlohmann::json j;
     if (attrs == nullptr) {
-        OP_LOGW("Attr[%zu] is nullptr, skip dump.");
+        OP_LOGW("Attr[%zu] is nullptr, skip dump.", index);
         return j;
     }
     j["value"] = *attrs->GetFloat(index);
@@ -96,7 +96,7 @@ nlohmann::json ListFloatAttrsToJson(const gert::RuntimeAttrs* attrs, size_t inde
 {
     nlohmann::json j;
     if (attrs == nullptr) {
-        OP_LOGW("Attr[%zu] is nullptr, skip dump.");
+        OP_LOGW("Attr[%zu] is nullptr, skip dump.", index);
         return j;
     }
     const auto* listFloat = attrs->GetListFloat(index);
@@ -113,7 +113,7 @@ nlohmann::json ListBoolAttrsToJson(const gert::RuntimeAttrs* attrs, size_t index
 {
     nlohmann::json j;
     if (attrs == nullptr) {
-        OP_LOGW("Attr[%zu] is nullptr, skip dump.");
+        OP_LOGW("Attr[%zu] is nullptr, skip dump.", index);
         return j;
     }
     const auto* listBool = attrs->GetAttrPointer<gert::TypedContinuousVector<bool>>(index);
@@ -143,7 +143,7 @@ const std::map<std::string, std::function<nlohmann::json(const gert::RuntimeAttr
 };
 
 std::vector<std::pair<std::string, std::string>> GetBuiltinIrFromJson(const nlohmann::json& supportInfoJsonConfig,
-                                                                      bool isInput)
+                                                                      bool isInput, const std::string& jsonPath)
 {
     std::vector<std::pair<std::string, std::string>> irDesc;
     std::string keyword = isInput ? "inputs" : "outputs";
@@ -169,13 +169,14 @@ std::vector<std::pair<std::string, std::string>> GetBuiltinIrFromJson(const nloh
             }
         }
     } catch (const nlohmann::json::exception& e) {
-        OP_LOGE(ACLNN_ERR_INNER_LOAD_JSON_FAILED, "Read jsonfile failed, reason %s", e.what());
+        OP_LOGE_FOR_FILE_OPERATION_ERROR_PARSE(jsonPath.c_str(), e.what());
         return {};
     }
     return irDesc;
 }
 
-std::vector<std::pair<std::string, std::string>> GetBuiltinAttrFromJson(const nlohmann::json& supportInfoJsonConfig)
+std::vector<std::pair<std::string, std::string>> GetBuiltinAttrFromJson(const nlohmann::json& supportInfoJsonConfig,
+                                                                        const std::string& jsonPath)
 {
     if (!supportInfoJsonConfig.contains("attrs") || supportInfoJsonConfig["attrs"].size() == 0) {
         OP_LOGD("No Attrs in supportInfo.");
@@ -192,7 +193,7 @@ std::vector<std::pair<std::string, std::string>> GetBuiltinAttrFromJson(const nl
             attrNames.push_back({ele["name"], ele["dtype"]});
         }
     } catch (const nlohmann::json::exception& e) {
-        OP_LOGE(ACLNN_ERR_INNER_LOAD_JSON_FAILED, "Read jsonfile failed, reason %s", e.what());
+        OP_LOGE_FOR_FILE_OPERATION_ERROR_PARSE(jsonPath.c_str(), e.what());
         return {};
     }
     return attrNames;
@@ -301,7 +302,7 @@ nlohmann::json TransInputInstanceToJson(const gert::TilingContext* ctx, size_t& 
         instanceLoc += inputInstanceInfo->GetInstanceNum();
         return arrayJson;
     }
-    OP_LOGE(ACLNN_ERR_INNER, "TransInputInstanceToJson not support input ir type[%s]!", irType.c_str());
+    OP_LOGE(ACLNN_ERR_INNER, "TransInputInstanceToJson does not support input ir type[%s]!", irType.c_str());
     return nullptr;
 }
 
@@ -352,19 +353,21 @@ nlohmann::json TransOutputInstanceToJson(const gert::TilingContext* ctx, size_t&
         instanceLoc += outputInstanceInfo->GetInstanceNum();
         return arrayJson;
     }
-    OP_LOGE(ACLNN_ERR_INNER, "TransOutputInstanceToJson not support output ir type[%s]!", irType.c_str());
+    OP_LOGE(ACLNN_ERR_INNER, "TransOutputInstanceToJson does not support output ir type[%s]!", irType.c_str());
     return nullptr;
 }
 
 aclnnStatus ConstructInputOutputJson(const gert::TilingContext* ctx, const nlohmann::json& supportInfoJsonConfig,
-                                     const gert::ComputeNodeInfo* computeNodeInfo, nlohmann::json& j)
+                                     const gert::ComputeNodeInfo* computeNodeInfo, nlohmann::json& j,
+                                     const std::string& jsonPath)
 {
     auto opImplFunc = GetOppImplement(computeNodeInfo->GetNodeType());
     OP_CHECK(
         opImplFunc != nullptr,
         OP_LOGE(ACLNN_ERR_INNER, "[%s]TilingContextToJson get op impl func failed!", computeNodeInfo->GetNodeType()),
         return ACLNN_ERR_INNER);
-    std::vector<std::pair<std::string, std::string>> inputIr = GetBuiltinIrFromJson(supportInfoJsonConfig, true);
+    std::vector<std::pair<std::string, std::string>> inputIr = GetBuiltinIrFromJson(supportInfoJsonConfig, true,
+                                                                                    jsonPath);
     size_t inputInstanceLoc = 0;
     j["inputs"] = nlohmann::json::array();
     for (size_t irLoc = 0UL; irLoc < inputIr.size(); irLoc++) {
@@ -406,7 +409,7 @@ aclnnStatus ConstructInputOutputJson(const gert::TilingContext* ctx, const nlohm
                 }
                 const auto funcIter = BIN_TO_JSON.find(dType);
                 if (funcIter == BIN_TO_JSON.cend()) {
-                    OP_LOGE(ACLNN_ERR_INNER, "[%s]Not support type[%s] in const data translate!",
+                    OP_LOGE(ACLNN_ERR_INNER, "[%s] does not support type[%s] in const data translate!",
                             computeNodeInfo->GetNodeType(), ge::TypeUtils::DataTypeToSerialString(dType).c_str());
                     return ACLNN_ERR_INNER;
                 }
@@ -421,7 +424,8 @@ aclnnStatus ConstructInputOutputJson(const gert::TilingContext* ctx, const nlohm
         OP_LOGD("[%s]inputs[%zu][%s]!", computeNodeInfo->GetNodeType(), irLoc, tmpJ.dump().c_str());
         j["inputs"].emplace_back(std::move(tmpJ));
     }
-    std::vector<std::pair<std::string, std::string>> outputIr = GetBuiltinIrFromJson(supportInfoJsonConfig, false);
+    std::vector<std::pair<std::string, std::string>> outputIr = GetBuiltinIrFromJson(supportInfoJsonConfig, false,
+                                                                                     jsonPath);
     size_t outputInstanceLoc = 0;
     j["outputs"] = nlohmann::json::array();
     for (size_t irLoc = 0UL; irLoc < outputIr.size(); irLoc++) {
@@ -433,7 +437,8 @@ aclnnStatus ConstructInputOutputJson(const gert::TilingContext* ctx, const nlohm
     return OK;
 }
 
-nlohmann::json AttrsToJson(const gert::ComputeNodeInfo* computeNodeInfo, const nlohmann::json& supportInfoJsonConfig)
+nlohmann::json AttrsToJson(const gert::ComputeNodeInfo* computeNodeInfo, const nlohmann::json& supportInfoJsonConfig,
+                           const std::string& jsonPath)
 {
     nlohmann::json nullJ(nullptr);
     const auto srcAttrs = computeNodeInfo->GetAttrs();
@@ -441,7 +446,7 @@ nlohmann::json AttrsToJson(const gert::ComputeNodeInfo* computeNodeInfo, const n
         OP_LOGE(ACLNN_ERR_INNER, "[%s]RuntimeAttrs is nullptr.", computeNodeInfo->GetNodeType());
         return nullJ;
     }
-    auto irAttrNameTypes = GetBuiltinAttrFromJson(supportInfoJsonConfig);
+    auto irAttrNameTypes = GetBuiltinAttrFromJson(supportInfoJsonConfig, jsonPath);
     // The inconsistency between the RuntimeAttrs quantity and the prototype library quantity is not verified.
     size_t recordAttrLen = std::min(irAttrNameTypes.size(), srcAttrs->GetAttrNum());
     OP_LOGD("[%s]RuntimeAttrs size[%zu];irAttrNameTypes size[%zu].", computeNodeInfo->GetNodeType(),
@@ -451,8 +456,9 @@ nlohmann::json AttrsToJson(const gert::ComputeNodeInfo* computeNodeInfo, const n
     for (size_t idx = 0UL; idx < recordAttrLen; idx++) {
         const auto funcIter = ATTRS_TO_JSON.find(irAttrNameTypes[idx].second);
         if (funcIter == ATTRS_TO_JSON.cend()) {
-            OP_LOGE(ACLNN_ERR_INNER, "[%s]Not support type in attrs[%s][%zu]!", computeNodeInfo->GetNodeType(),
-                    irAttrNameTypes[idx].second.c_str(), idx);
+            std::string reason = "Unsupported attr type [" + irAttrNameTypes[idx].second + "] of attr [" +
+                                 irAttrNameTypes[idx].first + "] at index [" + std::to_string(idx) + "].";
+            OP_LOGE_FOR_FILE_OPERATION_ERROR_PARSE_WITH_INVALID_CONTENT(jsonPath.c_str(), reason.c_str());
             return nullJ;
         }
         nlohmann::json tmpJ = funcIter->second(srcAttrs, idx);
@@ -549,7 +555,7 @@ void AddExtraInfoToOpJson(nlohmann::json& opJson, const nlohmann::json& attrs)
             return);
         uint32_t rankSize = 0U;
         OP_CHECK(nnopbase::IndvHcclWrapper::GetInstance().HcclGetRankSize(commHandle, &rankSize) == OK,
-                 OP_LOGE(ACLNN_ERR_INNER, "Call HcclGetHcclBuffer failed during dumping topo info of attr %s.",
+                 OP_LOGE(ACLNN_ERR_INNER, "Call HcclGetRankSize failed during dumping topo info of attr %s.",
                          attrName.c_str()),
                  return);
         topoInfoJson["topo_level_descs"] = topoLevelDescs;
@@ -599,7 +605,8 @@ void AddTilingResultToJson(nlohmann::json& opJson, gert::TilingContext* ctx)
 } // namespace
 
 nlohmann::json TilingContextToJson(gert::TilingContext* ctx, const std::map<std::string, std::string>& iniConfigMap,
-                                   const nlohmann::json& supportInfoJsonConfig, bool isMc2, bool needTilingResult)
+                                   const nlohmann::json& supportInfoJsonConfig, bool isMc2, bool needTilingResult,
+                                   const std::string& jsonPath)
 {
     const auto computeNodeInfo = ctx->GetComputeNodeInfo();
     nlohmann::json nullJ(nullptr);
@@ -623,12 +630,12 @@ nlohmann::json TilingContextToJson(gert::TilingContext* ctx, const std::map<std:
         opJson["tune_mode"] = "all";
     }
 
-    auto ret = ConstructInputOutputJson(ctx, supportInfoJsonConfig, computeNodeInfo, opJson);
+    auto ret = ConstructInputOutputJson(ctx, supportInfoJsonConfig, computeNodeInfo, opJson, jsonPath);
     if (ret != OK) {
         OP_LOGE(ACLNN_ERR_INNER, "Failed to construct input/output/attr.");
         return nullJ;
     }
-    nlohmann::json attrs = AttrsToJson(computeNodeInfo, supportInfoJsonConfig);
+    nlohmann::json attrs = AttrsToJson(computeNodeInfo, supportInfoJsonConfig, jsonPath);
     if (attrs.is_null()) {
         return nullJ;
     }

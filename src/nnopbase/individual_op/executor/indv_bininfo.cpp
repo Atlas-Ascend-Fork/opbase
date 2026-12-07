@@ -254,7 +254,7 @@ static aclnnStatus NnopbaseSetOpJsonConfig(NnopbaseBinInfo* binInfo, nlohmann::j
             const std::string taskRation = binJsonInfo["taskRation"].get<std::string>();
             const auto& iter = TASK_RATION_MAP.find(taskRation);
             if (iter == TASK_RATION_MAP.end()) {
-                OP_LOGW("TaskRation%s is not supported!", taskRation.c_str());
+                OP_LOGW("TaskRation %s is not supported!", taskRation.c_str());
             } else {
                 binInfo->taskRation = iter->second;
                 OP_LOGI("Get taskRation is [%s].", taskRation.c_str());

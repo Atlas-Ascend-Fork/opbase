@@ -417,7 +417,7 @@ aclnnStatus NnopbaseExecutorUpdateTensorsIndex(NnopbaseTensors* tensors, const u
     CHECK_COND(index >= tensors->expectIndex, ACLNN_ERR_PARAM_INVALID,
                "Failed to add tensor[%u], expect index is [%u].", index, tensors->expectIndex);
     CHECK_COND(index < tensors->paramDescs.count, ACLNN_ERR_PARAM_INVALID,
-               "Tensor index [%zu] is greater than or equal to IrTensor num: %d", index, tensors->paramDescs.count);
+               "Tensor index [%u] is greater than or equal to IrTensor num: %u", index, tensors->paramDescs.count);
     uint32_t startIndex = index;
     if (tensors->hasDynamic) {
         uint32_t count = 0;
@@ -490,9 +490,9 @@ aclnnStatus NnopbaseExecutorAddDynamicTensors(NnopbaseExecutor* executor, const 
     CHECK_COND(index >= tensors->expectIndex, ACLNN_ERR_PARAM_INVALID,
                "Failed to add dynamic tensor[%u], expect index is [%u].", index, tensors->expectIndex);
     CHECK_COND(index < tensors->paramDescs.count, ACLNN_ERR_PARAM_INVALID,
-               "Tensor index [%zu] is greater than or equal to IrTensor num: %d", index, tensors->paramDescs.count);
+               "Tensor index [%u] is greater than or equal to IrTensor num: %u", index, tensors->paramDescs.count);
     CHECK_COND(tensorList->Size() <= NNOPBASE_DYNAMIC_PARAM_DEF_NUM, ACLNN_ERR_PARAM_INVALID,
-               "Size of tensorList in dynamic input[%zu] is %llu, which exceeds limit: %d", index, tensorList->Size(),
+               "Size of tensorList in dynamic input[%u] is %llu, which exceeds limit: %d", index, tensorList->Size(),
                NNOPBASE_DYNAMIC_PARAM_DEF_NUM);
 
     tensors->paramDescs.instances[index].isInput = isInput;

@@ -61,7 +61,7 @@ inline int64_t GetGlobalDeterministic()
             deterministicLevel = 2; // 2表示强一致性
         }
     }
-    OP_LOGI("determinisic level of system is %lld", deterministicLevel);
+    OP_LOGI("deterministic level of system is %lld.", deterministicLevel);
     return deterministicLevel;
 }
 

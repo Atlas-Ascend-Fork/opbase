@@ -421,7 +421,7 @@ aclnnStatus SetTensorDataSizeToInitValue(NnopbaseExecutor* executor)
     for (uint32_t i = 0; i < executor->args->binInfo->initValues.size(); i++) {
         size_t index = executor->args->binInfo->initValues[i].irIndex;
         CHECK_COND(index >= executor->args->inputs.paramDescs.count, ACLNN_ERR_PARAM_INVALID,
-                   "Only support init outputs, init_value index %zu is small than inputs num %u.", index,
+                   "Only support init outputs, init_value index %zu is smaller than inputs num %u.", index,
                    executor->args->inputs.paramDescs.count);
         size_t irIndex = index - executor->args->inputs.paramDescs.count;
         CHECK_COND(irIndex < executor->args->outputs.paramDescs.count, ACLNN_ERR_PARAM_INVALID,
