@@ -96,8 +96,9 @@ ge::graphStatus GetInputShape(gert::TilingContext* context, int32_t idx, std::ve
     }
     size_t shapeSize = xInputShape.GetDimNum();
     OP_CHECK_IF((shapeSize >= static_cast<size_t>(MAX_DIM)),
-                OP_LOGE_FOR_INVALID_SHAPEDIM_WITH_REASON(context->GetNodeName(), "x", std::to_string(shapeSize).c_str(),
-                                                         "shape dim size is over max dim, cannot support"),
+                OP_LOGE_FOR_INVALID_SHAPEDIM_WITH_REASON(
+                    context->GetNodeName(), "x", std::to_string(shapeSize).c_str(),
+                    "shape dim size must be less than max dim " + std::to_string(MAX_DIM) + ", cannot support"),
                 return ge::GRAPH_FAILED);
 
     shape.resize(shapeSize);
@@ -120,8 +121,9 @@ ge::graphStatus GetInputStride(const gert::TilingContext* context, int32_t idx, 
         shapeSize = xStride->GetDimNum();
         OP_CHECK_IF(
             (shapeSize >= static_cast<size_t>(MAX_DIM)),
-            OP_LOGE_FOR_INVALID_SHAPEDIM_WITH_REASON(context->GetNodeName(), "x", std::to_string(shapeSize).c_str(),
-                                                     "slice dim size is over max slice dim, cannot support"),
+            OP_LOGE_FOR_INVALID_SHAPEDIM_WITH_REASON(
+                context->GetNodeName(), "x", std::to_string(shapeSize).c_str(),
+                "slice dim size must be less than max slice dim " + std::to_string(MAX_DIM) + ", cannot support"),
             return ge::GRAPH_FAILED);
     }
     if (shapeSize == 0UL || !context->InputIsView(idx)) {
@@ -134,9 +136,9 @@ ge::graphStatus GetInputStride(const gert::TilingContext* context, int32_t idx, 
         for (int32_t i = xInputShape.GetDimNum() - 1; i >= 0; i--) {
             dimStrides[i] = stride;
             if (dimStrides[i] < 0) {
-                OP_LOGE_FOR_INVALID_SHAPEDIM_WITH_REASON(context->GetNodeName(), "x",
-                                                         std::to_string(dimStrides[i]).c_str(),
-                                                         "dimStrides dim size cannot support dynamic");
+                OP_LOGE_FOR_INVALID_SHAPEDIM_WITH_REASON(
+                    context->GetNodeName(), "dimStrides", std::to_string(dimStrides[i]).c_str(),
+                    "stride of dim " + std::to_string(i) + " must not be negative");
                 return ge::GRAPH_FAILED;
             }
             stride = stride * xInputShape.GetDim(i);
@@ -146,9 +148,9 @@ ge::graphStatus GetInputStride(const gert::TilingContext* context, int32_t idx, 
         for (size_t i = 0; i < shapeSize; i++) {
             dimStrides[i] = xStride->GetStride(i);
             if (dimStrides[i] < 0) {
-                OP_LOGE_FOR_INVALID_SHAPEDIM_WITH_REASON(context->GetNodeName(), "x",
-                                                         std::to_string(dimStrides[i]).c_str(),
-                                                         "dimStrides dim size cannot support dynamic");
+                OP_LOGE_FOR_INVALID_SHAPEDIM_WITH_REASON(
+                    context->GetNodeName(), "dimStrides", std::to_string(dimStrides[i]).c_str(),
+                    "stride of dim " + std::to_string(i) + " must not be negative");
                 return ge::GRAPH_FAILED;
             }
         }
@@ -332,11 +334,11 @@ ge::graphStatus ReduceOpTiling::AxesCheck(const std::vector<int64_t>& shape, con
 {
     int64_t shapeSize = static_cast<int64_t>(shape.size());
     int64_t axesSize = static_cast<int64_t>(axes.size());
-    OP_CHECK_IF(
-        (axesSize > shapeSize),
-        OP_LOGE_FOR_INVALID_SHAPESIZE_WITH_REASON(context_->GetNodeName(), "axes", std::to_string(axesSize).c_str(),
-                                                  "axes size over x shape size is illegal"),
-        return ge::GRAPH_FAILED);
+    OP_CHECK_IF((axesSize > shapeSize),
+                OP_LOGE_FOR_INVALID_SHAPESIZE_WITH_REASON(
+                    context_->GetNodeName(), "axes", std::to_string(axesSize).c_str(),
+                    "axes size should not exceed x shape size " + std::to_string(shapeSize)),
+                return ge::GRAPH_FAILED);
 
     for (int64_t i = 0; i < axesSize; i++) {
         if (axes[i] >= shapeSize || axes[i] < 0) {
@@ -354,8 +356,9 @@ ge::graphStatus ReduceOpTiling::ParamCheck(ReduceOpInputParam& opInput)
 {
     int32_t dtypeSize = ge::GetSizeByDataType(opInput.inputDtype);
     OP_CHECK_IF(dtypeSize <= 0,
-                OP_LOGE_FOR_INVALID_DTYPE_WITH_REASON(context_->GetNodeName(), "x", std::to_string(dtypeSize).c_str(),
-                                                      "dtype of input x is illegal"),
+                OP_LOGE_FOR_INVALID_DTYPE_WITH_REASON(
+                    context_->GetNodeName(), "x", std::to_string(dtypeSize).c_str(),
+                    "dtype size of input x is " + std::to_string(dtypeSize) + ", must be greater than 0"),
                 return ge::GRAPH_FAILED);
     OP_LOGD(context_, "view shape is:%s, strides:%s, axes:%s", ReduceOpTmpl::VectorToString(opInput.shape).c_str(),
             ReduceOpTmpl::VectorToString(opInput.dimStrides).c_str(),
@@ -1052,7 +1055,8 @@ ge::graphStatus ReduceOpTiling::CalcBasicBlock(const uint64_t* shape)
         basicBlock_ = FloorAlign(basicBlock_, compileInfo_->vRegSize);
     }
     if (basicBlock_ < compileInfo_->vRegSize) {
-        std::string reasonMsg = "basic block: " + std::to_string(basicBlock_) + " is too small, not supported";
+        std::string reasonMsg = "basic block is too small, must be at least vRegSize " +
+                                std::to_string(compileInfo_->vRegSize);
         OP_LOGE_FOR_INVALID_VALUE_WITH_REASON(context_->GetNodeName(), "basicBlock",
                                               std::to_string(basicBlock_).c_str(), reasonMsg.c_str());
         return ge::GRAPH_FAILED;
