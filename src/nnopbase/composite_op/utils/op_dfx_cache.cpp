@@ -274,7 +274,7 @@ static void ReportCacheOpInfoTensorFromCache(uint8_t* dest, uint64_t& destOffset
                  OP_LOGE(ACLNN_ERR_INNER, "Failed to call memcpy_s."),
                  throw std::runtime_error("aclGraph profiling memcpy runtime error."));
         destOffset += sizeof(MsrofTensorData);
-        OP_LOGD("Tensor index: %zu, tensor type: %u, format: %u, data type: %u, shape(%u, %u, %u, %u, %u, %u, %u, %u).",
+        OP_LOGI("Tensor index: %zu, tensor type: %u, format: %u, data type: %u, shape(%u, %u, %u, %u, %u, %u, %u, %u).",
                 i, msTensor.tensorType, msTensor.format, msTensor.dataType, msTensor.shape[0], msTensor.shape[1],
                 msTensor.shape[2], msTensor.shape[3], msTensor.shape[4], msTensor.shape[5], msTensor.shape[6],
                 msTensor.shape[7]);

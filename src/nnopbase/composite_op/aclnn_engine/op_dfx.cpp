@@ -874,11 +874,11 @@ void DumpL2(const std::vector<const aclTensor*>& tensors, const OpLogInfo& opLog
     if (op::internal::GetThreadLocalContext().opConfigInfo_.isOpDumpEnable_) {
         std::vector<Adx::TensorInfoV2> dumpTensors;
         PrepareL2DumpTensor(dumpTensors, tensors, ioType);
-        std::string l2Name = (opLogInfo.l2ApiName != nullptr) ? opLogInfo.l2ApiName : "L2DfxAbsent";
+        std::string l2Name = (opLogInfo.l2ApiName != nullptr) ? opLogInfo.l2ApiName : "L2DfxAbscent";
         l2Name += std::string("_") + std::to_string(opLogInfo.l2SequenceCounter) + std::string("_L2");
-        std::string l2Type = (opLogInfo.l2ApiName != nullptr) ? opLogInfo.l2ApiName : "L2DfxAbsent";
+        std::string l2Type = (opLogInfo.l2ApiName != nullptr) ? opLogInfo.l2ApiName : "L2DfxAbscent";
         auto res = Adx::AdumpDumpTensorV2(l2Name, l2Type, dumpTensors, stream);
-        OP_LOGI("AdumpDumpTensor res = %d", res);
+        OP_LOGI("AdumpDumpTensor res = %d\n", res);
     }
 }
 
@@ -1068,7 +1068,7 @@ void PrepareExceptionDumpInfo(const std::vector<op::Tensor*>& in, const std::vec
     PrepareDumpTensor(dumpInTensors, in, OpInputType);
     PrepareDumpTensor(dumpOutTensors, out, OpOutputType);
 
-    std::string l2Name = (opLogInfo.l2ApiName != nullptr) ? opLogInfo.l2ApiName : "L2DfxAbsent";
+    std::string l2Name = (opLogInfo.l2ApiName != nullptr) ? opLogInfo.l2ApiName : "L2DfxAbscent";
     l2Name += std::string("_L0");
     std::string l0Name = (opLogInfo.l0Name != nullptr) ? opLogInfo.l0Name : "L0DfxAbscent";
     Adx::OperatorInfoV2 opInfo = OperatorInfoBuilder(l2Name, l0Name)
@@ -1085,10 +1085,10 @@ void PrepareExceptionDumpInfo(const std::vector<op::Tensor*>& in, const std::vec
                                                  op::internal::GetThreadLocalContext().exceptionDumpInfo_.rtsArgsSize_)
                                      .Build();
     auto res = AdumpAddExceptionOperatorInfoV2(opInfo);
-    OP_LOGI("AdumpAddExceptionOperatorInfo block_dim: %s, dev_func: %s, magic: %s, tiling key: %s, tiling data: %s",
+    OP_LOGI("AdumpAddExceptionOperatorInfo block_dim: %s, dev_func: %s, magic: %s, tiling key: %s, tiling data: %s\n",
             exceptionDumpInfo.numBlocks_.c_str(), exceptionDumpInfo.devFunc_.c_str(), exceptionDumpInfo.magic_.c_str(),
             exceptionDumpInfo.tilingKey_.c_str(), exceptionDumpInfo.tilingData_.c_str());
-    OP_LOGI("AdumpAddExceptionOperatorInfo L2 = %s, L0 = %s, device_id = %d, task_id = %u, stream_id = %u, res = %d",
+    OP_LOGI("AdumpAddExceptionOperatorInfo L2 = %s, L0 = %s, device_id = %d, task_id = %u, stream_id = %u, res = %d\n",
             l2Name.c_str(), l0Name.c_str(), deviceId, taskId, streamId, res);
 }
 
@@ -1154,7 +1154,7 @@ void AddExceptionDumpOperatorInfo(const std::vector<Adx::TensorInfoV2>& dumpInTe
     ret = aclrtGetDevice(&deviceId);
     OP_CHECK(ret == ACL_SUCCESS, OP_LOGW("Failed to get deviceId."), return);
 
-    std::string l2Name = (opLogInfo.l2ApiName != nullptr) ? opLogInfo.l2ApiName : "L2DfxAbsent";
+    std::string l2Name = (opLogInfo.l2ApiName != nullptr) ? opLogInfo.l2ApiName : "L2DfxAbscent";
     l2Name += std::string("_") + std::to_string(opLogInfo.l2SequenceCounter) + std::string("_L0");
     std::string l0Name = (opLogInfo.l0Name != nullptr) ? opLogInfo.l0Name : "L0DfxAbscent";
     Adx::OperatorInfoV2
@@ -1173,13 +1173,13 @@ void AddExceptionDumpOperatorInfo(const std::vector<Adx::TensorInfoV2>& dumpInTe
                                  op::internal::GetThreadLocalContext().exceptionDumpInfo_.rtsArgsSize_)
                      .Build();
     auto res = AdumpAddExceptionOperatorInfoV2(opInfo);
-    OP_LOGI("AdumpAddExceptionOperatorInfo block_dim: %s, dev_func: %s, magic: %s, tiling key: %s, tiling data: %s",
+    OP_LOGI("AdumpAddExceptionOperatorInfo block_dim: %s, dev_func: %s, magic: %s, tiling key: %s, tiling data: %s\n",
             op::internal::GetThreadLocalContext().exceptionDumpInfo_.numBlocks_.c_str(),
             op::internal::GetThreadLocalContext().exceptionDumpInfo_.devFunc_.c_str(),
             op::internal::GetThreadLocalContext().exceptionDumpInfo_.magic_.c_str(),
             op::internal::GetThreadLocalContext().exceptionDumpInfo_.tilingKey_.c_str(),
             op::internal::GetThreadLocalContext().exceptionDumpInfo_.tilingData_.c_str());
-    OP_LOGI("AdumpAddExceptionOperatorInfo L2 = %s, L0 = %s, device_id = %d, task_id = %u, stream_id = %u, res = %d",
+    OP_LOGI("AdumpAddExceptionOperatorInfo L2 = %s, L0 = %s, device_id = %d, task_id = %u, stream_id = %u, res = %d\n",
             l2Name.c_str(), l0Name.c_str(), deviceId, taskId, streamId, res);
 }
 
@@ -1188,12 +1188,12 @@ void DumpL0(OpArgList& tensors, const OpLogInfo& opLogInfo, OpIOType ioType, acl
     std::vector<Adx::TensorInfoV2> dumpTensors;
     std::vector<AddrRestorer> record;
     PrepareL0DumpTensor(dumpTensors, tensors, ioType, record);
-    std::string l2Name = (opLogInfo.l2ApiName != nullptr) ? opLogInfo.l2ApiName : "L2DfxAbsent";
+    std::string l2Name = (opLogInfo.l2ApiName != nullptr) ? opLogInfo.l2ApiName : "L2DfxAbscent";
     l2Name += std::string("_") + std::to_string(opLogInfo.l2SequenceCounter) + std::string("_L0");
     std::string l0Name = (opLogInfo.l0Name != nullptr) ? opLogInfo.l0Name : "L0DfxAbscent";
     auto res = Adx::AdumpDumpTensorV2(l2Name, l0Name, dumpTensors, stream);
     RecoverAclTensorAddr(record);
-    OP_LOGD("AdumpDumpTensor res = %d", res);
+    OP_LOGD("AdumpDumpTensor res = %d\n", res);
 }
 
 void DumpL0(OpArgList& inputTensors, OpArgList& outputTensors, const OpLogInfo& opLogInfo, aclrtStream stream)
@@ -1202,12 +1202,12 @@ void DumpL0(OpArgList& inputTensors, OpArgList& outputTensors, const OpLogInfo& 
     std::vector<AddrRestorer> record;
     PrepareL0DumpTensor(dumpTensors, inputTensors, OpInputType, record);
     PrepareL0DumpTensor(dumpTensors, outputTensors, OpOutputType, record);
-    std::string l2Name = (opLogInfo.l2ApiName != nullptr) ? opLogInfo.l2ApiName : "L2DfxAbsent";
+    std::string l2Name = (opLogInfo.l2ApiName != nullptr) ? opLogInfo.l2ApiName : "L2DfxAbscent";
     l2Name += std::string("_") + std::to_string(opLogInfo.l2SequenceCounter) + std::string("_L0");
     std::string l0Name = (opLogInfo.l0Name != nullptr) ? opLogInfo.l0Name : "L0DfxAbscent";
     auto res = Adx::AdumpDumpTensorV2(l2Name, l0Name, dumpTensors, stream);
     RecoverAclTensorAddr(record);
-    OP_LOGD("AdumpDumpTensor res = %d", res);
+    OP_LOGD("AdumpDumpTensor res = %d\n", res);
 }
 
 static bool IsSaturationOverflow(aclrtStream stream)

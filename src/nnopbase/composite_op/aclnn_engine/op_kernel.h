@@ -1603,7 +1603,7 @@ private:
                     attr->elementSize = sizeof(*boolArrayValue->GetData());
                     attr->size = attr->elementSize * boolArrayValue->Size();
                 }
-                OP_LOGI("Update type[%d] array attr*: [%zu] byte size %zu bytes, element size %zu bytes",
+                OP_LOGI("Update type[%d] array attr*: [%zu] byte size %zu elementsize %zu",
                         static_cast<int32_t>(value.type), idx, attr->size, attr->elementSize);
             }
         } else {

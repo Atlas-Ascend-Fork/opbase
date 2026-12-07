@@ -30,14 +30,14 @@ ExpandableRtsArgBuffer::~ExpandableRtsArgBuffer()
 aclnnStatus ExpandableRtsArgBuffer::Init(size_t launchArgCap, size_t tilingHostDataCap)
 {
     if (baseAddr_ != nullptr) {
-        OP_LOGW("Init called when buffer already initialized, current size %zu bytes, "
-                "requested launch_arg capacity %zu bytes, tiling_host_data capacity %zu bytes.",
+        OP_LOGW("Init called when buffer already initialized, current size %zu, "
+                "requested launch_arg capacity %zu, tiling_host_data capacity %zu.",
                 totalSize_, launchArgCap, tilingHostDataCap);
         return ACLNN_SUCCESS;
     }
     totalSize_ = sizeof(TilingData) + launchArgCap + tilingHostDataCap;
     baseAddr_ = std::malloc(totalSize_);
-    OP_CHECK(baseAddr_ != nullptr, OP_LOGE(ACLNN_ERR_INNER, "Failed to allocate memory of size %zu bytes.", totalSize_),
+    OP_CHECK(baseAddr_ != nullptr, OP_LOGE(ACLNN_ERR_INNER, "Failed to allocate memory of size %zu.", totalSize_),
              return ACLNN_ERR_INNER);
     launchArgCapacity_ = launchArgCap;
     launchArgSize_ = 0;
@@ -107,9 +107,8 @@ aclnnStatus ExpandableRtsArgBuffer::ExpandLaunchArg(size_t requiredCapacity)
     while (newLaunchCap < requiredCapacity) {
         // 检查乘法溢出，防止死循环
         OP_CHECK(newLaunchCap <= MAX_CAPACITY_BEFORE_OVERFLOW,
-                 OP_LOGE(ACLNN_ERR_INNER,
-                         "Launch arg capacity overflow, current %zu, required %zu, max allowed capacity %zu.",
-                         newLaunchCap, requiredCapacity, MAX_CAPACITY_BEFORE_OVERFLOW),
+                 OP_LOGE(ACLNN_ERR_INNER, "Launch arg capacity overflow, current %zu, required %zu.", newLaunchCap,
+                         requiredCapacity),
                  return ACLNN_ERR_INNER);
         newLaunchCap *= BUFFER_EXPANSION_FACTOR;
     }
@@ -121,7 +120,7 @@ aclnnStatus ExpandableRtsArgBuffer::ExpandLaunchArg(size_t requiredCapacity)
             oldLaunchCap, newLaunchCap, totalSize_, newTotalSize);
 
     void* newAddr = std::malloc(newTotalSize);
-    OP_CHECK(newAddr != nullptr, OP_LOGE(ACLNN_ERR_INNER, "Failed to allocate memory of size %zu bytes.", newTotalSize),
+    OP_CHECK(newAddr != nullptr, OP_LOGE(ACLNN_ERR_INNER, "Failed to allocate memory of size %zu.", newTotalSize),
              return ACLNN_ERR_INNER);
 
     // Step 1: 拷贝 TilingData 头部
@@ -168,9 +167,8 @@ aclnnStatus ExpandableRtsArgBuffer::ExpandTilingHostData(size_t requiredCapacity
     while (newTilingHostDataCap < requiredCapacity) {
         // 检查乘法溢出，防止死循环
         OP_CHECK(newTilingHostDataCap <= MAX_CAPACITY_BEFORE_OVERFLOW,
-                 OP_LOGE(ACLNN_ERR_INNER,
-                         "Tiling host data capacity overflow, current %zu, required %zu, max allowed capacity %zu.",
-                         newTilingHostDataCap, requiredCapacity, MAX_CAPACITY_BEFORE_OVERFLOW),
+                 OP_LOGE(ACLNN_ERR_INNER, "Tiling host data capacity overflow, current %zu, required %zu.",
+                         newTilingHostDataCap, requiredCapacity),
                  return ACLNN_ERR_INNER);
         newTilingHostDataCap *= BUFFER_EXPANSION_FACTOR;
     }
@@ -181,7 +179,7 @@ aclnnStatus ExpandableRtsArgBuffer::ExpandTilingHostData(size_t requiredCapacity
             oldTilingHostDataCap, newTilingHostDataCap, totalSize_, newTotalSize);
 
     void* newAddr = std::malloc(newTotalSize);
-    OP_CHECK(newAddr != nullptr, OP_LOGE(ACLNN_ERR_INNER, "Failed to allocate memory of size %zu bytes.", newTotalSize),
+    OP_CHECK(newAddr != nullptr, OP_LOGE(ACLNN_ERR_INNER, "Failed to allocate memory of size %zu.", newTotalSize),
              return ACLNN_ERR_INNER);
 
     // Step 1: 拷贝 TilingData 头部

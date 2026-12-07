@@ -165,9 +165,7 @@ aclnnStatus OpExecutorImpl::SetRepeatable(const op::FVector<op::KernelLauncher*>
              OP_LOGW("Cannot set the executor to repeatable when using huge page memory."), return ACLNN_ERR_INNER;);
 
     OP_CHECK((tensorRelation_.size() % K_PAIR_STORAGE_RELATION == 0),
-             OP_LOGW("The size of the tensor relation must be a pair of tensors, current size: %zu.",
-                     tensorRelation_.size()),
-             return ACLNN_ERR_INNER;);
+             OP_LOGW("The size of the tensor relation must be a pair of tensors."), return ACLNN_ERR_INNER;);
     // check tensor can repeat
     auto& opTlsCtx = op::internal::GetThreadLocalContext();
     cachedStorageList_.assign(opTlsCtx.cachedStorageList_.begin(),
@@ -199,10 +197,8 @@ void OpExecutorImpl::UpdateStorageAddr()
     if (repeatMode_ != RepeatMode::Repeat) {
         return;
     }
-    OP_CHECK(
-        (tensorRelation_.size() % 2 == 0),
-        OP_LOGE(ACLNN_ERR_INNER, "The size of tensorRelation must be even, current size: %zu.", tensorRelation_.size()),
-        return);
+    OP_CHECK((tensorRelation_.size() % 2 == 0), OP_LOGE(ACLNN_ERR_INNER, "The size of tensorRelation must be even."),
+             return);
     for (size_t i = 0; i < tensorRelation_.size(); i += K_PAIR_STORAGE_RELATION) {
         const aclTensor* output = tensorRelation_[i];
         const aclTensor* middle = tensorRelation_[i + 1];
@@ -600,7 +596,7 @@ aclnnStatus aclOpExecutor::Run()
                  return ACLNN_ERR_INNER);
         auto& launcher = kernelLaunchObjList_[node->GetOriginalId()];
         launcher->UpdateThreadLocal();
-        OP_LOGD("%zu start to Launch %s, original id:%ld.", i,
+        OP_LOGI("%zu start to Launch %s, original id:%ld.", i,
                 op::OpTypeDict::ToString(launcher->GetOpType()).GetString(), node->GetOriginalId());
         status = launcher->Launch();
         if (status != ACLNN_SUCCESS) {

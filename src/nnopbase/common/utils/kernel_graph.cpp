@@ -316,11 +316,10 @@ size_t KernelGraph::PrintTensors(const op::FVector<KernelTensor*, DEFAULT_TENSOR
     JudgeTensorType();
     size_t tensorSize = 0;
     for (auto& kt : tensors) {
-        OP_LOGD(
-            "Node[%s],position[%ld], type %s, index %zu, [lifetime Start %ld->lifetime End %ld] memory size %ld bytes.",
-            op::OpTypeDict::ToString(kt->GetOwnerNode()->GetOpType()).GetString(), kt->GetOwnerNode()->GetOriginalId(),
-            TENSOR_TYPE_STR[static_cast<size_t>(kt->GetType())].c_str(), kt->GetIndex(), kt->GetLifeTimeStart(),
-            kt->GetLifeTimeEnd(), kt->GetSize());
+        OP_LOGD("Node[%s],position[%ld], type %s, index %zu, [lifetime Start %ld->lifetime End %ld] memory size %ld.",
+                op::OpTypeDict::ToString(kt->GetOwnerNode()->GetOpType()).GetString(),
+                kt->GetOwnerNode()->GetOriginalId(), TENSOR_TYPE_STR[static_cast<size_t>(kt->GetType())].c_str(),
+                kt->GetIndex(), kt->GetLifeTimeStart(), kt->GetLifeTimeEnd(), kt->GetSize());
         ++tensorSize;
     }
 

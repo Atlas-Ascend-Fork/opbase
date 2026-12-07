@@ -377,8 +377,7 @@ private:
         }
 
         if (index < 0 || index >= BlockPool::MAX_STORE) {
-            OP_LOGE(ACLNN_ERR_INNER, "Invalid cache index %d for allocation of size %lu B, valid range is [0, %d)",
-                    index, size, BlockPool::MAX_STORE);
+            OP_LOGE(ACLNN_ERR_INNER, "Invalid cache index %d for allocation of size %lu B", index, size);
             return nullptr;
         }
 
