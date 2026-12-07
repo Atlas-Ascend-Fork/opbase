@@ -41,11 +41,13 @@ aclnnStatus OpKernelBin::ParseStaticWorkSpace(const nlohmann::json& workspaceJso
         if (sizeIter != workspaceJson.end()) {
             staticWorkspaceSize_ = sizeIter->get<FVector<size_t>>();
         } else {
-            OP_LOGE(ACLNN_ERR_INNER_STATIC_WORKSPACE_INVALID, "Workspace does not contain [size].");
+            OP_LOGE(ACLNN_ERR_INNER_STATIC_WORKSPACE_INVALID, "Workspace does not contain [size] in %s.",
+                    jsonPath_.c_str());
             return ACLNN_ERR_INNER_STATIC_WORKSPACE_INVALID;
         }
     } catch (const nlohmann::json::exception& e) {
-        OP_LOGE(ACLNN_ERR_INNER_STATIC_WORKSPACE_INVALID, "Parse [size] failed, exception:%s.", e.what());
+        OP_LOGE(ACLNN_ERR_INNER_STATIC_WORKSPACE_INVALID, "Parse [size] failed in %s, exception:%s.", jsonPath_.c_str(),
+                e.what());
         return ACLNN_ERR_INNER_STATIC_WORKSPACE_INVALID;
     }
     return ACLNN_SUCCESS;
@@ -58,15 +60,18 @@ aclnnStatus OpKernelBin::ParseStaticBlockdim(const nlohmann::json& objJson)
         if (blockDimIter != objJson.end()) {
             staticBlockDim_ = blockDimIter->get<int64_t>();
         } else {
-            OP_LOGE(ACLNN_ERR_INNER_STATIC_BLOCK_DIM_INVALID, "Static json does not contain [blockDim].");
+            OP_LOGE(ACLNN_ERR_INNER_STATIC_BLOCK_DIM_INVALID, "Static json does not contain [blockDim] in %s.",
+                    jsonPath_.c_str());
             return ACLNN_ERR_INNER_STATIC_BLOCK_DIM_INVALID;
         }
     } catch (const nlohmann::json::exception& e) {
-        OP_LOGE(ACLNN_ERR_INNER_STATIC_BLOCK_DIM_INVALID, "Parse [blockDim] failed, exception:%s.", e.what());
+        OP_LOGE(ACLNN_ERR_INNER_STATIC_BLOCK_DIM_INVALID, "Parse [blockDim] failed in %s, exception:%s.",
+                jsonPath_.c_str(), e.what());
         return ACLNN_ERR_INNER_STATIC_BLOCK_DIM_INVALID;
     }
     if ((staticBlockDim_ < 0) || (staticBlockDim_ > MAX_BLOCK_DIM)) {
-        OP_LOGE(ACLNN_ERR_INNER_STATIC_BLOCK_DIM_INVALID, "BlockDim[%ld] is out of range [0, 65535].", staticBlockDim_);
+        OP_LOGE(ACLNN_ERR_INNER_STATIC_BLOCK_DIM_INVALID, "BlockDim[%ld] is out of range [0, 65535] in %s.",
+                staticBlockDim_, jsonPath_.c_str());
         return ACLNN_ERR_INNER_STATIC_BLOCK_DIM_INVALID;
     }
     OP_LOGD("Static block dim is %ld", staticBlockDim_);
@@ -126,7 +131,7 @@ void OpKernelBin::ParseStaticDynUBufSize(const nlohmann::json& objJson)
         staticKernelDynUBufSize_ = 0;
         return;
     }
-    OP_LOGI("Parse static kernel dynUBufSize(localMemorySize): %u", staticKernelDynUBufSize_);
+    OP_LOGI("Parse static kernel dynUBufSize(localMemorySize): %u bytes", staticKernelDynUBufSize_);
 }
 
 void OpKernelBin::ParseOpDebugConfig(const nlohmann::json& objJson)
@@ -169,7 +174,7 @@ void OpKernelBin::ParseOriOpParaSize(const nlohmann::json& objJson)
         auto paraSize = objJson.find(ORI_OP_PARA_SIZE);
         if (paraSize != objJson.end() && paraSize->is_number()) {
             oriOpParaSize_ = paraSize->get<uint32_t>();
-            OP_LOGI("%s oriOpParaSize is %u", jsonPath_.c_str(), oriOpParaSize_);
+            OP_LOGI("%s oriOpParaSize is %u bytes", jsonPath_.c_str(), oriOpParaSize_);
         } else {
             OP_LOGW("Json cannot parse oriOpParaSize in %s.", jsonPath_.c_str());
             return;
@@ -202,7 +207,7 @@ void OpKernelBin::ParseKernelDfxConfig(const nlohmann::json& objJson)
         return;
     }
     kernelDfxBufSize_ = static_cast<uint64_t>(debugOptionsBufSize->get<uint32_t>());
-    OP_LOGI("Kernel dfx config is %u, buf size is %lu.", kernelDfxType_, kernelDfxBufSize_);
+    OP_LOGI("Kernel dfx config is %u, buf size is %lu bytes.", kernelDfxType_, kernelDfxBufSize_);
 }
 
 bool OpKernelBin::IsAssertEnable() const { return kernelDfxType_ & static_cast<uint32_t>(KernelDfxType::ASSERT); }
@@ -216,18 +221,22 @@ void OpKernelBin::DumpWorkspaceData(aclrtStream stream, OpArgContext* args) cons
     OP_CHECK(args != nullptr && args->ContainsOpArgType(op::OP_WORKSPACE_ARG), OP_LOGW("Don't have workspace."),
              return);
     auto& argList = *args->GetOpArg(op::OP_WORKSPACE_ARG);
-    OP_CHECK((argList.count == 1), OP_LOGW("Workspace must have only one value."), return);
+    OP_CHECK((argList.count == 1), OP_LOGW("Workspace must have only one value, but got %zu.", argList.count), return);
     auto& arg = argList[0];
 
-    OP_CHECK((arg.type == OpArgType::OPARG_ACLTENSOR_LIST), OP_LOGW("Workspace should be a tensor list."), return);
+    OP_CHECK((arg.type == OpArgType::OPARG_ACLTENSOR_LIST),
+             OP_LOGW("Workspace should be a tensor list, but got type %d.", static_cast<int32_t>(arg.type)), return);
     aclTensorList* tensors = PtrCastTo<aclTensorList>(arg->pointer);
 
-    OP_CHECK(tensors != nullptr && tensors->Size() > 0, OP_LOGW("Workspace must have at least one."), return);
+    OP_CHECK(tensors != nullptr && tensors->Size() > 0,
+             OP_LOGW("Workspace must have at least one, but got %zu.",
+                     static_cast<size_t>(tensors == nullptr ? 0 : tensors->Size())),
+             return);
     const aclTensor* firstWorkspace = (*tensors)[0];
 
     Adx::AdumpPrintWorkSpace(firstWorkspace->GetData(), kernelDfxBufSize_, stream,
                              op::OpTypeDict::ToString(opType_).GetString());
-    OP_LOGI("AdumpPrintWorkspace for %p, %lu, %s", firstWorkspace->GetData(), kernelDfxBufSize_,
+    OP_LOGI("AdumpPrintWorkspace for %p, %lu bytes, %s", firstWorkspace->GetData(), kernelDfxBufSize_,
             op::OpTypeDict::ToString(opType_).GetString());
 }
 

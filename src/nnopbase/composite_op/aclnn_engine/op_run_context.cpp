@@ -65,7 +65,7 @@ aclnnStatus OpRunContextMgr::InitOpFunctions(uint32_t opType)
         auto defaultFuncs = spaceRegistry->GetOpImpl("DefaultImpl");
         OP_CHECK(defaultFuncs == nullptr || defaultFuncs->tiling_parse == nullptr || defaultFuncs->tiling == nullptr,
                  opTilingFuncs_[opType] = defaultFuncs;
-                 OP_LOGI("Op %s use auto tiling func", opTypeStr), return);
+                 OP_LOGI("Op %s uses auto tiling func", opTypeStr), return);
 
         OP_LOGW("Can't get tiling function of op %s", opTypeStr);
     };

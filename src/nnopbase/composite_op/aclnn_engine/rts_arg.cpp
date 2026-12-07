@@ -683,7 +683,7 @@ void AddArgInfoToCache(OpExecCache* cache, LaunchArgCache::ArgInfo* argInfo, con
                 OP_CHECK((memset_s(p, alignLen, 0, alignLen) == EOK), OP_LOGW("Failed to memset."), ;);
             }
             argInfo[argIdx++].dataLen = alignLen;
-            OP_LOGD("Add cache host data content. size: %zu", alignLen);
+            OP_LOGD("Add cache host data content. size: %zu bytes", alignLen);
         } else if (elem.tag_ == LaunchArgInfo::ArgAddr::ArgTag::DEVICE_PTR_ARG) {
             auto tensors = elem.devPtrAddr_.tensors;
             size_t dataSize = elem.devPtrAddr_.ptrListLen;
@@ -721,7 +721,7 @@ void AddArgInfoToCache(OpExecCache* cache, LaunchArgCache::ArgInfo* argInfo, con
             OP_CHECK(cache->AddLaunchData(alignLen - dataLen) != nullptr,
                      OP_LOGD("The cache cannot add launch data for hostAlignAddr, the cache is invalid."), return);
             argInfo[argIdx++].dataLen = alignLen;
-            OP_LOGD("Add cache device ptr, size: %zu", alignLen);
+            OP_LOGD("Add cache device ptr, size: %zu bytes", alignLen);
         }
     }
     TilingData* tilingData = rtsArgBuffer->GetTilingDataPtr();
@@ -738,7 +738,7 @@ void AddArgInfoToCache(OpExecCache* cache, LaunchArgCache::ArgInfo* argInfo, con
                  ;);
     }
     tilingInfo->dataLen = aligntilingDataLen;
-    OP_LOGD("Add cache tiling data content. size: %zu", aligntilingDataLen);
+    OP_LOGD("Add cache tiling data content. size: %zu bytes", aligntilingDataLen);
 }
 
 void RtsArg::AddExceptionDumpDataToCache(const LaunchArgInfo& argInfo, OpExecCache* cache,

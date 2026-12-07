@@ -85,7 +85,7 @@ constexpr int64_t IGNORE_ATTR_SIMPLIFIED_KEY = 0;
 constexpr size_t MAX_CUSTOMIZED_SIMPLIFIED_KEY_LEN = 256;
 constexpr size_t DETERMINISTIC_LEVEL_KEY_LEN = 2;                              // 等级字符 + '/'
 constexpr size_t CUSTOMIZED_DETERMINISTIC_LEVEL_KEY_LEN = sizeof(",dt=3") - 1; // ",dt=" + 等级字符
-constexpr int64_t MAX_SINGLE_CHAR_DETERMINISTIC_LEVEL = 9; // 等级以单字符编码，最大可表示 9
+constexpr int64_t MAX_SINGLE_CHAR_DETERMINISTIC_LEVEL = 9;                     // 等级以单字符编码，最大可表示 9
 constexpr char const*
     ALL_PRECISION_MODE = "high_performance,high_precision,enable_float_32_execution,enable_hi_float_32_execution";
 
@@ -473,9 +473,12 @@ void GetOpExecModeForTaskInfo(TaskInfo& info, OpArgContext* args)
         return;
     }
     auto& argList = *args->GetOpArg(op::OP_EXEC_MODE_ARG);
-    OP_CHECK((argList.count == 1), OP_LOGW("OP_EXEC_MODE_ARG must have only one value."), return);
+    OP_CHECK((argList.count == 1),
+             OP_LOGW("OP_EXEC_MODE_ARG must have only one value, current count: %zu.", argList.count), return);
     auto& arg = argList[0];
-    OP_CHECK((arg.type == OpArgType::OPARG_UINT), OP_LOGW("OP_EXEC_MODE_ARG must use OpExecMode enum."), return);
+    OP_CHECK((arg.type == OpArgType::OPARG_UINT),
+             OP_LOGW("OP_EXEC_MODE_ARG must use OpExecMode enum, current type: %d.", static_cast<int32_t>(arg.type)),
+             return);
     info.execMode = static_cast<OpExecMode>(arg->value);
     OP_LOGI("Get task op exec mode %u", static_cast<uint32_t>(info.execMode));
 }
@@ -534,7 +537,8 @@ void OpKernelBin::GetTaskRationForSingleBinMutilKernel(TaskInfo& info, const nlo
             GetTaskInfoMultiKernelInfo(info, elem);
             OP_LOGI("Single-bin multi-kernel: type %u, ration %u.", info.type, info.ration);
         } else {
-            OP_LOGW("Json parse error: kernelType parse error.");
+            OP_LOGW("Invalid kernelType %s in json %s, expected MIX_AIC or MIX_AIV.",
+                    elem["kernelType"].get<std::string>().c_str(), jsonPath_.c_str());
             info.type = taskType;
             info.ration = 0;
         }
@@ -618,7 +622,9 @@ static void GetParametersValue(const nlohmann::json& elem, op::DataType& dtype, 
         dtype = op::DataType::DT_UINT8;
         valuei = static_cast<int64_t>(elem["init_value"].get<uint8_t>());
     } else {
-        OP_LOGW("Unknown dtype: %s.", elem["dtype"].get<std::string>().c_str());
+        OP_LOGW("Unknown dtype: %s, supported dtypes are float16/float32/int32/uint32/int64/uint64/int16/uint16/"
+                "int8/uint8.",
+                elem["dtype"].get<std::string>().c_str());
     }
 }
 
@@ -689,7 +695,9 @@ void ParseImplModeByJson(const nlohmann::json& singleBinJson, const std::string&
                 implModes.emplace_back(mode);
             } else {
                 implModes.emplace_back(OpImplMode::IMPL_MODE_HIGH_PRECISION);
-                OP_LOGW("Invalid op impl mode %s in json %s.", static_cast<string>(*iter).c_str(), jsonPath.c_str());
+                OP_LOGW("Invalid op impl mode %s in json %s, valid modes are high_performance/high_precision/"
+                        "enable_float32_execution/enable_hi_float32_execution.",
+                        static_cast<string>(*iter).c_str(), jsonPath.c_str());
             }
         }
     } else {
@@ -1016,7 +1024,8 @@ aclnnStatus OpKernel::GenerateKeyBySimplifiedKey(const nlohmann::json& singleBin
     }
 
     if (!simplifiedKey->is_array() || simplifiedKey->empty()) {
-        OP_LOGE(ACLNN_ERR_INNER_OP_FILE_INVALID, "simplifiedKey is invalid.");
+        OP_LOGE(ACLNN_ERR_INNER_OP_FILE_INVALID, "simplifiedKey %s is invalid, it should be a non-empty array.",
+                simplifiedKey->dump().c_str());
         return ACLNN_ERR_INNER_OP_FILE_INVALID;
     }
 

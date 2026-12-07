@@ -30,7 +30,7 @@ using SocSpecAbilityVector = std::vector<SocSpecAbility>;
 
 class PlatformThreadLocalCtx {
 public:
-    PlatformThreadLocalCtx(){};
+    PlatformThreadLocalCtx() {};
 
     ~PlatformThreadLocalCtx()
     {
@@ -192,7 +192,7 @@ void PlatformInfoImpl::InitInstMMadSocSpecAbility(map<string, vector<string>>& a
             }
         }
     } else {
-        OP_LOGI("Not find 'Intrinsic_mmad'.");
+        OP_LOGI("'Intrinsic_mmad' not found.");
     }
 }
 
