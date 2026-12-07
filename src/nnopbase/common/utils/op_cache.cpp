@@ -423,7 +423,7 @@ static inline bool CheckHashBufCapacity(uint64_t& hashOffset, size_t addSize)
 {
     if (hashOffset + addSize > K_HASH_BUF_SIZE) {
         hashOffset = K_INVALID_HASH_OFFSET;
-        OP_LOGW("Hash buffer size has overflowed, cur size: %lu, add size: %zu, capacity: %lu", hashOffset, addSize,
+        OP_LOGW("Hash buffer size is overflow, cur size: %lu, add size: %zu, capacity: %lu", hashOffset, addSize,
                 K_HASH_BUF_SIZE);
         return false;
     }
@@ -992,11 +992,9 @@ void* OpExecCache::AddLaunchData(size_t dataLen)
     // if cache buf not enough, abandon cache.
     if (cacheOffset_ + dataLen > cacheCap_) {
         MarkOpCacheInvalid();
-        OP_LOGW("Cache buffer is full, abandoning current cache, offset: %zu, dataLen: %zu, cap: %zu", cacheOffset_,
-                dataLen, cacheCap_);
+        OP_LOGW("Cache buffer is full, abandoning current cache.");
         if (dataLen > cacheCap_) {
-            OP_LOGW("Cache buffer capacity is insufficient for a single cache data entry, dataLen: %zu, cacheCap: %zu",
-                    dataLen, cacheCap_);
+            OP_LOGW("Cache buffer capacity is insufficient for a single cache data entry!");
         }
         return nullptr;
     }

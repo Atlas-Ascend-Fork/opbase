@@ -64,8 +64,7 @@ uint32_t CalcMixCoreNum(uint32_t cubeCoreNum, uint32_t vectorCoreNum, const Json
         std::string ratio = opJson["taskRation"].get<std::string>();
         int rc = sscanf_s(ratio.c_str(), "%u:%u", &cubeRatio, &vectorRatio);
         if (rc != goodRes || (cubeRatio == 0 && vectorRatio == 0)) {
-            OP_LOGW("MIX op taskRation incorrect, expected format \"cube:vector\" with non-zero ratio, actual: %s",
-                    ratio.c_str());
+            OP_LOGW("MIX op taskRation incorrect. %s", ratio.c_str());
             return vectorCoreNum;
         }
 
@@ -205,7 +204,7 @@ aclnnStatus TilingParseCtxHolder::BuildTilingParseCtx(uint32_t opType,
     auto compileInfoCreator = tilingFuncs->compile_info_creator;
     void* pStruct = nullptr;
     if (compileInfoCreator) {
-        OP_LOGI("Op [%s] uses compile info creator to allocate compile info struct", opTypeStr_.c_str());
+        OP_LOGI("Op [%s] use compile info creator to alloc compile info struct", opTypeStr_.c_str());
         pStruct = compileInfoCreator();
         if (pStruct == nullptr) {
             OP_LOGE(ACLNN_ERR_INNER, "compile_info_creator failed.");

@@ -31,18 +31,14 @@ static inline aclnnStatus CalcTensorNBytes(const aclTensor* tensor, uint64_t& nB
     if (tensorTypeSize > kDataTypeSizeBitOffset) {
         OP_CHECK(!ge::MulOverflow((tensorTypeSize - kDataTypeSizeBitOffset), tensor->GetStorageShape().GetShapeSize(),
                                   nBytes),
-                 OP_LOGE(ACLNN_ERR_INNER,
-                         "Tensor size is too large, calc tensor nbytes overflow, tensorTypeSize: %zu, shapeSize: %ld.",
-                         tensorTypeSize, tensor->GetStorageShape().GetShapeSize()),
+                 OP_LOGE(ACLNN_ERR_INNER, "Tensor size is too large, calc tensor nbytes overflow."),
                  return ACLNN_ERR_INNER);
 
         nBytes = (nBytes + BYTE_BITS_MINUS_ONE) >> LOG_2_BYTE_BITS;
         return ACLNN_SUCCESS;
     } else {
         OP_CHECK(!ge::MulOverflow((tensorTypeSize), tensor->GetStorageShape().GetShapeSize(), nBytes),
-                 OP_LOGE(ACLNN_ERR_INNER,
-                         "Tensor size is too large, calc tensor nbytes overflow, tensorTypeSize: %zu, shapeSize: %ld.",
-                         tensorTypeSize, tensor->GetStorageShape().GetShapeSize()),
+                 OP_LOGE(ACLNN_ERR_INNER, "Tensor size is too large, calc tensor nbytes overflow."),
                  return ACLNN_ERR_INNER);
         return ACLNN_SUCCESS;
     }
@@ -52,7 +48,7 @@ class CopyToNpuKernelLauncher : public KernelLauncher {
 public:
     CopyToNpuKernelLauncher(uint32_t opType, op::CoreType coreType, op::internal::ProfilingInfoId& profilingId,
                             const aclOpExecutor* executor, const aclTensor* src, const aclTensor* dst)
-        : KernelLauncher(opType, coreType, executor, profilingId), src_(src), dst_(dst) {};
+        : KernelLauncher(opType, coreType, executor, profilingId), src_(src), dst_(dst){};
     aclnnStatus Launch() override
     {
         uint64_t dstNByptes = 0;
@@ -91,7 +87,7 @@ class CopyNpuToNpuKernelLauncher : public KernelLauncher {
 public:
     CopyNpuToNpuKernelLauncher(uint32_t opType, op::CoreType coreType, op::internal::ProfilingInfoId& profilingId,
                                const aclOpExecutor* executor, const aclTensor* src, const aclTensor* dst)
-        : KernelLauncher(opType, coreType, executor, profilingId), src_(src), dst_(dst) {};
+        : KernelLauncher(opType, coreType, executor, profilingId), src_(src), dst_(dst){};
     aclnnStatus Launch() override
     {
         uint64_t dstNByptes = 0;

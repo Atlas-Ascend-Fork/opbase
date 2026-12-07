@@ -43,8 +43,7 @@ aclnnStatus RefreshOutputShape([[maybe_unused]] size_t index, OpArgList& outputS
             });
         }
     } else {
-        OP_LOGE(ACLNN_ERR_INNER, "Unsupported outshape dtype: %d, supported dtypes are DT_FLOAT/DT_INT32/DT_INT64.",
-                static_cast<int32_t>(dtype));
+        OP_LOGE(ACLNN_ERR_INNER, "Unsupported outshape dtype: %d.", dtype);
         BlockPool::Free(shapeData);
         return ACLNN_ERR_INNER;
     }
