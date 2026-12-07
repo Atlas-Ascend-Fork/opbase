@@ -60,7 +60,10 @@ bool Validate(const aclTensor* tensor)
     auto viewStrides = tensor->GetViewStrides();
     auto viewOffset = tensor->GetViewOffset();
     if (viewShape.GetDimNum() != viewStrides.size()) {
-        OP_LOGE(ACLNN_ERR_PARAM_INVALID, "ViewShape and ViewStride mismatch.");
+        OP_LOGE(ACLNN_ERR_PARAM_INVALID,
+                "ViewShape and ViewStride mismatch, viewShape dimNum: %zu, viewStrides "
+                "size: %zu.",
+                viewShape.GetDimNum(), viewStrides.size());
         return false;
     }
     auto storageSize = tensor->GetStorageShape().GetShapeSize();
@@ -80,10 +83,10 @@ bool Validate(const aclTensor* tensor)
         }
         int64_t nextMaxViewOffset = 0;
         int64_t nextMinViewOffset = 0;
-        const bool maxOverflow = __builtin_add_overflow(
-            maxViewOffset, std::max(static_cast<int64_t>(0), strideOffset), &nextMaxViewOffset);
-        const bool minOverflow = __builtin_add_overflow(
-            minViewOffset, std::min(static_cast<int64_t>(0), strideOffset), &nextMinViewOffset);
+        const bool maxOverflow = __builtin_add_overflow(maxViewOffset, std::max(static_cast<int64_t>(0), strideOffset),
+                                                        &nextMaxViewOffset);
+        const bool minOverflow = __builtin_add_overflow(minViewOffset, std::min(static_cast<int64_t>(0), strideOffset),
+                                                        &nextMinViewOffset);
         if (maxOverflow || minOverflow) {
             OP_LOGW("ViewShape and ViewStride exceed the supported offset range.");
         }
@@ -91,7 +94,8 @@ bool Validate(const aclTensor* tensor)
         minViewOffset = nextMinViewOffset;
     }
     if (maxViewOffset >= storageSize || minViewOffset < 0) {
-        OP_LOGE(ACLNN_ERR_PARAM_INVALID, "ViewShape overlap.");
+        OP_LOGE(ACLNN_ERR_PARAM_INVALID, "ViewShape overlap, maxViewOffset: %ld, minViewOffset: %ld, storageSize: %ld.",
+                maxViewOffset, minViewOffset, storageSize);
         return false;
     }
     return true;

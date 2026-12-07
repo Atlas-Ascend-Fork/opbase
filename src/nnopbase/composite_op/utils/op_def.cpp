@@ -137,7 +137,7 @@ aclnnStatus OpTypeDict::Add(uint32_t& id, const char* opName)
     id = opTypeNum;
     opTypeName_.emplace_back(ge::AscendString(opName));
     string opConfigFileStr(GetConfigJsonName(opTypeName_.back()));
-    OP_LOGI("Add op %s with id %u, config json name [%s].\n", opName, id, opConfigFileStr.c_str());
+    OP_LOGI("Add op %s with id %u, config json name [%s].", opName, id, opConfigFileStr.c_str());
     opTypeName2Id_[opName] = id;
 
     // compatible with the operator naming rules with old version
@@ -156,7 +156,7 @@ aclnnStatus OpTypeDict::Add(uint32_t& id, const char* opName)
     /* Special operation for the following case:
      * Two */
     if (BinConfigJsonDict::transDataId_ == INVALID_OP_TYPE_ID && opTypeName_.back() == ge::AscendString(TRANS_DATA)) {
-        OP_LOGI("TransData id is %u. config json name [%s].\n", id, opConfigFileStr.c_str());
+        OP_LOGI("TransData id is %u. config json name [%s].", id, opConfigFileStr.c_str());
         BinConfigJsonDict::transDataId_ = id;
     }
     opTypeNum++;

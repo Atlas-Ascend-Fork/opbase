@@ -77,7 +77,7 @@ public:
         OpArgList dummyArgList;
         auto ret = GetWorkspace(workspaceSize, workspaceNum, inputArgList, outputArgList, dummyArgList);
         OP_CHECK((ret == ACLNN_SUCCESS && workspaceNum == 1),
-                 OP_LOGW("GetWorkspace return: %d, invalid workspace num %zu", ret, workspaceNum),
+                 OP_LOGW("GetWorkspace return: %d, invalid workspace num %zu, expected 1", ret, workspaceNum),
                  return ACLNN_ERR_INNER);
 
         workspaceTensor = executor->AllocTensor({static_cast<int64_t>(workspaceSize[0])}, op::DataType::DT_INT8,
@@ -233,7 +233,7 @@ struct NonFiniteCheckTensorList {
 
 struct NonFiniteCheckOpContext {
     NonFiniteCheckOpContext(aclOpExecutor* executor, aclrtStream stream, OpArgContext* opArgCtx)
-        : executor_(executor), stream_(stream), opArgCtx_(opArgCtx), bin_(nullptr){};
+        : executor_(executor), stream_(stream), opArgCtx_(opArgCtx), bin_(nullptr) {};
 
     aclOpExecutor* executor_;
     aclrtStream stream_;
@@ -345,7 +345,9 @@ private:
                     aclTensorList* tensorList = reinterpret_cast<aclTensorList*>(arg->pointer);
                     CollectNonFiniteCheckTensor(dtype2Tensors, tensorList);
                 } else {
-                    OP_LOGW("Invalid output type %d for NonFiniteCheck kernel.", static_cast<int>(arg.type));
+                    OP_LOGW("Invalid output type %d for NonFiniteCheck kernel, expected OPARG_ACLTENSOR or "
+                            "OPARG_ACLTENSOR_LIST.",
+                            static_cast<int>(arg.type));
                 }
             });
         }
