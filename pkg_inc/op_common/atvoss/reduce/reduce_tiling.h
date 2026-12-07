@@ -98,8 +98,9 @@ ge::graphStatus GetConstInputData(gert::TilingContext* context, int32_t idx, std
     OP_CHECK_NULL_WITH_CONTEXT(context, axesInput);
     auto size = axesInput->GetShapeSize();
     OP_CHECK_IF((size >= static_cast<int64_t>(MAX_DIM)),
-                OP_LOGE_FOR_INVALID_SHAPESIZE_WITH_REASON(context->GetNodeName(), "axes", std::to_string(size).c_str(),
-                                                          "axes dim size is over max dim, cannot support"),
+                OP_LOGE_FOR_INVALID_SHAPESIZE_WITH_REASON(
+                    context->GetNodeName(), "axes", std::to_string(size).c_str(),
+                    "axes size must be less than max dim " + std::to_string(MAX_DIM) + ", cannot support"),
                 return ge::GRAPH_FAILED);
 
     if (size == 0) {
@@ -333,8 +334,8 @@ protected:
         }
         OP_LOGI(
             context_,
-            "PreDAG Input:%ld, Output:%ld, TempCalc:%ld, PostDAG Input:%ld, Output:%ld, TempCalc:%ld, maxBtypes:%ld, "
-            "minBtypes:%ld",
+            "PreDAG Input:%ld, Output:%ld, TempCalc:%ld, PostDAG Input:%ld, Output:%ld, TempCalc:%ld, maxBytes:%ld, "
+            "minBytes:%ld",
             opDag_.preInput, opDag_.preOutput, opDag_.preTempCalc, opDag_.postInput, opDag_.postOutput,
             opDag_.postTempCalc, opDag_.maxInputBytes, opDag_.minInputBytes);
 

@@ -38,7 +38,8 @@ bool IsUnknownRank(const gert::Shape& shape)
 
 void SetUnknownShape(int64_t rank, gert::Shape& shape)
 {
-    OP_CHECK_IF(rank < 0, OP_LOGE("SetUnknownShape", "the rank value is invalid, return unsuccessful"), return);
+    OP_CHECK_IF(rank < 0, OP_LOGE("SetUnknownShape", "the rank value %ld is invalid, return unsuccessful", rank),
+                return);
     const size_t dimNum = static_cast<size_t>(rank);
     shape.SetDimNum(dimNum);
     for (size_t i = 0; i < dimNum; i++) {
