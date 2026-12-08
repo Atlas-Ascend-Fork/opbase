@@ -61,51 +61,51 @@ static std::string VectorToString(const std::vector<int64_t>& dims)
 void BrcPrintShape(const gert::Shape& shape, const std::string& prefix)
 {
     std::string shapeStr = ShapeToString(shape);
-    OP_LOGI("BroadcastTiling", "%s: %s", prefix.c_str(), shapeStr.c_str());
+    OP_LOGD("BroadcastTiling", "%s: %s", prefix.c_str(), shapeStr.c_str());
 }
 
 void BrcPrintShapes(const std::vector<gert::Shape>& shapes, const std::string& prefix)
 {
-    OP_LOGI("BroadcastTiling", "%s", prefix.c_str());
+    OP_LOGD("BroadcastTiling", "%s", prefix.c_str());
     for (size_t i = 0; i < shapes.size(); ++i) {
         std::string shapeStr = ShapeToString(shapes[i]);
         std::ostringstream lineOss;
         lineOss << "shape[" << i << "]: " << shapeStr;
-        OP_LOGI("BroadcastTiling", "%s", lineOss.str().c_str());
+        OP_LOGD("BroadcastTiling", "%s", lineOss.str().c_str());
     }
 }
 
 void BrcPrintStride(const gert::Stride& stride, const std::string& prefix)
 {
     std::string strideStr = StrideToString(stride);
-    OP_LOGI("BroadcastTiling", "%s: %s", prefix.c_str(), strideStr.c_str());
+    OP_LOGD("BroadcastTiling", "%s: %s", prefix.c_str(), strideStr.c_str());
 }
 
 void BrcPrintStrides(const std::vector<gert::Stride>& strides, const std::string& prefix)
 {
-    OP_LOGI("BroadcastTiling", "%s", prefix.c_str());
+    OP_LOGD("BroadcastTiling", "%s", prefix.c_str());
     for (size_t i = 0; i < strides.size(); ++i) {
         std::string strideStr = StrideToString(strides[i]);
         std::ostringstream lineOss;
         lineOss << "stride[" << i << "]: " << strideStr;
-        OP_LOGI("BroadcastTiling", "%s", lineOss.str().c_str());
+        OP_LOGD("BroadcastTiling", "%s", lineOss.str().c_str());
     }
 }
 
 void BrcPrintVector(const std::vector<int64_t>& dims, const std::string& prefix)
 {
     std::string vectorStr = VectorToString(dims);
-    OP_LOGI("BroadcastTiling", "%s: %s", prefix.c_str(), vectorStr.c_str());
+    OP_LOGD("BroadcastTiling", "%s: %s", prefix.c_str(), vectorStr.c_str());
 }
 
 void BrcPrintVectors(const std::vector<std::vector<int64_t>>& allDims, const std::string& prefix)
 {
-    OP_LOGI("BroadcastTiling", "%s", prefix.c_str());
+    OP_LOGD("BroadcastTiling", "%s", prefix.c_str());
     for (size_t i = 0; i < allDims.size(); ++i) {
         std::string vectorStr = VectorToString(allDims[i]);
         std::ostringstream lineOss;
         lineOss << "vector[" << i << "]: " << vectorStr;
-        OP_LOGI("BroadcastTiling", "%s", lineOss.str().c_str());
+        OP_LOGD("BroadcastTiling", "%s", lineOss.str().c_str());
     }
 }
 
@@ -117,7 +117,7 @@ ge::graphStatus IsTensorContiguous(const gert::Shape& viewShape, const gert::Str
     size_t shapeDim = viewShape.GetDimNum();
     size_t strideDim = viewStride->GetDimNum();
     if (strideDim == 0) {
-        OP_LOGI("BroadcastTiling", "IsContiguous Check strideDim is 0.");
+        OP_LOGD("BroadcastTiling", "IsContiguous Check strideDim is 0.");
         return ge::GRAPH_SUCCESS;
     }
     if (shapeDim != strideDim) {
