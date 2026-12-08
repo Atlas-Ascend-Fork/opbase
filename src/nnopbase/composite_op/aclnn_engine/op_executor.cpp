@@ -33,6 +33,7 @@
 #include "thread_local_context.h"
 #include "op_dfx_internal.h"
 #include "dlopen_api.h"
+#include "nnopbase_error_msg.h"
 
 using namespace op::internal;
 
@@ -709,15 +710,24 @@ aclTensor* aclOpExecutor::CreateView(const aclTensor* tensor, const op::Shape& o
             return nullptr;
         }
     }
+    if (offset < 0 || offset > storageSize) {
+        const char* l2ApiName = op::internal::GetThreadLocalContext().logInfo_.l2ApiName;
+        std::string callCtx = (l2ApiName != nullptr) ? " (called by " + std::string(l2ApiName) + ")" : "";
+        std::string offsetStr = std::to_string(offset);
+        std::string reasonStr = "CreateView" + callCtx +
+                                " receives an invalid offset or storageShape. The storage "
+                                "size is " +
+                                std::to_string(storageSize) + " and the offset must be in [0, " +
+                                std::to_string(storageSize) +
+                                "]. Check the information of the input tensor first, and then check the parameters "
+                                "passed by the aclnn operator to CreateView";
+        OP_LOGE_FOR_INVALID_ARGUMENT_WITHOUT_SOLUTION(offsetStr.c_str(), "offset", reasonStr.c_str());
+        return nullptr;
+    }
     int64_t actualShapeLen = storageSize - offset;
-    OP_CHECK(
-        (actualShapeLen >= 0 && actualShapeLen <= storageSize),
-        OP_LOGE(ACLNN_ERR_INNER, "The tensor's offset %ld is invalid, storage size is %ld, offset must be in [0, %ld].",
-                offset, storageSize, storageSize),
-        return nullptr;);
     // 在非连续场景下，传入tiling的storageshape会被oom用来计算合法内存大小，aclnn在下发时会将gm地址加上offset偏移，此时算子合法内存大小应为原始内存大小减offset
     storageShapeCorrect.SetDim(0, actualShapeLen);
-    OP_LOGI("storageSize: %lu, actualShapeLen: %lu", storageSize, actualShapeLen);
+    OP_LOGI("storageSize: %ld, actualShapeLen: %ld", storageSize, actualShapeLen);
 
     ADD_TRY_CATCH(viewTensor = new aclTensor(*tensor, oriShape, storageShapeCorrect, oriStride, offset);
                   allocatedObjList_.push_back(viewTensor); allocatedTensorList_.push_back(viewTensor);

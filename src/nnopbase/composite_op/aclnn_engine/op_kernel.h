@@ -1280,8 +1280,9 @@ public:
     aclnnStatus Run(aclrtStream stream, OpArgContext* args)
     {
         if (bins_.empty()) {
-            OP_LOGE(ACLNN_ERR_INNER, "Op %s does not have any binary.", op::OpTypeDict::ToString(opType_).GetString());
-            return ACLNN_ERR_INNER;
+            OP_LOGE(ACLNN_ERR_INNER_OPP_KERNEL_PKG_NOT_FOUND, "Op %s does not have any binary.",
+                    op::OpTypeDict::ToString(opType_).GetString());
+            return ACLNN_ERR_INNER_OPP_KERNEL_PKG_NOT_FOUND;
         }
         CHECK_RET(args != nullptr, ACLNN_ERR_PARAM_NULLPTR);
         op::internal::OpKernelBin* bin = op::internal::GetLauncherCtx().GetOpKernelBin();

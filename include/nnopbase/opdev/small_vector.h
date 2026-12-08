@@ -227,8 +227,9 @@ public:
     iterator insert(const_iterator const pos, const size_type count, const T& value)
     {
         const auto index = static_cast<size_type>(std::distance(cbegin(), pos));
+        const T saved_value(value);
         auto const iter = Expand(index, count);
-        (void)std::uninitialized_fill_n(iter, count, value);
+        (void)std::uninitialized_fill_n(iter, count, saved_value);
 
         return iter;
     }
@@ -252,8 +253,9 @@ public:
     iterator emplace(const_iterator const pos, Args&&... args)
     {
         const auto index = static_cast<size_type>(std::distance(cbegin(), pos));
+        T saved_value(std::forward<Args>(args)...);
         auto const iter = Expand(index, 1UL);
-        allocator_.construct(iter, std::forward<Args>(args)...);
+        allocator_.construct(iter, std::move(saved_value));
 
         return iter;
     }
@@ -326,7 +328,7 @@ public:
             first_move = &other;
             second_move = this;
         }
-        SmallVector<T, N> tmp;
+        SmallVector<T, N, Alloc> tmp;
         tmp.MoveFrom(*first_move);
         first_move->MoveFrom(*second_move);
         second_move->MoveFrom(tmp);
@@ -455,6 +457,9 @@ private:
     }
     iterator Expand(const size_type range_begin, const size_type range_len)
     {
+        if (range_len == 0UL) {
+            return GetPointer(range_begin);
+        }
         if ((range_len + size_) > capacity_) {
             auto const ret = ExpandCap(range_begin, range_len);
             size_ += range_len;

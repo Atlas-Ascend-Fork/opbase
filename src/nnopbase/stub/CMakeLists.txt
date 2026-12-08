@@ -40,11 +40,21 @@ message(STATUS "CMAKE_CURRENT_BINARY_DIR: ${CMAKE_CURRENT_BINARY_DIR}")
 message(STATUS "HI_PYTHON: ${HI_PYTHON}")
 message(STATUS "CMAKE_CURRENT_LIST_DIR: ${CMAKE_CURRENT_LIST_DIR}")
 
+file(GLOB_RECURSE STUB_INPUT_HEADERS CONFIGURE_DEPENDS
+    "${OPS_BASE_PATH}/include/nnopbase/opdev/*.h"
+    "${OPS_BASE_PATH}/include/nnopbase/aclnn/*.h"
+    "${OPS_BASE_PATH}/src/nnopbase/common/inc/*.h"
+    "${OPS_BASE_PATH}/src/nnopbase/individual_op/api/*.h"
+    "${OPS_BASE_PATH}/src/nnopbase/composite_op/aclnn_engine/*.h"
+    "${OPS_BASE_PATH}/src/nnopbase/composite_op/mem_mgr/*.h"
+)
+
 add_custom_command(
     OUTPUT ${STUB_SRC_LIST}
     COMMAND echo "Generating nnopbase stub files."
             && ${HI_PYTHON} ${CMAKE_CURRENT_LIST_DIR}/gen_stubapi.py ${OPS_BASE_PATH} ${CMAKE_CURRENT_BINARY_DIR} > /dev/null 2>&1
             && echo "Generating nnopbase stub files end."
+    DEPENDS ${CMAKE_CURRENT_LIST_DIR}/gen_stubapi.py ${STUB_INPUT_HEADERS}
 )
 
 

@@ -108,7 +108,7 @@ void TilingCtxHolder::BuildTilingCtx()
 
     workspaceSizeVec_ = gert::ContinuousVector::Create<size_t>(MAX_WORKSPACE_NUM);
     if (workspaceSizeVec_ == nullptr) {
-        OP_LOGE(ACLNN_ERR_RUNTIME_ERROR, "Create ContinuousVector failed. size[%zu]", MAX_WORKSPACE_NUM);
+        OP_LOGE(ACLNN_ERR_INNER, "Create ContinuousVector failed. size[%zu]", MAX_WORKSPACE_NUM);
         return;
     }
 
