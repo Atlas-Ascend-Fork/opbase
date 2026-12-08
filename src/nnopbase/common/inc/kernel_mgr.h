@@ -50,18 +50,20 @@ public:
     {
         aclnnStatus rc = AclOpKernelInit(opType);
         if (rc != ACLNN_SUCCESS) {
-            OP_LOGE(rc, "AclOpKernelInit failed, opType: %s.", op::OpTypeDict::ToString(opType).GetString());
+            OP_LOGE(rc, "AclOpKernelInit failed, op %s (id: %u).", op::OpTypeDict::ToString(opType).GetString(),
+                    opType);
             return rc;
         }
 
         OpKernel* kernel = GetKernel(opType);
         if (kernel == nullptr) {
-            OP_LOGE(rc, "Kernel Not Found. opType: %u, %s", opType, op::OpTypeDict::ToString(opType).GetString());
+            OP_LOGE(ACLNN_ERR_INNER, "Kernel not found, op %s (id: %u).", op::OpTypeDict::ToString(opType).GetString(),
+                    opType);
             return ACLNN_ERR_INNER;
         }
         rc = kernel->Run(stream, opArgCtx);
         if (rc != ACLNN_SUCCESS) {
-            OP_LOGE(rc, "Kernel Run failed. opType: %u, %s", opType, op::OpTypeDict::ToString(opType).GetString());
+            OP_LOGE(rc, "Failed to run kernel, op %s (id: %u).", op::OpTypeDict::ToString(opType).GetString(), opType);
             return rc;
         }
 
@@ -78,21 +80,24 @@ public:
     aclnnStatus GetWorkspace(uint32_t opType, size_t const*& size, size_t& num, OpArgList& inputs, OpArgList& outputs,
                              OpArgList& attrs)
     {
-        OP_LOGI("Begin GetWorkspace, opType: %u", opType);
+        OP_LOGI("Begin GetWorkspace, op %s (id: %u).", op::OpTypeDict::ToString(opType).GetString(), opType);
         aclnnStatus ret = AclOpKernelInit(opType);
         if (ret != ACLNN_SUCCESS) {
-            OP_LOGE(ret, "AclOpKernelInit failed, opType: %s.", op::OpTypeDict::ToString(opType).GetString());
+            OP_LOGE(ret, "AclOpKernelInit failed, op %s (id: %u).", op::OpTypeDict::ToString(opType).GetString(),
+                    opType);
             return ret;
         }
 
         OpKernel* kernel = GetKernel(opType);
         if (kernel == nullptr) {
-            OP_LOGE(ret, "Kernel Not Found. opType: %u", opType);
+            OP_LOGE(ACLNN_ERR_INNER, "Kernel not found, op %s (id: %u).", op::OpTypeDict::ToString(opType).GetString(),
+                    opType);
             return ACLNN_ERR_INNER;
         }
         ret = kernel->GetWorkspace(size, num, inputs, outputs, attrs);
         if (ret != ACLNN_SUCCESS) {
-            OP_LOGE(ret, "Kernel GetWorkspace failed. opType: %u", opType);
+            OP_LOGE(ret, "Kernel GetWorkspace failed, op %s (id: %u).", op::OpTypeDict::ToString(opType).GetString(),
+                    opType);
             return ret;
         }
         return ACLNN_SUCCESS;
@@ -123,7 +128,7 @@ public:
     }
 
 private:
-    KernelMgr(){};
+    KernelMgr() {};
 
     // 由 aclnnReselectStaticKernelWithPath 入口 RealPath 校验后写入；空串表示用内置 OPP 路径；
     // LoadStaticBinJson 读取后立即清空（一次性消费）

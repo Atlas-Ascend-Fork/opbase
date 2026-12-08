@@ -66,10 +66,11 @@ static void StrSplit(const std::string& src, std::vector<std::string>& dst, cons
 OpKernel* KernelMgr::GetKernel(uint32_t opType)
 {
     if (opType >= OpTypeDict::GetAllOpTypeSize() || opType == 0 || opType >= kernel_.size()) {
-        OP_LOGE(ACLNN_ERR_INNER, "Op type [%u, %s] is invalid.", opType, op::OpTypeDict::ToString(opType).GetString());
+        OP_LOGE(ACLNN_ERR_INNER, "Op type is invalid, op %s (id: %u), valid range is [1, %zu).",
+                op::OpTypeDict::ToString(opType).GetString(), opType, OpTypeDict::GetAllOpTypeSize());
         return nullptr;
     }
-    OP_LOGD("Found kernel of op type %s.", op::OpTypeDict::ToString(opType).GetString());
+    OP_LOGD("Found kernel of op %s (id: %u).", op::OpTypeDict::ToString(opType).GetString(), opType);
     auto& kernel = kernel_[opType];
     kernel.SetOpType(opType);
     return &kernel;
@@ -257,8 +258,8 @@ aclnnStatus KernelMgr::ParseDynamicKernelConfig(const string& configDir, const s
     ge::AscendString opTypeAscendStr = op::OpTypeDict::ToString(opType);
     kernel.SetOpType(opTypeAscendStr.GetString());
     kernel.SetOpsRepoName(opsRepoName);
-    OP_LOGD("Set op type for kernel %u %s%s/%s", opType, configDir.c_str(), opsRepoName.c_str(),
-            configFileName.c_str());
+    OP_LOGD("Set op type (name: %s, id: %u) for OpKernel, config file is %s%s/%s.", opTypeAscendStr.GetString(), opType,
+            configDir.c_str(), opsRepoName.c_str(), configFileName.c_str());
     auto ret = kernel.AppendDynBin(configDir + opsRepoName + "/" + configFileName, binJsonDir, debug);
     OP_CHECK(ret == ACLNN_SUCCESS,
              OP_LOGE(ACLNN_ERR_INNER_LOAD_JSON_FAILED, "Failed to parse kernel in %s.", configFileName.c_str()),
@@ -473,8 +474,8 @@ aclnnStatus KernelMgr::AclOpKernelInit(uint32_t opType)
 {
     // init_ change name to initDynKernelFlags_. 2025.7.8
     if (opType >= MAX_OP_TYPE_COUNT || opType == 0) {
-        OP_LOGW("Op type %u %s is invalid, opType may be unregistered or exceed max count %zu.", opType,
-                OpTypeDict::ToString(opType).GetString(), MAX_OP_TYPE_COUNT);
+        OP_LOGW("Op type is invalid, op %s (id: %u), it may be unregistered or exceed max count %zu.",
+                OpTypeDict::ToString(opType).GetString(), opType, MAX_OP_TYPE_COUNT);
         return ACLNN_SUCCESS;
     }
 

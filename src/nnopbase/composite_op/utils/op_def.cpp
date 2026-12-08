@@ -205,7 +205,8 @@ void BinConfigJsonDict::UpdateConfigJsonPath(uint32_t opType, const std::string&
         }
         opConfigJsonPath_[opType].emplace_back(opFile);
         opConfigJsonPath2Id_[opFile] = opType;
-        OP_LOGD("opFile for op %u %s is %s.", opType, OpTypeDict::opTypeName_[opType].GetString(), opFile.c_str());
+        OP_LOGD("opFile for op %s (id: %u) is %s.", OpTypeDict::opTypeName_[opType].GetString(), opType,
+                opFile.c_str());
     }
 }
 
@@ -213,7 +214,7 @@ std::vector<std::string> GetOpConfigJsonFileName(uint32_t opType)
 {
     const std::lock_guard<std::mutex> lock(opTypeMutex);
     if (opType >= BinConfigJsonDict::opConfigJsonPath_.size()) {
-        OP_LOGW("opType %u exceeds opConfigJsonPath_ size %zu, return empty.", opType,
+        OP_LOGW("op type id %u exceeds opConfigJsonPath_ size %zu, return empty.", opType,
                 BinConfigJsonDict::opConfigJsonPath_.size());
         return {};
     }
