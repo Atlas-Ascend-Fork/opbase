@@ -23,6 +23,7 @@
 #include "platform/platform_info.h"
 #include "tiling_context_to_json.h"
 #include "ini_parse.h"
+#include "nnopbase_error_msg.h"
 
 namespace aclnnOpInfoRecord {
 enum class OpInfoType { OP_INFO = 0, OP_INFO_FOR_DEBUG, OP_INFO_FOR_OPCOMPILE };
@@ -84,7 +85,7 @@ int32_t ReadJsonInfo(const std::string& binaryInfoPath, nlohmann::json& binaryIn
         ifs >> binaryInfoConfig;
         ifs.close();
     } catch (const nlohmann::json::exception& e) {
-        OP_LOGE(ACLNN_ERR_INNER_LOAD_JSON_FAILED, "Read jsonfile [%s] failed, reason %s.", opInfoPath, e.what());
+        OP_LOGE_FOR_FILE_OPERATION_ERROR_PARSE(opInfoPath, e.what());
         ifs.close();
         return ACLNN_ERR_INNER_LOAD_JSON_FAILED;
     }
@@ -415,14 +416,16 @@ int32_t OpInfoSerialize(gert::TilingContext* ctx, const aclnnOpInfoRecord::OpCom
     IniParse iniInstance;
     std::map<std::string, std::string> iniConfigMap;
     if (iniInstance.GetIniParams(iniConfigMap) != 0) {
-        OP_LOGE(ACLNN_ERR_INNER, "Get ini config map error.");
+        OP_LOGE_FOR_FILE_OPERATION_ERROR_PARSE_WITH_INVALID_CONTENT("dump_tool_config.ini",
+                                                                    "Failed to get the ini config map.");
         return -1;
     }
     try {
         nlohmann::json builtInJsonConfig;
         const auto pos = kernelInfo->bin_info.rfind(FILE_TYPE_SPLIT_CHAR);
         if (pos == std::string::npos) {
-            OP_LOGE(ACLNN_ERR_INNER, "Bin info is not a complete file path.");
+            OP_LOGE_FOR_FILE_OPERATION_ERROR_PARSE_WITH_INVALID_CONTENT(
+                kernelInfo->bin_info.c_str(), "The bin info is invalid because it is not a complete file path.");
             return -1;
         }
         std::string builtInJsonPath = kernelInfo->bin_info.substr(0, pos) + ".json";
@@ -431,12 +434,13 @@ int32_t OpInfoSerialize(gert::TilingContext* ctx, const aclnnOpInfoRecord::OpCom
             return -1;
         }
         if (!builtInJsonConfig.contains("supportInfo")) {
-            OP_LOGE(ACLNN_ERR_INNER, "Json %s does not contain supportInfo keyword.", builtInJsonPath.c_str());
+            OP_LOGE_FOR_FILE_OPERATION_ERROR_PARSE_WITH_INVALID_CONTENT(
+                builtInJsonPath.c_str(), "The file does not contain the supportInfo keyword.");
             return -1;
         }
         bool needTilingResult = runtimeInfo != nullptr;
         nlohmann::json jsonDebug = TilingContextToJson(ctx, iniConfigMap, builtInJsonConfig["supportInfo"],
-                                                       kernelInfo->isMc2, needTilingResult);
+                                                       kernelInfo->isMc2, needTilingResult, builtInJsonPath);
         if (jsonDebug.is_null()) {
             return 0;
         }

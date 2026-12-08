@@ -261,7 +261,8 @@ bool NnopbaseReadConfigFile(const std::string& configPath, std::vector<std::stri
         if (key == "load_priority") {
             if (posOfEqual == std::string::npos) {
                 ifs.close();
-                OP_LOGE(ACLNN_ERR_INNER, "The format of file %s is invalid.", configPath.c_str());
+                OP_LOGE_FOR_FILE_OPERATION_ERROR_PARSE_WITH_INVALID_CONTENT(configPath.c_str(),
+                                                                            "The format of the file is invalid.");
                 return false;
             }
             std::string value = line.substr(posOfEqual + 1U);
@@ -624,7 +625,7 @@ void UpdatePlatformInfoForStaticJson(ExtraKernelDesc& kernelDesc, nlohmann::json
             if (platformInfo.contains("deterministicLevel")) {
                 kernelDesc.platformInfo->deterministicLevel = platformInfo["deterministicLevel"].get<int8_t>();
             }
-            OP_LOGI("Parse platformInfo successfully, aicNum is %u, aivNum is %u, determinisitic level is %d.",
+            OP_LOGI("Parse platformInfo successfully, aicNum is %u, aivNum is %u, deterministic level is %d.",
                     kernelDesc.platformInfo->coreNum.aicNum, kernelDesc.platformInfo->coreNum.aivNum,
                     kernelDesc.platformInfo->deterministicLevel);
         }
@@ -1255,7 +1256,7 @@ aclnnStatus NnopbaseCollectorGetStaticKernelPathAndReadConfig(NnopbaseBinCollect
     const std::string socVersion = nnopbase::IndvSoc::GetInstance().GetCurSocVersion();
     const std::string& binaryInfoPath = staticPackageBasePath + "/static_kernel/ai_core/config/" + socVersion +
                                         "/binary_info_config.json";
-    OP_LOGI("Start read binary_info_config.json for static kernel. Path: %s", binaryInfoPath.c_str());
+    OP_LOGI("Start to read binary_info_config.json for static kernel. Path: %s", binaryInfoPath.c_str());
     // 若不存在静态kernel的目录，会在NnopbaseReadJsonConfig里面的realpath判断返回error，不打error日志
     nlohmann::json binaryInfoConfig;
     if (NnopbaseReadJsonConfig(binaryInfoPath, binaryInfoConfig) == OK) {
@@ -1269,7 +1270,7 @@ aclnnStatus NnopbaseCollectorGetDynamicKernelPathAndReadConfig(
     NnopbaseBinCollector* const collector, const std::vector<std::pair<std::string, gert::OppImplVersionTag>>& basePath,
     int32_t builtInStartIndex)
 {
-    OP_LOGI("Start get path and read binary_info_config json.");
+    OP_LOGI("Start to get path and read binary_info_config json.");
     bool readConfigSucc = false;
     const std::string socVersion = nnopbase::IndvSoc::GetInstance().GetCurSocVersion();
     for (size_t i = 0U; i < basePath.size(); i++) {
@@ -1403,7 +1404,7 @@ void NnopbaseGetOppApiPath(std::vector<std::string>& basePath)
             for (auto subPath : subPaths) {
                 const std::string path = oppPath + "/vendors/" + subPath + "/op_api/lib/libcust_opapi.so";
                 basePath.push_back(path);
-                OP_LOGI("Add customize opp path %s.", path.c_str());
+                OP_LOGI("Add custom opp path %s.", path.c_str());
             }
         }
     }

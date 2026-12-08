@@ -451,13 +451,13 @@ static inline void NnopbaseExecutorGetUnContExecutor(NnopbaseExecutor* executor,
 {
     *inExe = executor->inUnContExe;
     *inWsSize = executor->inUncontWsSize;
-    OP_LOGI("Op %s get contiguous workspace size %zu bytes, executor addr is %p.", executor->opType, *inWsSize,
+    OP_LOGI("Op %s gets contiguous workspace size %zu bytes, executor addr is %p.", executor->opType, *inWsSize,
             executor);
 }
 
 static inline void NnopbaseExecutorGetViewCopyExecutor(NnopbaseExecutor* executor, aclOpExecutor** exe)
 {
-    OP_LOGI("Op %s get viewCopyExe %p, executor addr is %p.", executor->opType, executor->viewCopyExe, executor);
+    OP_LOGI("Op %s gets viewCopyExe %p, executor addr is %p.", executor->opType, executor->viewCopyExe, executor);
     *exe = executor->viewCopyExe;
 }
 

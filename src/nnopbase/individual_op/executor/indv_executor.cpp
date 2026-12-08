@@ -1306,7 +1306,7 @@ static aclnnStatus NnopbaseExecutorLaunchKernelForVectorCore(NnopbaseExecutor* e
                                     stream);
     NNOPBASE_ASSERT_RTOK_RETVAL(aclrtRecordEvent(nnopbaseStream.eventB, nnopbaseStream.stream));
     NNOPBASE_ASSERT_RTOK_RETVAL(aclrtStreamWaitEvent(stream, nnopbaseStream.eventB));
-    OP_LOGI("Sub stream launch successfully.");
+    OP_LOGI("Sub stream launched successfully.");
     return OK;
 }
 
@@ -1392,7 +1392,7 @@ aclnnStatus NnopbaseExecutorKernelLaunch(NnopbaseExecutor* executor, aclrtStream
         NnopbaseExecutorReportProfiling(executor, numBlocks, taskType, launchBeginTime, stream);
     }
 
-    OP_LOGI("Kernel launch successfully.");
+    OP_LOGI("Kernel launched successfully.");
     return OK;
 }
 

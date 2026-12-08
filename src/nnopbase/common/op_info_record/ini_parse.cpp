@@ -15,6 +15,7 @@
 #include "path.h"
 #include "utils.h"
 #include "lib_path.h"
+#include "nnopbase_error_msg.h"
 
 namespace aclnnOpInfoRecord {
 const std::string DEFAULT_CONF_PATH = "conf/dump_tool_config.ini";
@@ -64,7 +65,8 @@ void IniParse::ParseLine(const std::string& line, std::string& mapKey, std::map<
     std::string value = line.substr(posOfEqual + 1, line.length() - posOfEqual - 1);
     value = aclnnOpInfoRecord::Utils::Trim(value);
     if (value != "tune" && value != "static_kernel" && value != "all") {
-        OP_LOGE(ACLNN_ERR_INNER, "Config value only support tune/static_kernel/all.");
+        std::string reason = "Invalid config value [" + value + "]. Supported values are tune, static_kernel and all.";
+        OP_LOGE_FOR_FILE_OPERATION_ERROR_PARSE_WITH_INVALID_CONTENT("dump_tool_config.ini", reason.c_str());
     }
     if (!key.empty()) {
         contentMap.emplace(make_pair(key, value));
@@ -112,7 +114,7 @@ int32_t IniParse::GetIniParams(std::map<std::string, std::string>& params)
     auto iniPath = installBasePath.Append(DEFAULT_CONF_PATH).GetString();
     iniPath.erase(iniPath.size() - 1);
     if (!LoadIniFile(iniPath)) {
-        OP_LOGE(ACLNN_ERR_INNER, "Invalid config file.");
+        OP_LOGE(ACLNN_ERR_INNER, "Invalid config file [%s].", iniPath.c_str());
         return -1;
     }
     auto it = contentInfoMap_.find("COMMON");
