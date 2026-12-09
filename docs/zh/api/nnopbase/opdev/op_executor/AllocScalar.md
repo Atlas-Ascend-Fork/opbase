@@ -76,7 +76,7 @@ aclScalar *AllocScalar(bool value)
 
 ## 约束说明
 
-入参指针不能为空。
+使用 `AllocScalar(const void *data, op::DataType dataType)` 重载时，`data` 不能为空；其他重载直接接收标量值。
 
 ## 调用示例
 
