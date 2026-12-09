@@ -589,7 +589,7 @@ private:
      */
     bool IsBigNLastBrc()
     {
-        for (uint64_t i = 0; i < tilingData.strides.size() - 1; i++) {
+        for (uint64_t i = 0; i + 1 < tilingData.strides.size(); i++) {
             if (!copyInBrcPos.count(i)) { // 该输入不是copyInBrc
                 continue;
             }
@@ -599,7 +599,7 @@ private:
 
             int64_t broadcastIdx = -1;
             // 检查该输入除尾轴之外，是否存在broadcast轴
-            for (uint64_t j = 0; j < tilingData.strides[i].size() - 1; j++) {
+            for (uint64_t j = 0; j + 1 < tilingData.strides[i].size(); j++) {
                 if (tilingData.strides[i][j] == 0 && tilingData.strides.back()[j] != 0) {
                     broadcastIdx = j;
                     break;
@@ -607,7 +607,11 @@ private:
             }
             if (broadcastIdx != -1) { // 该输入除尾轴之外，存在broadcast轴
                 auto inputDesc = context_->GetInputDesc(i);
-                OP_CHECK_NULL_WITH_CONTEXT(context_, inputDesc);
+                if (inputDesc == nullptr) {
+                    OP_LOGE(context_->GetNodeName(), "GetInputDesc failed at index %lu, nlast big brc returns false.",
+                            i);
+                    return false;
+                }
                 auto inputDtype = inputDesc->GetDataType();
                 int64_t dTypeSize = ge::GetSizeByDataType(inputDtype);
                 int64_t nddmaDcacheSize = static_cast<int64_t>(Ops::Base::GetNddmaDcacheSize(context_));
@@ -639,7 +643,7 @@ private:
         }
 
         int64_t broadcastIdx = -1;
-        for (uint64_t i = 0; i < tilingData.strides.size() - 1; i++) {
+        for (uint64_t i = 0; i + 1 < tilingData.strides.size(); i++) {
             for (uint64_t j = 0; j < tilingData.strides.back().size(); j++) {
                 if (tilingData.strides[i][j] == 0 && tilingData.strides.back()[j] != 0) {
                     broadcastIdx = i;
@@ -660,7 +664,11 @@ private:
             return true;
         }
         auto inputDesc = context_->GetInputDesc(broadcastIdx);
-        OP_CHECK_NULL_WITH_CONTEXT(context_, inputDesc);
+        if (inputDesc == nullptr) {
+            OP_LOGE(context_->GetNodeName(), "GetInputDesc failed at index %ld, ub broadcast returns false.",
+                    broadcastIdx);
+            return false;
+        }
         auto inputDtype = inputDesc->GetDataType();
         int64_t dTypeSize = ge::GetSizeByDataType(inputDtype);
         if (IsSpecialDimAboveFive(dTypeSize)) {
