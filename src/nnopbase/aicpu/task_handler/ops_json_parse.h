@@ -100,7 +100,7 @@ void from_json(const nlohmann::json& jsonRead, OpInfoDesc& desc);
 /**
  * OpInfo json to struct object function
  * @param jsonRead read json handle
- * @param op_info engine information that the op
+ * @param opInfo engine information that the op
  * @return whether read file successfully
  */
 void from_json(const nlohmann::json& jsonRead, OpFullInfo& opInfo);

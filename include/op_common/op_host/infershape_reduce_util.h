@@ -9,7 +9,7 @@
  */
 
 /*!
- * \file runtime_util.h
+ * \file infershape_reduce_util.h
  * \brief
  */
 #ifndef OP_COMMON_OP_HOST_INFERSHAPE_REDUCE_UTIL_H
