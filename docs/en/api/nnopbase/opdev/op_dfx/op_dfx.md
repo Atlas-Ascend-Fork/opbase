@@ -9,7 +9,7 @@ The APIs described in this section are reserved and may be changed or deprecated
 | API Definition | Function |
 | --- | --- |
 | ToString(const std::string &str) | Converts `std::string` to `ge::AscendString`. |
-| OpDfxGuard(const char *file, int line, OpLevel level, const char*funcName, const char *paramNamesIn, const char *paramNamesOut, const INPUT_TUPLE &&in, const OUTPUT_TUPLE &&out) | Constructs an instance of the DFX statistics guard. |
+| OpDfxGuard(const char *file, int line, OpLevel level, const char*funcName, const char *paramNamesIn, const char \*paramNamesOut, const INPUT_TUPLE &&in, const OUTPUT_TUPLE &&out) | Constructs an instance of the DFX statistics guard. |
 | OpDfxGuard(const char *file, int line, OpLevel level, const char*funcName) | Constructs an instance of the DFX statistics guard. |
 | OpDfxGuard(uint32_t id, const char *file, int line, OpLevel level, const char*funcName, const char *paramNames, const std::tuple<Args...> &t) | Constructs an instance of the DFX statistics guard. |
 | OpDfxGuard(uint64_t id, DfxProfilingType type) | Constructs an instance of the DFX statistics guard. |

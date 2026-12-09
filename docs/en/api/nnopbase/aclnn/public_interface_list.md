@@ -4,7 +4,7 @@
 
 This section describes the common meta APIs required for calling CANN APIs, such as creating and destroying aclTensor, aclScalar, and aclIntArray.
 
-**Header files**: When calling the APIs in this section, include the required header files as needed. They are generally defined in the `${INSTALL_DIR}/include` directory. Here, \$\{INSTALL\_DIR\} indicates the CANN software installation path, for example, `/usr/local/Ascend/cann` when CANN is installed by user root.
+**Header files**: When calling the APIs in this section, include the required header files as needed. They are generally defined in the `${INSTALL_DIR}/include` directory. Here, \$\{INSTALL\_DIR\} indicates the CANN software installation path, for example,`/usr/local/Ascend/cann` when CANN is installed by user root.
 
 | API | Description | Header File |
 | --- | --- | --- |

@@ -37,7 +37,7 @@ The following code is for reference only and should not be copied directly for e
 ```cpp
 // Create aclFloatArray.
 std::vector<float> scalesData = {1.0, 1.0, 2.0, 2.0};
-aclFloatArray *scales = aclCreateFloatArray(scalesData.data(),scalesData.size());
+aclFloatArray *scales = aclCreateFloatArray(scalesData.data(), scalesData.size());
 ...
 // Use aclFloatArray as input parameters for executing the single operator API.
 auto ret = aclxxXxxGetWorkspaceSize(srcTensor, scales, ..., outTensor, ..., &workspaceSize, &executor);

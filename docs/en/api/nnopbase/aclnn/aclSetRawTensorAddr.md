@@ -55,7 +55,7 @@ ret = aclSetRawTensorAddr(inputTensor, addr1); // Update the device address of t
 ret = aclSetRawTensorAddr(outputTensor, addr2); // Refresh the device address of the output tensor outputTensor.
 ...
 // After reusing inputTensor and outputTensor, call the first-phase and second-phase APIs of the Yyy operator.
-auto ret = aclnnYyyGetWorkspaceSize(inputTensor, outputTensor, &workspaceSize, &executor);
+ret = aclnnYyyGetWorkspaceSize(inputTensor, outputTensor, &workspaceSize, &executor);
 ret = aclnnYyy(workspace, workspaceSize, executor, stream);
 ...
 ```

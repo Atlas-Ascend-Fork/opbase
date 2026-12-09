@@ -33,7 +33,7 @@ The APIs described in this section are reserved and may be changed or deprecated
 | InitExecutorCacheThreadLocal() | Initializes thread variables related to the aclnn cache. |
 | GetFromCache(aclOpExecutor **executor, uint64_t *workspaceSize) | Obtains the matched aclnn cache. |
 | CalculateHashKey(const std::tuple<Args...> &t) | Computes the hashkey of the aclnn cache based on the input and output. |
-| GetFromCache(aclOpExecutor **executor, uint64_t *workspaceSize, const char *api, const INPUT_TUPLE &in, const OUTPUT_TUPLE &out) | Attempts to obtain the aclnn cache that matches the specified input and output. |
+| GetFromCache(aclOpExecutor **executor, uint64_t *workspaceSize, const char \*api, const INPUT_TUPLE &in, const OUTPUT_TUPLE &out) | Attempts to obtain the aclnn cache that matches the specified input and output. |
 | OpCacheKey() | Works as the constructor of `OpCacheKey`, which is the key data structure of the aclnn cache. |
 | OpCacheKey(uint8_t *buf\_, size_t len_) | Works as the constructor of `OpCacheKey`, which is the key data structure of the aclnn cache. |
 | OpCacheKey(const OpCacheKey &key) | Works as the constructor of `OpCacheKey`, which is the key data structure of the aclnn cache. |
@@ -54,8 +54,8 @@ The APIs described in this section are reserved and may be changed or deprecated
 | SetNumBlocks(uint32_t numBlocks) | Sets the number of cores used by the cache object during aclnn cache generation. |
 | SetCacheTensorInfo(void *infoLists) | Sets the aclTensor attribute information to enable the aclnn cache to support profiling reporting. |
 | GetCacheTensorInfo(int index) | Obtains the aclTensor attribute information to enable the aclnn cache to support profiling reporting. |
-| AddTensorRelation(const aclTensor *tensorOut, const aclTensor *tensorMiddle) | Adds the memory equivalence relationship between two aclTensors to the aclnn cache. |
-| NewLaunchCache(size_t *offset, size_t *cap, R runner) | Generates a new cache. |
+| AddTensorRelation(const aclTensor *tensorOut, const aclTensor \*tensorMiddle) | Adds the memory equivalence relationship between two aclTensors to the aclnn cache. |
+| NewLaunchCache(size_t *offset, size_t \*cap, R runner) | Generates a new cache. |
 | OldCacheClear() | Clears an old, shrunk cache. |
 | Finalize() | Finishes the aclnn cache generation and sets the available flag bit. |
 | SetWorkspaceSize(uint64_t val) | Sets the size of the workspace used by the cache object during aclnn cache generation. |

@@ -17,7 +17,7 @@ The input of an open-source operator consists of two parts: tensors and attribut
 | Item | Description |
 |--------|------|
 | **Combination** | Cover **all valid combinations** of the **data types**, **data formats**, **data dimensions**, and **attribute value ranges** supported by the operator. |
-| **Data type** | Cover all data types supported by the operator.
+| **Data type** | Cover all data types supported by the operator. |
 
 > Note: No fixed lower limit is set for the number of test cases (such as ≥ 1,000). The emphasis is on **full coverage of input combinations** rather than mechanically requiring a specific number of test cases.
 
@@ -91,6 +91,7 @@ A test case is determined passed when both of the following conditions are satis
 (2) `max_abs_error ≤ max_abs_error_limit`
 
 Where:
+
 - `max_abs_error` is the maximum absolute error among all **finite-value comparison points** (where both actual and golden values are finite) in the test case; ±inf/NaN elements do not participate in the selection of this value and are compared according to the narrowing rules in Section 2.3.
 - `max_abs_error_limit` is the hard upper limit of the absolute error, dynamically calculated based on the value range where the maximum absolute error point resides: `max_abs_error_limit = max(fallback value, 32 * ULP(g_low))`, where `g_low` is the golden value at the maximum absolute error point after narrowing to the actual operator output data type (see the threshold table in Section 2.2 for the fallback value).
 
@@ -144,6 +145,7 @@ Where:
 </table>
 
 **Note**:
+
 - The current threshold for interception is around 1 ULP at each numerical precision. Large-number reduction may introduce larger precision errors and cause false positives, so it can be relaxed to 2 ULP as appropriate.  
 - In the `max_abs_error_limit` row of the table, `or` means taking the larger of the two items; for the anchor and calculation basis of `ULP` (adaptively scaled with the tested data type and the value range of the maximum error point), see the definition in Section 2.1.2
 

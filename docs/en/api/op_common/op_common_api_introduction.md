@@ -16,7 +16,7 @@ For CANN operator development or calls (whether built-in or custom operators), t
 - **API description**:
 
   - Positioning: APIs with detailed parameter descriptions are official APIs and support backward compatibility. APIs without detailed parameter descriptions are reserved APIs, which you can ignore for now.
-  - Header file path: When calling the APIs in this section, include the required header files as appropriate. They are generally defined in the `${INSTALL_DIR}/include` directory. \$\{INSTALL\_DIR\} indicates the path after CANN software installation. For example, when installed by user root, the path is `/usr/local/Ascend/cann`.
+  - Header file path: When calling the APIs in this section, include the required header files as appropriate. They are generally defined in the `${INSTALL_DIR}/include` directory. \$\{INSTALL\_DIR\} indicates the path after CANN software installation. For example, when installed by user root, the path is`/usr/local/Ascend/cann`.
 
 **Table 1** op\_common APIs
 

@@ -68,12 +68,13 @@ aclOpExecutor *executor;
 aclnnAddCustomGetWorkspaceSize(tensor1, tensor2, output, tensorList, &workspaceSize, &executor);
 // Set the executor to reusable.
 aclSetAclOpExecutorRepeatable(executor);
-void *addr;
+// The example reuses one variable as a placeholder. In actual use, pass each tensor's own device memory address (32-byte aligned).
+void *addr = nullptr;
 aclSetOutputTensorAddr(executor, 0, output, addr);  // Refresh the device address of the output aclTensor.
 aclSetOutputTensorAddr(executor, 1, tensor3, addr);  // Refresh the device address of the first aclTensor in the output tensorList.
 aclSetOutputTensorAddr(executor, 2, tensor4, addr);  // Refresh the device address of the second aclTensor in the output tensorList.
 ...
-// Call the second-phase API.
+// Call the second-phase API. workspace must be allocated according to workspaceSize, and stream is provided by the caller.
 aclnnAddCustom(workspace, workspaceSize, executor, stream);
 // Clean up the executor.
 aclDestroyAclOpExecutor(executor);

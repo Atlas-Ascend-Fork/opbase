@@ -16,7 +16,7 @@ Both CANN built-in operators and custom operators (for example, Transformer and 
 
 ## Framework APIs
 
-**Header files**: When calling the APIs in this chapter, include the required header files according to the actual situation. They are generally defined in the `${INSTALL_DIR}/include` directory, where \$\{INSTALL\_DIR\} indicates the path after CANN software installation. For example, if the installation is performed by the root user, the path after installation is `/usr/local/Ascend/cann`.
+**Header files**: When calling the APIs in this chapter, include the required header files according to the actual situation. They are generally defined in the `${INSTALL_DIR}/include` directory, where \$\{INSTALL\_DIR\} indicates the path after CANN software installation. For example, if the installation is performed by the root user, the path after installation is`/usr/local/Ascend/cann`.
 
 **Table 1** API list <a id="table1"></a>
 

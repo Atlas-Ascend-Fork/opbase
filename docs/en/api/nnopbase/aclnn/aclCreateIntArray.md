@@ -37,7 +37,7 @@ The following code is for reference only and should not be copied directly for e
 ```cpp
 // Create aclIntArray.
 std::vector<int64_t> sizeData = {1, 1, 2, 3};
-aclIntArray *size = aclCreateIntArray(sizeData.data(),sizeData.size());
+aclIntArray *size = aclCreateIntArray(sizeData.data(), sizeData.size());
 ...
 // Use aclIntArray as input parameters for executing the single-operator API.
 auto ret = aclxxXxxGetWorkspaceSize(srcTensor, size, ..., outTensor, ..., &workspaceSize, &executor);
