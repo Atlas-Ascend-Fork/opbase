@@ -7,4 +7,4 @@
 | 接口名称 | 功能说明 |
 | --- | --- |
 | ToDataType(const std::string &dataTypeStr) | 将给定的字符串转换为op::DataType（即ge::DataType）。 |
-| CalcShapeBytes(int64_t size, DataType dataType, bool ceil=false) | 用给定的shape大小和dtype计算总大小。 |
+| CalcShapeBytes(int64_t size, DataType dataType, bool ceil=false) | 根据元素个数和数据类型计算所需存储字节数。 |
