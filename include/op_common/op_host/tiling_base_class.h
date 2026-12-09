@@ -8,7 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 /*!
- * \file tiling_base.h
+ * \file tiling_base_class.h
  * \brief
  */
 

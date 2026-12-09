@@ -9,7 +9,7 @@
  */
 
 /* !
- * \file broadcast_base_last_transpose.h
+ * \file broadcast_sch_base_last_transpose.h
  * \brief
  */
 #ifndef BROADCAST_BASE_SCH_LAST_TRANSPOSE_H_

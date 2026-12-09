@@ -9,7 +9,7 @@
  */
 
 /*!
- * \file broadcast_one_dim_sch.h
+ * \file broadcast_sch_one_dim.h
  * \brief
  */
 #ifndef BROADCAST_ONE_DIM_SCH_H_

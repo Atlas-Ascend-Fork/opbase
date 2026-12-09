@@ -9,7 +9,7 @@
  */
 
 /*!
- * \file fp16_t.hpp
+ * \file fp16_t.h
  * \brief Half precision float
  */
 #ifndef _FP16_T_HPP_

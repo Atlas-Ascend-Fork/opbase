@@ -9,7 +9,7 @@
  */
 
 /*!
- * \file broadcast_template_util.h
+ * \file broadcast_sch_util.h
  * \brief
  */
 #ifndef BROADCAST_TMPLATE_UTILS_H_

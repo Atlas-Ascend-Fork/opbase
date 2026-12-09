@@ -9,7 +9,7 @@
  */
 
 /*!
- * \file tiling_util.h
+ * \file tiling_base_util.h
  * \brief
  */
 
