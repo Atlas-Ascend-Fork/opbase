@@ -37,12 +37,12 @@ The third-party open-source software that the compilation process of this projec
 
 | Open-Source Software   | Version       | Download Address                                                     |
 | ---------- | ---------- | ------------------------------------------------------------ |
-| json       | 3.11.3     | [json-3.11.3.tar.gz](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/json/json-3.11.3.tar.gz) |
+| json       | 3.12.0     | [json-3.12.0.tar.gz](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/json/json-3.12.0.tar.gz) |
 | makeself   | 2.5.0      | [makeself-release-2.5.0-patch1.tar.gz](https://gitcode.com/cann-src-third-party/makeself/releases/download/release-2.5.0-patch1.0/makeself-release-2.5.0-patch1.tar.gz) |
 | eigen      | 5.0.0      | [eigen-5.0.0.tar.gz](https://gitcode.com/cann-src-third-party/eigen/releases/download/5.0.0-h0.trunk/eigen-5.0.0.tar.gz) |
 | protobuf   | 25.1       | [protobuf-25.1.tar.gz](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/protobuf/protobuf-25.1.tar.gz) |
 | abseil-cpp | 20230802.1 | [abseil-cpp-20230802.1.tar.gz](https://cann-3rd.obs.cn-north-4.myhuaweicloud.com/abseil-cpp/abseil-cpp-20230802.1.tar.gz) |
-| cann-cmake | master-057 | [cmake-master-057.tar.gz](https://raw.gitcode.com/cann/cmake/archive/refs/heads/master-057.tar.gz) |
+| cann-cmake | master-066 | [cmake-master-066.tar.gz](https://raw.gitcode.com/cann/cmake/archive/refs/heads/master-066.tar.gz) |
 
 If your compilation environment can access the network, refer to [Online Compilation](#online-compilation). The build script will automatically download third-party software online. Otherwise, refer to [Offline Compilation](#offline-compilation) to manually download third-party software.
 
