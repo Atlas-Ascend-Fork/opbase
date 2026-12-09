@@ -43,8 +43,8 @@ None
 // Generate a Shape object with shape information [1, 2, 3, 4, 5].
 void Func() {
     int64_t myArray[5] = {1, 2, 3, 4, 5};
-    Shape shape;
-    ToShape(myArray, 5, shape);
+    op::Shape shape;
+    op::ToShape(myArray, 5, shape);
 }
 
 ```
