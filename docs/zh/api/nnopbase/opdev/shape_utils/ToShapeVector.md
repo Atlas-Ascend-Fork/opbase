@@ -33,6 +33,6 @@ void Func() {
     for (int64_t i = 1; i <= 5; i++) {
         newShape.AppendDim(i);
     }
-    auto shapeVec = ToShapeVector(newShape);
+    auto shapeVec = op::ToShapeVector(newShape);
 }
 ```
