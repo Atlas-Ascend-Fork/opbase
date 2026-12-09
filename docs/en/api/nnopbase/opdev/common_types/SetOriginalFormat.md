@@ -1,5 +1,7 @@
 # SetOriginalFormat
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:29:47.195Z pushedAt=2026-12-01T08:17:17.256Z nl=2 -->
+
 ## Function
 
 Sets the OriginFormat of an aclTensor.
@@ -14,22 +16,22 @@ void SetOriginalFormat(op::Format format)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| format | Input| The data type is `op::Format` (`ge::Format`). It is an enumeration that defines different formats, such as NCHW and ND.|
+| format | Input | The data type is `op::Format` (that is, `ge::Format`). It is an enumeration that defines different formats, such as NCHW and ND. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// Set the OriginFormat of the input to ND.
+// Set the OriginFormat of input to the ND format.
 void Func(aclTensor *input) {
     input->SetOriginalFormat(ge::FORMAT_ND);
 }

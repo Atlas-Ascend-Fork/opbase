@@ -1,53 +1,55 @@
 # common\_types
 
-- **[GetStorageShape](GetStorageShape.md)**  
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:27:27.052Z pushedAt=2026-12-01T08:17:17.203Z nl=2 -->
 
-- **[SetStorageShape](SetStorageShape.md)**  
+- **[GetStorageShape](GetStorageShape.md)**
 
-- **[GetOriginalShape](GetOriginalShape.md)**  
+- **[SetStorageShape](SetStorageShape.md)**
 
-- **[SetOriginalShape](SetOriginalShape.md)**  
+- **[GetOriginalShape](GetOriginalShape.md)**
 
-- **[GetViewShape](GetViewShape.md)**  
+- **[SetOriginalShape](SetOriginalShape.md)**
 
-- **[SetViewShape](SetViewShape.md)**  
+- **[GetViewShape](GetViewShape.md)**
 
-- **[GetStorageFormat](GetStorageFormat.md)**  
+- **[SetViewShape](SetViewShape.md)**
 
-- **[SetStorageFormat](SetStorageFormat.md)**  
+- **[GetStorageFormat](GetStorageFormat.md)**
 
-- **[GetOriginalFormat](GetOriginalFormat.md)**  
+- **[SetStorageFormat](SetStorageFormat.md)**
 
-- **[SetOriginalFormat](SetOriginalFormat.md)**  
+- **[GetOriginalFormat](GetOriginalFormat.md)**
 
-- **[GetViewFormat](GetViewFormat.md)**  
+- **[SetOriginalFormat](SetOriginalFormat.md)**
 
-- **[SetViewFormat](SetViewFormat.md)**  
+- **[GetViewFormat](GetViewFormat.md)**
 
-- **[GetViewStrides](GetViewStrides.md)**  
+- **[SetViewFormat](SetViewFormat.md)**
 
-- **[SetViewStrides](SetViewStrides.md)**  
+- **[GetViewStrides](GetViewStrides.md)**
 
-- **[Numel](Numel.md)**  
+- **[SetViewStrides](SetViewStrides.md)**
 
-- **[GetDataType](GetDataType.md)**  
+- **[Numel](Numel.md)**
 
-- **[IsEmpty](IsEmpty.md)**  
+- **[GetDataType](GetDataType.md)**
 
-- **[SetData](SetData.md)**  
+- **[IsEmpty](IsEmpty.md)**
 
-- **[SetDataType](SetDataType.md)**  
+- **[SetData](SetData.md)**
 
-- **[SetBoolData](SetBoolData.md)**  
+- **[SetDataType](SetDataType.md)**
 
-- **[SetIntData](SetIntData.md)**  
+- **[SetBoolData](SetBoolData.md)**
 
-- **[SetFloatData](SetFloatData.md)**  
+- **[SetIntData](SetIntData.md)**
 
-- **[SetFp16Data](SetFp16Data.md)**  
+- **[SetFloatData](SetFloatData.md)**
 
-- **[SetBf16Data](SetBf16Data.md)**  
+- **[SetFp16Data](SetFp16Data.md)**
 
-- **[CheckOverflows](CheckOverflows.md)**  
+- **[SetBf16Data](SetBf16Data.md)**
 
-- **[Reserved APIs](reserved_interface_common_types.md)** 
+- **[CheckOverflows](CheckOverflows.md)**
+
+- **[Reserved Interfaces](reserved_interface_common_types.md)**

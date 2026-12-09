@@ -1,5 +1,7 @@
 # Nnopbase Errors
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:54:08.191Z pushedAt=2026-12-01T08:17:17.800Z nl=2 -->
+
 - [EZ1001 AclNN\_Parameter\_Error](EZ1001-AclNN_Parameter_Error.md)
 
 - [EZ1002 Config\_Error\_Invalid\_Environment\_Variable](EZ1002-Config_Error_Invalid_Environment_Variable.md)

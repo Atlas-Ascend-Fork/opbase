@@ -1,8 +1,10 @@
 # GetCacheLineSize
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:50:20.951Z pushedAt=2026-12-01T08:17:17.723Z nl=2 -->
+
 ## Function
 
-Obtains the size of the platform cache line, in bytes.
+Obtains the platform Cache Line size, in bytes.
 
 ## Prototype
 
@@ -13,15 +15,15 @@ uint32_t GetCacheLineSize([[maybe_unused]] const T *context)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| context | Input| Tiling context, which is of type `TilingContext` or `TilingParseContext`.|
+| context | Input | Tiling context, which is of type `TilingContext` or `TilingParseContext`. |
 
-## Returns
+## Return Values
 
-`uint32_t`: size of the platform cache line (currently 256 bytes).
+uint32\_t: Returns the platform Cache Line size (currently 256 bytes).
 
-## Restrictions
+## Constraints
 
 None
 

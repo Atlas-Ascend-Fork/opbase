@@ -1,14 +1,16 @@
 # EZ1012 Invalid\_Argument
 
-## Symptom
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:53:42.121Z pushedAt=2026-12-01T08:17:17.791Z nl=2 -->
 
-The following is error format. The meanings of the placeholders %s in sequence are: parameter value, parameter name, expected value.
+## Error Message
+
+Below is the error message format. The placeholder %s represents the parameter value, parameter name, and parameter maximum value in order:
 
 ```text
 Value %s for parameter %s is out of range, it should be smaller than %s.
 ```
 
-Error example:
+The following is an error example:
 
 ```text
 Value 98 for parameter index is out of range, it should be smaller than 1.
@@ -16,4 +18,4 @@ Value 98 for parameter index is out of range, it should be smaller than 1.
 
 ## Solution
 
-Please adjust the parameter value as prompted in the error message.
+Adjust the parameter value according to the error message.

@@ -1,5 +1,7 @@
 # CheckBroadcastShape
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:41:19.102Z pushedAt=2026-12-01T08:17:17.505Z nl=2 -->
+
 ## Function
 
 Checks if two tensor shapes satisfy broadcasting rules. For details about the rules, see the [NumPy](https://numpy.org/doc/stable/user/basics.broadcasting.html) official website. For example, \[2, 1\] and \[2, 10\] satisfy the rules, but \[2, 2\] and \[2, 10\] do not.
@@ -12,23 +14,23 @@ bool CheckBroadcastShape(const op::Shape &self, const op::Shape &other)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| self | Input| First shape.|
-| other | Input| Second shape.|
+| self | Input | First set of shape. |
+| other | Input | Second set of shape. |
 
-## Returns
+## Return Values
 
 **true** is returned if `self` and `other` satisfy broadcasting rules. Otherwise, **false** is returned.
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// Generate two shapes [2, 1] and [2, 10] and check if they satisfy broadcasting rules.
+// Create two Shape objects with shapes [2, 1] and [2, 10], and check whether the two shapes satisfy the broadcasting rules.
 void Func() {
     op::Shape shapeA;
     shapeA.AppendDim(2);

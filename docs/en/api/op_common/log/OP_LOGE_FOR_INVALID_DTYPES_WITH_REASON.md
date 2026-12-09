@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_DTYPES\_WITH\_REASON
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:45:42.818Z pushedAt=2026-12-01T08:17:17.597Z nl=2 -->
+
 ## Function
 
-Records and reports the data type verification error for multiple parameters with a reason. When the data types of multiple parameters of an operator are incorrect, outputs ERROR-level logs (including the specific reason) and reports the EZ0021 error code.
+Records and reports a data type validation error for multiple parameters, with a reason. When the data types of multiple operator parameters are incorrect, it outputs an ERROR-level log that includes the specific reason and reports error code EZ0021.
 
 ## Prototype
 
@@ -12,18 +14,18 @@ OP_LOGE_FOR_INVALID_DTYPES_WITH_REASON(entityName, paramNames, incorrectDtypes, 
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramNames | Input| List of parameter names. Supports the const char* or std::string type. Multiple names are concatenated into a single string in a self-defined format (for example, "x and y").|
-| incorrectDtypes | Input| List of actual data types. Supports the const char* or std::string type.|
-| reason | Input| Error reason description. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramNames | Input | List of parameter names. Supported types: const char* and std::string. Multiple names are concatenated into a single string in a self-defined format (for example, "x and y"). |
+| incorrectDtypes | Input | List of actual data types. Supported types: const char* and std::string. |
+| reason | Input | Description of the error reason. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

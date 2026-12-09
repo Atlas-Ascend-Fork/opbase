@@ -1,5 +1,7 @@
 # ReFormat
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:35:33.852Z pushedAt=2026-12-01T08:17:17.380Z nl=2 -->
+
 ## Applicable Products
 
 <!-- npu="950" id1 -->
@@ -23,7 +25,7 @@
 
 ## Function
 
-This API does not change the value of the tensor data. When the specified format has the same dimensions as the input x, it sets the input data format to the target format.
+This function does not change the value of the tensor data. When the specified format and the input x have the same dimensions, it sets the input data format as the target format.
 
 Specifically, it unifies the viewFormat, originalFormat, and storageFormat of the user input tensor into the specified format.
 
@@ -35,24 +37,24 @@ const aclTensor *ReFormat(const aclTensor *x, const op::Format &format, aclOpExe
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| x | Input| Tensor to be converted. The supported data types are FLOAT16, FLOAT32, INT32, UINT32, INT8, and UINT8. |
-| format | Input| Target format to which the input tensor is converted. |
-| executor | Input| Operator executor, which contains the operator execution flow. |
+| x | Input | Tensor to be converted. Supported data types: FLOAT16, FLOAT32, INT32, UINT32, INT8, UINT8. |
+| format | Input | Target format to which the input tensor is converted. |
+| executor | Input | Op executor that contains the operator computation flow. |
 
-## Returns
+## Return Values
 
-A tensor whose data format is the target format.
+Returns the tensor whose data format is converted to the target format.
 
-## Restrictions
+## Constraints
 
-The dimensions of the input tensor data must be the same as those of the specified format.
+The dimensions of the input tensor must be the same as those of the specified format.
 
 ## Examples
 
 ```cpp
-// Reformat the input to the NCHW format
+// Reformat the input to the NCHW format.
 auto reformatInput = l0op::ReFormat(unsqueezedInput, op::Format::FORMAT_NCHW);
 CHECK_RET(reformatInput != nullptr, nullptr);
 ```

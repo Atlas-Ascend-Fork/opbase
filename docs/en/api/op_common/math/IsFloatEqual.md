@@ -1,5 +1,7 @@
 # IsFloatEqual
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:49:36.471Z pushedAt=2026-12-01T08:17:17.702Z nl=2 -->
+
 ## Function
 
 Checks if two `float` or `double` values are equal.
@@ -13,16 +15,16 @@ auto IsFloatEqual(T a, T b) -> typename std::enable_if<std::is_floating_point<T>
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| a | Input| Value to be compared. The data type can be `float` or `double`.|
-| b | Input| Value to be compared. The data type can be `float` or `double`.|
+| a | Input | Value to be compared. The data type can be `float` or `double`. |
+| b | Input | Value to be compared. The data type can be `float` or `double`. |
 
-## Returns
+## Return Values
 
 `bool` value. **true** indicates that the two `float` or `double` values are equal, and **false** indicates that they are not equal.
 
-## Restrictions
+## Constraints
 
 None
 

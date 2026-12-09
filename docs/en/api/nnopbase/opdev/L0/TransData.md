@@ -1,5 +1,7 @@
 # TransData
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:36:07.518Z pushedAt=2026-12-01T08:17:17.391Z nl=2 -->
+
 ## Applicable Products
 
 <!-- npu="950" id1 -->
@@ -23,9 +25,9 @@
 
 ## Function
 
-This API does not change the value of the tensor data but converts the tensor data format.
+This function does not change the values of the tensor data. It converts the data format of the tensor.
 
-Specifically, it converts the format of the user input tensor to the specified dstPrimaryFormat.
+Specifically, it converts the data format of the input tensor to the specified dstPrimaryFormat.
 
 ## Prototype
 
@@ -35,25 +37,25 @@ const aclTensor *TransData(const aclTensor *x, op::Format dstPrimaryFormat, int6
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| x | Input| Tensor to be converted. The supported data types are FLOAT16, FLOAT32, INT32, UINT32, INT8, and UINT8. |
-| dstPrimaryFormat | Input| Target format to which the input tensor is converted. |
-| groups | Input| Grouping parameter, which is passed in for grouped conversion. The supported data type is INT64. |
-| executor | Input| Operator executor, which contains the operator execution flow. |
+| x | Input | Tensor to be converted. Supported data types: FLOAT16, FLOAT32, INT32, UINT32, INT8, UINT8. |
+| dstPrimaryFormat | Input | Target format to which the input tensor is converted. |
+| groups | Input | Grouping parameter, passed in for grouped conversion. Supported data type: INT64. |
+| executor | Input | Op executor that contains the operator computation flow. |
 
-## Returns
+## Return Values
 
-A tensor whose data format is dstPrimaryFormat.
+Returns a tensor whose data format is dstPrimaryFormat.
 
-## Restrictions
+## Constraints
 
 When the input tensor data type is FLOAT32, INT32, or UINT32, C0 can only be processed as 8.
 
 ## Examples
 
 ```cpp
-// Convert the tensor format from NC1HWC0 to NCHW
+// Convert the tensor format from NC1HWC0 to NCHW.
 auto transGradInput = l0op::TransData(gradInputNC1HWC0, op::Format::FORMAT_NCHW, params.groups, executor);
 CHECK_RET(transGradInput != nullptr, ACLNN_ERR_INNER_NULLPTR);
 ```

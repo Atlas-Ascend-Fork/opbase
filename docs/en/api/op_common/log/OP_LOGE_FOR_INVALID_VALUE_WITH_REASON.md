@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_VALUE\_WITH\_REASON
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:47:37.846Z pushedAt=2026-12-01T08:17:17.651Z nl=2 -->
+
 ## Function
 
-Records and reports the parameter value verification error with a reason. When the value of a specified parameter of an operator is incorrect, outputs ERROR-level logs (including the specific reason) and reports the EZ0026 error code.
+Records and reports a parameter value validation error (with a reason). When the value of a specified operator parameter is incorrect, an ERROR-level log (including the specific reason) is output and the EZ0026 error code is reported.
 
 ## Prototype
 
@@ -12,18 +14,18 @@ OP_LOGE_FOR_INVALID_VALUE_WITH_REASON(entityName, paramName, incorrectValue, rea
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramName | Input| Parameter name. Supports the const char* or std::string type.|
-| incorrectValue | Input| Actual parameter value. Supports the const char* or std::string type.|
-| reason | Input| Error reason description. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramName | Input | Parameter name. Supported types: const char* and std::string. |
+| incorrectValue | Input | Actual parameter value. Supported types: const char* and std::string. |
+| reason | Input | Error reason. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

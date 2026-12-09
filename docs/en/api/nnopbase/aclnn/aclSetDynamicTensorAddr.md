@@ -1,5 +1,7 @@
 # aclSetDynamicTensorAddr
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:22:58.725Z pushedAt=2026-12-01T08:17:17.104Z nl=2 -->
+
 ## Function
 
 After aclOpExecutor reuse is enabled by the [aclSetAclOpExecutorRepeatable](aclSetAclOpExecutorRepeatable.md) call, if the input or output device memory address changes, the device memory address recorded in the aclTensorList needs to be updated.
@@ -12,32 +14,33 @@ aclnnStatus aclSetDynamicTensorAddr(aclOpExecutor *executor, size_t irIndex, con
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| executor | Input| aclOpExecutor set to the reusable state.|
-| irIndex | Input| Index of aclTensorList to be updated in the operator prototype definition. Inputs come before outputs in a single zero-based sequence; add the number of input parameters to an output parameter's index.|
-| relativeIndex | Input| Index of aclTensor to be updated in aclTensorList. If aclTensorList has N tensors, the value range is [0, N – 1].|
-| tensors | Input| aclTensorList pointer to be updated.|
-| addr | Input| Device storage address to be updated to the specified aclTensor. The address must be 32-byte aligned. Otherwise, an undefined error may occur.|
+| executor | Input | aclOpExecutor set to the reusable state. |
+| irIndex | Input | Index of the aclTensorList to be refreshed in the operator prototype definition. Inputs first, then outputs, starting from 0. The index of an output parameter must add the input parameter count. |
+| relativeIndex | Input | Index of aclTensor to be updated in aclTensorList. If aclTensorList has N tensors, the value range is [0, N – 1]. |
+| tensors | Input | aclTensorList pointer to be updated. |
+| addr | Input | Device storage address to be updated to the specified aclTensor. The address must be 32-byte aligned. Otherwise, an undefined error may occur. |
 
-## Returns
+## Return Values
 
-0 on success; else, failure. For details about the return codes, see [Common API Return Codes](common_api_return_codes.md).
+0: success; others: failure. For the return code list, see [Common API Return Codes](public_interface_return_code.md).
 
 Possible causes:
 
 - If error code 561103 is returned, `executor` or `tensors` is a null pointer.
-- If error code 161002 is returned, the value of `relativeIndex` is greater than or equal to the number of tensors in `tensors`.
-- If error code 161002 is returned, the value of `irIndex` is greater than or equal to the number of input/output parameters of the operator prototype.
-<!-- npu="950" id1 -->
-- For Ascend 950PR&950DT products: If PCIe through is enabled, when the new Device storage address and the original Device storage address belong to different address spaces (a PCIe address and a non-PCIe address are updated interchangeably), the update is intercepted and error code 161002 is returned.
-<!-- end id1 -->
+- Error code 161002:
+  - `relativeIndex` \>= Count of aclTensor in `tensors`.
+  - `irIndex` \>= Count of input/output parameters of the operator prototype.
+  <!-- npu="950" id1 -->
+  - Ascend 950PR&950DT products: When PCIe through is enabled and the new device storage address and the original device storage address belong to different address spaces (PCIe addresses and non-PCIe addresses refresh each other), the refresh is intercepted.
+  <!-- end id1 -->
 
-## Restrictions
+## Constraints
 
 <!-- npu="950" id2 -->
-- For Ascend 950PR&950DT products: If PCIe through is enabled, the new Device storage address and the original Device storage address must belong to the same address space. A PCIe address can be updated only to a PCIe address, and a non-PCIe address can be updated only to a non-PCIe address. If addresses in the two address spaces are updated interchangeably, the API intercepts the operation and returns error code 161002.
-- PCIe through is a hardware capability of Ascend NPU that allows Device-side operators to directly access Host memory over the PCIe bus, eliminating data copy between Host and Device. This feature is supported only by Ascend 950PR&950DT products.
+- Ascend 950PR&950DT products: If PCIe through is enabled, the new device storage address and the original device storage address must belong to the same address space. A PCIe address can only be refreshed into a PCIe address, and a non-PCIe address can only be refreshed into a non-PCIe address. If the two address spaces are refreshed into each other, the API intercepts the operation and returns error code 161002.
+- PCIe through is a hardware capability of Ascend NPUs. It allows device-side operators to directly access host memory through the PCIe bus, eliminating data copy between host and device. This function supports only Ascend 950PR&950DT products.
 <!-- end id2 -->
 
 ## Examples
@@ -45,7 +48,7 @@ Possible causes:
 The following code is for reference only and should not be copied directly for execution:
 
 ```cpp
-// Create the input and output (aclTensor and aclTensorList).
+// Create the input and output aclTensor and aclTensorList.
 std::vector<int64_t> shape = {1, 2, 3};
 aclTensor *tensor1 = aclCreateTensor(shape.data(), shape.size(), aclDataType::ACL_FLOAT,
 nullptr, 0, aclFormat::ACL_FORMAT_ND, shape.data(), shape.size(), nullptr);
@@ -66,18 +69,16 @@ aclOpExecutor *executor;
 // The AddCustom operator has two inputs (aclTensorList and aclTensor) and one output (aclTensorList).
 // Call the first-phase API.
 aclnnAddCustomGetWorkspaceSize(tensorList, tensor3, output, &workspaceSize, &executor);
-// Check the return value in actual use and stop the subsequent steps on failure.
-// Set the executor to be reusable.
-aclSetAclOpExecutorRepeatable(executor);  
-// The example reuses one variable as a placeholder. In actual use, pass each tensor's own device memory address (32-byte aligned).
-void *addr = nullptr;
-aclSetDynamicTensorAddr(executor, 0, 0, tensorList, addr); // Update the device address of the first aclTensor in the input tensor list.
-aclSetDynamicTensorAddr(executor, 0, 1, tensorList, addr); // Update the device address of the second aclTensor in the input tensor list.
-aclSetDynamicTensorAddr(executor, 2, 0, output, addr); // After the two input parameters, update the device address of the first aclTensor in the output.
-aclSetDynamicTensorAddr(executor, 2, 1, output, addr); // Update the device address of the second aclTensor in the output.
+// Set the executor to reusable.
+aclSetAclOpExecutorRepeatable(executor);
+void *addr;
+aclSetDynamicTensorAddr(executor, 0, 0, tensorList, addr); // Refresh the device address of the first aclTensor in the input tensorlist.
+aclSetDynamicTensorAddr(executor, 0, 1, tensorList, addr); // Refresh the device address of the second aclTensor in the input tensorlist.
+aclSetDynamicTensorAddr(executor, 2, 0, output, addr); // After the two input parameters, refresh the device address of the first aclTensor in the output.
+aclSetDynamicTensorAddr(executor, 2, 1, output, addr); // Refresh the device address of the second aclTensor in the output.
 ...
-// Call the second-phase API. workspace must be allocated according to workspaceSize, and stream is provided by the caller.
+// Call the second-phase API.
 aclnnAddCustom(workspace, workspaceSize, executor, stream);
-// Destroy the executor.
-aclDestroyAclOpExecutor(executor);  
+// Clean up the executor.
+aclDestroyAclOpExecutor(executor);
 ```

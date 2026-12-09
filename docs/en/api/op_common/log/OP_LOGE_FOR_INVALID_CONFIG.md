@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_CONFIG
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:45:22.467Z pushedAt=2026-12-01T08:17:17.589Z nl=2 -->
+
 ## Function
 
-Records and reports the invalid configuration item value error. When the value of an item in the configuration file does not meet expectations, outputs ERROR-level logs and reports the EZ0032 error code.
+Records and reports an invalid configuration item value error. When a value in the configuration file does not match the expected value, an ERROR-level log is output and the EZ0032 error code is reported.
 
 ## Prototype
 
@@ -12,19 +14,19 @@ OP_LOGE_FOR_INVALID_CONFIG(opName, configFile, item, value, expect)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| opName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| configFile | Input| Configuration file path. Supports the const char* or std::string type.|
-| item | Input| Configuration item name. Supports the const char* or std::string type.|
-| value | Input| Actual value. Supports the const char* or std::string type.|
-| expect | Input| Expected value. Supports the const char* or std::string type.|
+| opName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| configFile | Input | Configuration file path. Supported types: const char* and std::string. |
+| item | Input | Configuration item name. Supported types: const char* and std::string. |
+| value | Input | Actual value. Supported types: const char* and std::string. |
+| expect | Input | Expected value. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

@@ -1,11 +1,13 @@
 # format\_utils
 
-- **[IsPrivateFormat](IsPrivateFormat.md)**  
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:33:26.526Z pushedAt=2026-12-01T08:17:17.331Z nl=2 -->
 
-- **[GetPrimaryFormat](GetPrimaryFormat.md)**  
+- **[IsPrivateFormat](IsPrivateFormat.md)**
 
-- **[ToOpFormat](ToOpFormat.md)**  
+- **[GetPrimaryFormat](GetPrimaryFormat.md)**
 
-- **[ToAclFormat](ToAclFormat.md)**  
+- **[ToOpFormat](ToOpFormat.md)**
 
-- **[Reserved APIs](reserved_interface_format_utils.md)** 
+- **[ToAclFormat](ToAclFormat.md)**
+
+- **[Reserved APIs](reserved_interface_format_utils.md)**

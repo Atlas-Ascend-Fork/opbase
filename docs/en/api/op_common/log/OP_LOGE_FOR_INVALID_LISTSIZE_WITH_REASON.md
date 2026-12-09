@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_LISTSIZE\_WITH\_REASON
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:46:09.686Z pushedAt=2026-12-01T08:17:17.610Z nl=2 -->
+
 ## Function
 
-Records and reports the parameter list size verification error with reason. When the list size of a specified parameter of an operator is invalid, outputs ERROR-level logs and reports the EZ0038 error code.
+Records and reports a parameter list size validation error (with a reason). When the specified parameter list size of an operator is invalid, an ERROR-level log is output and the EZ0038 error code is reported.
 
 ## Prototype
 
@@ -12,18 +14,18 @@ OP_LOGE_FOR_INVALID_LISTSIZE_WITH_REASON(entityName, paramName, incorrectSize, r
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramName | Input| Parameter name. Supports the const char* or std::string type.|
-| incorrectSize | Input| Actual list size. Supports the const char* or std::string type.|
-| reason | Input| Error reason. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramName | Input | Parameter name. Supported types: const char* and std::string. |
+| incorrectSize | Input | Actual list size. Supported types: const char* and std::string. |
+| reason | Input | Error cause. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

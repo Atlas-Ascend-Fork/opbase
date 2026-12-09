@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_STRIDE
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:47:20.706Z pushedAt=2026-12-01T08:17:17.641Z nl=2 -->
+
 ## Function
 
-Records and reports the parameter stride verification error. When the stride of a specified parameter of an operator does not meet expectations, outputs ERROR-level logs and reports the EZ0028 error code.
+Records and reports a stride validation error. When the specified parameter stride of the operator does not match the expected value, an ERROR-level log is output and the EZ0028 error code is reported.
 
 ## Prototype
 
@@ -12,18 +14,18 @@ OP_LOGE_FOR_INVALID_STRIDE(entityName, paramName, incorrectStride, correctStride
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramName | Input| Parameter name. Supports the const char* or std::string type.|
-| incorrectStride | Input| Actual stride, for example, "[1,1,1,1]". Supports the const char* or std::string type.|
-| correctStride | Input| Expected stride, for example, "[1,1,1,1]". Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramName | Input | Parameter name. Supported types: const char* and std::string. |
+| incorrectStride | Input | Actual stride, in the format such as "[1,1,1,1]". Supported types: const char* and std::string. |
+| correctStride | Input | Expected stride, in the format such as "[1,1,1,1]". Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

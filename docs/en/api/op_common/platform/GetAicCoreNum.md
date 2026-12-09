@@ -1,8 +1,10 @@
 # GetAicCoreNum
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:50:06.816Z pushedAt=2026-12-01T08:17:17.718Z nl=2 -->
+
 ## Function
 
-Obtains the number of AI Cube cores.
+Obtains the number of AI Core cores on the platform.
 
 ## Prototype
 
@@ -13,15 +15,15 @@ uint32_t GetAicCoreNum(const T *context)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| context | Input| Tiling context, which is of type `TilingContext` or `TilingParseContext`.|
+| context | Input | Tiling context, which is of type `TilingContext` or `TilingParseContext`. |
 
-## Returns
+## Return Values
 
-Number of AI Cube cores, as a `uint32_t`. If **0** is returned, the number failed to be obtained.
+Number of AI Core cores on the platform, of uint32\_t type. If **0** is returned, the number failed to be obtained.
 
-## Restrictions
+## Constraints
 
 None
 

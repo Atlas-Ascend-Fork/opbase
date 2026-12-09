@@ -1,5 +1,7 @@
 # aclDumpOpTensors
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:19:08.715Z pushedAt=2026-12-01T08:17:17.036Z nl=2 -->
+
 ## Function
 
 During model execution, the input and output tensor data of operators can be dumped. This helps locate and analyze operator input and output data issues.
@@ -12,26 +14,26 @@ aclnnStatus aclDumpOpTensors(const char *opType, const char *opName, aclTensor *
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| opType | Input| A string indicating the operator type, for example, `Add`.|
-| opName | Input| A string indicating the operator name, for example, `add_custom`.|
-| tensors | Input| 1D tensor, indicating the pointers to the input/output tensors to be dumped. Note the tensor sequence. Input tensors must precede output tensors.|
-| inputTensorNum | Input| Number of input tensors to be dumped.|
-| outputTensorNum | Input| Number of output tensors to be dumped.|
-| stream | Input| The execution stream where the dump occurs.|
+| opType | Input | A string indicating the operator type, for example, `Add`. |
+| opName | Input | A string indicating the operator name, for example, `add_custom`. |
+| tensors | Input | 1D tensor, indicating the pointers to the input/output tensors to be dumped. Note the tensor sequence. Input tensors must precede output tensors. |
+| inputTensorNum | Input | Number of input tensors to be dumped. |
+| outputTensorNum | Input | Number of output tensors to be dumped. |
+| stream | Input | The execution stream where the dump occurs. |
 
-## Returns
+## Return Values
 
-0 on success; else, failure. For details about the return codes, see [Common API Return Codes](common_api_return_codes.md).
+0: success; others: failure. For the list of return codes, see [Common API Return Codes](public_interface_return_code.md).
 
-## Restrictions
+## Constraints
 
-This API takes effect only when the operator dump function is enabled. You can enable this function by calling the aclInit API or the aclmdlInitDump, aclmdlSetDump, and aclmdlFinalizeDump series APIs. For details about the APIs, see Runtime APIs.
+This API takes effect only when the operator dump function is enabled. You can enable this function by calling the aclInit API or the aclmdlInitDump, aclmdlSetDump, and aclmdlFinalizeDump series APIs. For details about the APIs, see *Runtime APIs*.
 
 ## Examples
 
-The following code examples are for reference only and are not intended for direct copying and execution:
+The following key code examples are for reference only and are not intended for direct copying and execution:
 
 1. Enable the operator dump function by calling the aclInit API. See the following code snippet:
 
@@ -56,7 +58,7 @@ The following code examples are for reference only and are not intended for dire
     }
     ```
 
-2. Refer to the key pseudocode for calling this API as follows (using the torch operator as an example):
+2. Refer to the following key pseudocode for calling this API (using the torch operator as an example):
 
     ```cpp
     #include <torch/extension.h>
@@ -79,10 +81,10 @@ The following code examples are for reference only and are not intended for dire
     constexpr int64_t NCHW_DIM_NUM = 4;
     constexpr int64_t NCDHW_DIM_NUM = 5;
 
-    // Generate the 1D tensor of the input/output tensor object pointers of the operator to be dumped.
+    // Generate a one-dimensional tensor of input/output tensor object pointers for the operator to be dumped.
     #define INIT_ACL_TENSOR_ARRAY(tensors, ...) aclTensor* tensors[] = {__VA_ARGS__}
 
-    // Convert the at::Tensor object into an aclTensor object. This function simplifies the processing. Configure the parameters based on the actual operator.
+    // Convert the at::Tensor object to an aclTensor object. This function simplifies the process, subject to the actual operator.
     aclTensor *ConvertTensor(const at::Tensor &at_tensor)
     {
         aclDataType acl_data_type = ACL_FLOAT16;
@@ -115,7 +117,7 @@ The following code examples are for reference only and are not intended for dire
         return acl_tensor;
     }
 
-    // Custom operator implementation. Configure the parameters based on the actual operator.
+    // Custom operator implementation. Subject to the actual operator.
     class KernelAdd {
     public:
         __aicore__ inline KernelAdd() {}
@@ -200,11 +202,11 @@ The following code examples are for reference only and are not intended for dire
 
         add_custom<<<numBlocks, nullptr, aclStream>>>((uint8_t*)(x.mutable_data_ptr()), (uint8_t*)(y.mutable_data_ptr()), (uint8_t*)(z.mutable_data_ptr()), totalLength);
 
-        // Dump the input and output tensor data of the operator.
+        // Dump the input/output Tensor data of the operator.
         INIT_ACL_TENSOR_ARRAY(tensors, ConvertTensor(x), ConvertTensor(y), ConvertTensor(z));
         aclDumpOpTensors("Add", "add_custom", tensors, 2, 1, aclStream);
 
-        // Destroy the aclTensor object.
+        // Release the aclTensor object.
         for (size_t i = 0; i < 3; i++) {
             aclDestroyTensor(tensors[i]);
         }

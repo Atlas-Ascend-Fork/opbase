@@ -1,8 +1,10 @@
 # EZ0016 Invalid\_Argument\_Tensor\_Shape\_Size
 
-## Symptom
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:55:39.611Z pushedAt=2026-12-01T08:17:17.838Z nl=2 -->
 
-The following is error format. The meanings of the placeholders %s in sequence are: parameters name, operator name or API name, incorrect shape sizes, error cause.
+## Error Message
+
+Below is the error format. The placeholders %s represent, in order, the parameter name, the operator name or API name, the invalid shape size value, and the cause of the error:
 
 ```text
 Parameters %s of %s have incorrect shape sizes %s. Reason: %s.
@@ -22,4 +24,4 @@ Parameters query, key, cos and sin of operator ApplyRotaryPosEmb have incorrect 
 
 ## Solution
 
-Check whether the shape sizes of input/output tensors meet the relationship.
+Check whether the shape size of the input or output tensor meets the condition based on the error cause.

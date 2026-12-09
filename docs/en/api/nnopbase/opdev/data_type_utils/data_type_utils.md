@@ -1,31 +1,33 @@
 # data\_type\_utils
 
-- **[IsBasicType](IsBasicType.md)**  
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:30:46.855Z pushedAt=2026-12-01T08:17:17.277Z nl=2 -->
 
-- **[IsNumberType](IsNumberType.md)**  
+- **[IsBasicType](IsBasicType.md)**
 
-- **[IsRealNumberType](IsRealNumberType.md)**  
+- **[IsNumberType](IsNumberType.md)**
 
-- **[TypeSize](TypeSize.md)**  
+- **[IsRealNumberType](IsRealNumberType.md)**
 
-- **[ToOpDataType](ToOpDataType.md)**  
+- **[TypeSize](TypeSize.md)**
 
-- **[ToAclDataType](ToAclDataType.md)**  
+- **[ToOpDataType](ToOpDataType.md)**
 
-- **[IsComplexType](IsComplexType.md)**  
+- **[ToAclDataType](ToAclDataType.md)**
 
-- **[IsFloatingType](IsFloatingType.md)**  
+- **[IsComplexType](IsComplexType.md)**
 
-- **[IsIntegralType](IsIntegralType.md)**  
+- **[IsFloatingType](IsFloatingType.md)**
 
-- **[IsIntegralType (Including Bool)](IsIntegralType_bool.md)**  
+- **[IsIntegralType](IsIntegralType.md)**
 
-- **[CanCast](CanCast.md)**  
+- **[IsIntegralType (Including bool)](IsIntegralType_bool.md)**
 
-- **[PromoteType](PromoteType.md)**  
+- **[CanCast](CanCast.md)**
 
-- **[CheckType](CheckType.md)**  
+- **[PromoteType](PromoteType.md)**
 
-- **[ToString](ToString.md)**  
+- **[CheckType](CheckType.md)**
 
-- **[Reserved APIs](reserved_interface_data_type_utils.md)** 
+- **[ToString](ToString.md)**
+
+- **[Reserved APIs](reserved_interface_data_type_utils.md)**

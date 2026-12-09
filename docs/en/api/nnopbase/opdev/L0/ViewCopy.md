@@ -1,5 +1,7 @@
 # ViewCopy
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:36:35.104Z pushedAt=2026-12-01T08:17:17.404Z nl=2 -->
+
 ## Applicable Products
 
 <!-- npu="950" id1 -->
@@ -23,13 +25,13 @@
 
 ## Function
 
-This is a common L0 API that copies data from a contiguous tensor to a contiguous or non-contiguous tensor.
+This function is a common L0 API that moves a contiguous tensor to a contiguous or non-contiguous tensor.
 
-Since the output tensor of an L2 API may be non-contiguous, this API is required to copy the contiguous tensor to the non-contiguous tensor.
+The output tensor of an L2 API may be non-contiguous. Use this API to move a contiguous tensor to a non-contiguous tensor.
 
-The output tensor may be contiguous or non-contiguous, and the API handles both cases internally, but the input must be contiguous.
+The output tensor can be contiguous or non-contiguous. The API handles both cases internally. The input must be contiguous.
 
-Some aclnn APIs are implemented in-place, that is, the output and the input point to the same memory. When x and y of ViewCopy constitute an in-place relationship (see [Restrictions](#restrictions) for the determining conditions), the 3-parameter prototype disables the aclnn operator cache; with the 4-parameter prototype and `inplaceFlag` set to true, the aclnn operator cache is not disabled.
+Some aclnn APIs use an in-place implementation, where the output and input point to the same memory. When x and y of ViewCopy form an in-place relationship (see [Constraints](#constraints) for the condition), the 3-parameter prototype disables the aclnn operator cache. Use the 4-parameter prototype and set `inplaceFlag` to `true` to not disable the aclnn operator cache.
 
 ## Prototype
 
@@ -43,39 +45,39 @@ const aclTensor *ViewCopy(const aclTensor *x, const aclTensor *y, aclOpExecutor 
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| x | Input| Input tensor. Data type and data format are not limited. The input must be stored in contiguous memory. |
-| y | Output| Output tensor. Data type and data format are not limited, but its data type, ViewShape, and data format must be the same as those of x. |
-| executor | Input| Operator executor, which contains the operator execution flow. |
-| inplaceFlag | Input| In-place scenario flag, supported only by the 4-parameter prototype. Set it to true when the caller can determine that x and y constitute an in-place relationship; otherwise, set it to false. For details, see [Restrictions](#restrictions). |
+| x | Input | Input tensor. The data type and data format are not limited. The input must be contiguous memory data. |
+| y | Output | Output tensor. The data type and data format are not limited. The data type, ViewShape, and data format must be consistent with x. |
+| executor | Input | Op executor that contains the operator computation flow. |
+| inplaceFlag | Input | In-place use case flag. Supported only by the 4-parameter prototype. Set to `true` when the caller can determine that x and y form an in-place relationship. Otherwise, set to `false`. For details, see [Constraints](#constraints). |
 
-## Returns
+## Return Values
 
-The output tensor if the copy succeeds; `nullptr` otherwise.
+If the conversion succeeds, the output tensor is returned. If the conversion fails, nullptr is returned.
 
-## Restrictions
+## Constraints
 
-The input tensor must be a contiguous tensor.
+The input tensor must be contiguous.
 
-The data type, data format, and ViewShape of x and y must be the same, and y must not come from a workspace. Otherwise, the API returns `nullptr`.
+The data type, data format, and ViewShape of x and y must be consistent. y must not come from workspace. Otherwise, the API returns nullptr.
 
-x and y constitute an in-place relationship when both x and y are contiguous tensors, neither comes from the workspace allocated by the executor (that is, the data of both comes from the tensors passed in by the aclnn API), and `x->GetData()` equals `y->GetData()` (that is, both point to the same memory address of the tensor data). When the caller can determine that x and y constitute an in-place relationship, `inplaceFlag` can be set to true; otherwise, it should be set to false (or the 3-parameter prototype is used). The API identifies and processes this parameter as follows:
+x and y form an in-place relationship when all of the following conditions are met: x and y are both contiguous tensors, neither is workspace data allocated by the executor (that is, the data of both comes from tensors passed to the aclnn API), and `x->GetData()` equals `y->GetData()` (that is, both point to the same storage address of tensor data). When the caller can determine that x and y form an in-place relationship, set `inplaceFlag` to `true`. Otherwise, set it to `false` (or use the 3-parameter prototype). The API identifies and processes this parameter using the following logic:
 
-- **Identification scenario**: the API identifies `inplaceFlag` only when x and y constitute an in-place relationship; in other cases, this parameter is not identified.
-- **Processing method**: after identifying the parameter, the API decides whether to disable the aclnn operator cache based on its value:
-  - If `inplaceFlag` is false (or not specified): the aclnn operator cache is disabled. The reason is that the cache key does not contain the memory address of the tensor data, so it cannot distinguish between the two calls where x and y are at the same address and at different addresses, while the execution logic of the aclnn operator differs between these two calls. Reusing the cache generated for the different-address scenario when x and y are at the same address would not match the expectation.
-  - If `inplaceFlag` is true: the aclnn operator cache is not disabled. The caller has determined that x and y are in an in-place relationship, so there is no mixed use of same-address and different-address scenarios, and the cache key no longer has the preceding ambiguity, avoiding unnecessary cache invalidation in the in-place scenario.
+- **Identification**: The API identifies `inplaceFlag` only when x and y form an in-place relationship. In other cases, this parameter is not identified.
+- **Processing**: After identifying this parameter, the API determines whether to disable the aclnn operator cache based on its value:
+  - `inplaceFlag` is `false` (or unspecified): Disables the aclnn operator cache. The cache key does not include the storage address of tensor data, so it cannot distinguish between "x and y at the same address" and "x and y at different addresses". The execution logic of the aclnn operator differs between these two cases. Reusing a cache generated for the different-address case when the addresses are the same does not match expectations.
+  - `inplaceFlag` is `true`: Does not disable the aclnn operator cache. The caller has determined that x and y form an in-place relationship, so there is no mixed use of same-address and different-address cases. The cache key no longer has the ambiguity described above. This avoids unnecessary cache invalidation in the in-place use cases.
 
 ## Examples
 
 ```cpp
-// Standard usage: create an OpExecutor
+// Create an OpExecutor using the boilerplate.
 auto uniqueExecutor = CREATE_EXECUTOR();
 
-// If the output parameter out is a non-contiguous tensor, convert the computed contiguous tensor to a non-contiguous one
+// If the output parameter out is a non-contiguous tensor, convert the computed contiguous tensor to non-contiguous.
 auto viewCopyResult = l0op::ViewCopy(absResult, out, uniqueExecutor.get());
 
-// In-place scenario: x and y point to the same memory; set inplaceFlag to true
+// In-place use case: x and y point to the same memory. Set inplaceFlag to true.
 auto viewCopyInplaceResult = l0op::ViewCopy(selfRef, selfRef, uniqueExecutor.get(), true);
 ```

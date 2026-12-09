@@ -1,4 +1,6 @@
-# op_common API
+# op_common APIs
+
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:51:35.730Z pushedAt=2026-12-01T08:17:17.751Z nl=2 -->
 
 - [op\_common API List](op_common_api_introduction.md)
 - [log](log/log.md)

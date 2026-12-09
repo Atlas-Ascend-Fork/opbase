@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_SHAPE\_WITH\_REASON
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:46:23.958Z pushedAt=2026-12-01T08:17:17.616Z nl=2 -->
+
 ## Function
 
-Records and reports the parameter shape verification error with a reason. When the shape of a specified parameter of an operator is incorrect, outputs ERROR-level logs (including the specific reason) and reports the EZ0009 error code.
+Records and reports a parameter shape validation error (with a reason). When the shape of a specified operator parameter is incorrect, an ERROR-level log (including the specific reason) is output and the EZ0009 error code is reported.
 
 ## Prototype
 
@@ -12,18 +14,18 @@ OP_LOGE_FOR_INVALID_SHAPE_WITH_REASON(entityName, paramName, incorrectShape, rea
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramName | Input| Parameter name. Supports the const char* or std::string type.|
-| incorrectShape | Input| Actual shape, for example, "[1,128]". Supports the const char* or std::string type.|
-| reason | Input| Error reason description. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramName | Input | Parameter name. Supported types: const char* and std::string. |
+| incorrectShape | Input | Actual shape, in the format "[1,128]". Supported types: const char* and std::string. |
+| reason | Input | Error reason description. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

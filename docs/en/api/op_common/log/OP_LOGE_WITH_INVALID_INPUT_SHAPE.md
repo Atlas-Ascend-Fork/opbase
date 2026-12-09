@@ -1,10 +1,12 @@
 # OP\_LOGE\_WITH\_INVALID\_INPUT\_SHAPE
 
-> **Note:** This API is deprecated. It is recommended that you use [OP_LOGE_FOR_INVALID_SHAPE](OP_LOGE_FOR_INVALID_SHAPE.md) instead.
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:48:31.110Z pushedAt=2026-12-01T08:17:17.675Z nl=2 -->
+
+> **Description:** This API is deprecated. Use [OP_LOGE_FOR_INVALID_SHAPE](OP_LOGE_FOR_INVALID_SHAPE.md) instead.
 
 ## Function
 
-Records and reports the operator input shape verification error. When the shape of a specified input tensor of an operator does not meet expectations, outputs ERROR-level logs and reports the EZ0001 error code.
+Records and reports an operator input shape validation error. When the shape of a specified input tensor of the operator does not match the expected shape, an ERROR-level log is output and error code EZ0001 is reported.
 
 ## Prototype
 
@@ -14,18 +16,18 @@ OP_LOGE_WITH_INVALID_INPUT_SHAPE(entityName, index, incorrectShape, correctShape
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| index | Input| Input tensor index (starting from 0), of the int type.|
-| incorrectShape | Input| Actual input shape, for example, "[1,128,128]". Supports the const char* or std::string type.|
-| correctShape | Input| Expected input shape, for example, "[1,256,256]". Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| index | Input | Input tensor index (starting from 0), of the int type. |
+| incorrectShape | Input | Actual input shape, in the format such as "[1,128,128]". Supported types: const char* and std::string. |
+| correctShape | Input | Expected input shape, in the format such as "[1,256,256]". Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

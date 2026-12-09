@@ -1,14 +1,16 @@
 # EZ9010 Unsupported\_Operator
 
-## Symptom
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:58:15.953Z pushedAt=2026-12-01T08:17:17.904Z nl=2 -->
 
-The following is error format. The meanings of the placeholders %s in sequence are: operator name, operator type.
+## Error Message
+
+Below is the error message format. The placeholders %s represent the operator name and operator type in order:
 
 ```text
 No parser is registered for Op [%s, optype [%s]].
 ```
 
-Error example:
+The following is an error example:
 
 ```text
 No parser is registered for Op [Conv2D_1, optype [Conv2D]].
@@ -16,4 +18,4 @@ No parser is registered for Op [Conv2D_1, optype [Conv2D]].
 
 ## Solution
 
-Submit an issue to request for support at <https://gitcode.com/cann/opbase/issues>.
+Submit an issue at https://gitcode.com/cann/opbase/issues for support.

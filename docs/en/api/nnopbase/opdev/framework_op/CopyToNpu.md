@@ -1,5 +1,7 @@
 # CopyToNpu
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:34:15.641Z pushedAt=2026-12-01T08:17:17.351Z nl=2 -->
+
 ## Function
 
 Creates a host-to-device data copy task and enqueues it into the executor's task queue.
@@ -12,23 +14,23 @@ const aclTensor *CopyToNpu(const aclTensor *src, aclOpExecutor *executor)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| src | Input| Data to be copied from the host side to the device side.|
-| executor | Input| An operator executor declared in the first phase of an L2 API.|
+| src | Input | Host-side data to be copied to the device side. |
+| executor | Input | An operator executor declared in the first phase of an L2 API. |
 
-## Returns
+## Return Values
 
 If the task creation succeeds, an `aclTensor` is returned, pointing to the device-side data after the copy. If the task creation fails, `nullptr` is returned.
 
-## Restrictions
+## Constraints
 
 The input pointer cannot be null.
 
 ## Examples
 
 ```cpp
-// Initialize a tensor on the host side and copy it to dst, which is a tensor on the device side.
+// Initialize a host-side tensor and copy it to dst, where dst is a device-side tensor.
 void Func(aclOpExecutor *executor) {
     int64_t myArray[10] = {};
     auto src = executor->ConvertToTensor(myArray, 10, DT_INT64);

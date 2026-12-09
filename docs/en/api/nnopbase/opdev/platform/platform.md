@@ -1,11 +1,13 @@
 # platform
 
-- **[GetCurrentPlatformInfo](GetCurrentPlatformInfo.md)**  
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:40:51.472Z pushedAt=2026-12-01T08:17:17.493Z nl=2 -->
 
-- **[GetSocVersion](GetSocVersion.md)**  
+- **[GetCurrentPlatformInfo](GetCurrentPlatformInfo.md)**
 
-- **[GetSocLongVersion](GetSocLongVersion.md)**  
+- **[GetSocVersion](GetSocVersion.md)**
 
-- **[GetBlockSize](GetBlockSize.md)**  
+- **[GetSocLongVersion](GetSocLongVersion.md)**
 
-- **[Reserved APIs](reserved_interface_platform.md)** 
+- **[GetBlockSize](GetBlockSize.md)**
+
+- **[Reserved APIs](reserved_interface_platform.md)**

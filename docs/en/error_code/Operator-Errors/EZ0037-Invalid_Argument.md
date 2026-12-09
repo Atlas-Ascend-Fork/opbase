@@ -1,14 +1,16 @@
 # EZ0037 Invalid\_Argument
 
-## Symptom
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:57:36.103Z pushedAt=2026-12-01T08:17:17.886Z nl=2 -->
 
-The following is error format. The meanings of the placeholders %s in sequence are: parameter name, operator name or API name, error cause.
+## Error Message
+
+Below is the error format. The placeholders %s represent the parameter name, operator name or API name, and error cause in order:
 
 ```text
 Parameter %s of %s is invalid. Reason: %s.
 ```
 
-Error example:
+The following is an error example:
 
 ```text
 Parameter blockTable of IncreFlashAttention is invalid. Reason: blockTable must be empty when D of query and key is not equal to D of value.
@@ -16,4 +18,4 @@ Parameter blockTable of IncreFlashAttention is invalid. Reason: blockTable must 
 
 ## Solution
 
-Check whether the input/output tensor meets the condition.
+Check whether the input/output tensor meets the requirements.

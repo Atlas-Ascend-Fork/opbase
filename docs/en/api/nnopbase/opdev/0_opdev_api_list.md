@@ -1,4 +1,6 @@
-# nnopbase API
+# nnopbase APIs
+
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:43:23.019Z pushedAt=2026-12-01T08:17:17.538Z nl=2 -->
 
 - [nnopbase API List](1_opdev_api_introduction.md)
 
@@ -54,7 +56,7 @@
     - [SetFp16Data](common_types/SetFp16Data.md)
     - [SetBf16Data](common_types/SetBf16Data.md)
     - [CheckOverflows](common_types/CheckOverflows.md)
-    - [Reserved APIs](common_types/reserved_interface_common_types.md)
+    - [reserved API](common_types/reserved_interface_common_types.md)
 
   - [data\_type\_utils](data_type_utils/data_type_utils.md)
     - [IsBasicType](data_type_utils/IsBasicType.md)
@@ -66,19 +68,19 @@
     - [IsComplexType](data_type_utils/IsComplexType.md)
     - [IsFloatingType](data_type_utils/IsFloatingType.md)
     - [IsIntegralType](data_type_utils/IsIntegralType.md)
-    - [IsIntegralType (Including Bool)](data_type_utils/IsIntegralType_bool.md)
+    - [IsIntegralType (with bool)](data_type_utils/IsIntegralType_bool.md)
     - [CanCast](data_type_utils/CanCast.md)
     - [PromoteType](data_type_utils/PromoteType.md)
     - [CheckType](data_type_utils/CheckType.md)
     - [ToString](data_type_utils/ToString.md)
-    - [Reserved APIs](data_type_utils/reserved_interface_data_type_utils.md)
+    - [reserved API](data_type_utils/reserved_interface_data_type_utils.md)
 
   - [format\_utils](format_utils/format_utils.md)
     - [IsPrivateFormat](format_utils/IsPrivateFormat.md)
     - [GetPrimaryFormat](format_utils/GetPrimaryFormat.md)
     - [ToOpFormat](format_utils/ToOpFormat.md)
     - [ToAclFormat](format_utils/ToAclFormat.md)
-    - [Reserved APIs](format_utils/reserved_interface_format_utils.md)
+    - [reserved API](format_utils/reserved_interface_format_utils.md)
 
   - [fp16\_t](fp16_t/fp16_t.md)
   - [float4_e1m2](float4_e1m2/float4_e1m2.md)
@@ -116,7 +118,7 @@
     - [ReleaseTo](op_executor/ReleaseTo.md)
     - [GetWorkspaceSize](op_executor/GetWorkspaceSize.md)
     - [AbandonCache](op_executor/AbandonCache.md)
-    - [Reserved APIs](op_executor/reserved_interface_op_executor.md)
+    - [reserved API](op_executor/reserved_interface_op_executor.md)
 
   - [op\_log](op_log/op_log.md)
   - [platform](platform/platform.md)
@@ -124,7 +126,7 @@
     - [GetSocVersion](platform/GetSocVersion.md)
     - [GetSocLongVersion](platform/GetSocLongVersion.md)
     - [GetBlockSize](platform/GetBlockSize.md)
-    - [Reserved APIs](platform/reserved_interface_platform.md)
+    - [reserved API](platform/reserved_interface_platform.md)
 
   - [pool\_allocator](pool_allocator/pool_allocator.md)
   - [shape\_utils](shape_utils/shape_utils.md)
@@ -133,33 +135,33 @@
     - [ToContiguousStrides](shape_utils/ToContiguousStrides.md)
     - [CheckBroadcastShape](shape_utils/CheckBroadcastShape.md)
     - [BroadcastInferShape](shape_utils/BroadcastInferShape.md)
-    - [Reserved APIs](shape_utils/reserved_apis_shape_utils.md)
+    - [reserved API](shape_utils/reserved_interface_shape_utils.md)
 
   - [small\_vector](small_vector/small_vector.md)
   - [tensor\_view\_utils](tensor_view_utils/tensor_view_utils.md)
     - [IsContiguous](tensor_view_utils/IsContiguous.md)
-    - [Reserved APIs](tensor_view_utils/reserved_interface_tensor_view_utils.md)
+    - [reserved API](tensor_view_utils/reserved_interface_tensor_view_utils.md)
 
-  - [op\_common APIs (Deprecated)](op_common_related_interface/op_common_related_interface.md)
-    - [data\_type\_utils (Deprecated)](op_common_related_interface/data_type_utils.md)
+  - [op\_common related API (deprecated)](op_common_related_interface/op_common_related_interface.md)
+    - [data\_type\_utils(deprecated)](op_common_related_interface/data_type_utils.md)
       - [IsComplexType](op_common_related_interface/IsComplexType.md)
       - [IsFloatingType](op_common_related_interface/IsFloatingType.md)
       - [IsIntegralType](op_common_related_interface/IsIntegralType.md)
-      - [IsIntegralType (Including Bool)](op_common_related_interface/IsIntegralType_bool.md)
+      - [IsIntegralType (with bool)](op_common_related_interface/IsIntegralType_bool.md)
       - [CanCast](op_common_related_interface/CanCast.md)
       - [PromoteType](op_common_related_interface/PromoteType.md)
 
-  - [aicpu APIs](aicpu_related_interface/aicpu_related_interface.md)
-    - [AicpuTask Class](aicpu_related_interface/AicpuTaskClass.md)
-    - [AicpuTaskSpace Class](aicpu_related_interface/AicpuTaskSpaceClass.md)
+  - [AICPU-related APIs](aicpu_related_interface/aicpu_related_interface.md)
+    - [AicpuTask class](aicpu_related_interface/AicpuTaskClass.md)
+    - [AicpuTaskSpace class](aicpu_related_interface/AicpuTaskSpaceClass.md)
     - [aicpu\_args\_handler](aicpu_related_interface/aicpu_args_handler.md)
     - [aicpu\_ext\_info\_handle](aicpu_related_interface/aicpu_ext_info_handle.md)
     - [aicpu\_task](aicpu_related_interface/aicpu_task.md)
     - [aicpu\_utils](aicpu_related_interface/aicpu_utils.md)
 
-  - [aclnn Return Codes](aclnn_return_code/aclnn_return_codes.md)
+  - [aclnn Return Codes](aclnn_return_code/aclnn_return_code.md)
 
-- [Basic Tensor Operations](L0/basic_l0_Interface.md)
+- [Basic Tensor Operation APIs](L0/basic_l0_Interface.md)
   - [Cast](L0/Cast.md)
   - [Contiguous](L0/Contiguous.md)
   - [IsNullptr](L0/IsNullptr.md)

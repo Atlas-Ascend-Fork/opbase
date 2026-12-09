@@ -1,5 +1,7 @@
 # ToOpFormat
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:34:07.525Z pushedAt=2026-12-01T08:17:17.345Z nl=2 -->
+
 ## Function
 
 Converts `aclFormat` to `op::Format`.
@@ -12,15 +14,15 @@ Format ToOpFormat(aclFormat format)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| format | Input| Original data format `aclFormat` to be converted.|
+| format | Input | Original data format `aclFormat` to be converted. |
 
-## Returns
+## Return Values
 
 `op::Format` type
 
-## Restrictions
+## Constraints
 
 None
 

@@ -1,8 +1,10 @@
 # GetWorkspaceSize
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:51:06.353Z pushedAt=2026-12-01T08:17:17.743Z nl=2 -->
+
 ## Function
 
-Obtains the size of the platform LibApi workspace, in bytes.
+Gets the size of the platform LibApi Workspace, in bytes.
 
 ## Prototype
 
@@ -13,15 +15,15 @@ uint32_t GetWorkspaceSize(const T *context)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| context | Input| Tiling context, which is of type `TilingContext` or `TilingParseContext`.|
+| context | Input | Tiling context, which is of type `TilingContext` or `TilingParseContext`. |
 
-## Returns
+## Return Values
 
-`uint32_t`: size of the platform LibApi workspace. The value **0** indicates that the size failed to be obtained.
+uint32\_t: Returns the size of the platform LibApi Workspace. A return value of 0 indicates that the retrieval failed.
 
-## Restrictions
+## Constraints
 
 None
 

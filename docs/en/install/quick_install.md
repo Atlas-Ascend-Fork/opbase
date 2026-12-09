@@ -1,91 +1,86 @@
 # Environment Deployment
 
-Before learning the operations in the [tutorials](../../../README_en.md#-tutorials), refer to the following steps to complete the basic environment setup and source code download. Ensure that the NPU driver and CANN software (`Ascend-cann-toolkit`) are installed.
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:59:01.679Z pushedAt=2026-12-01T08:29:11.230Z nl=2 -->
 
-## Environment Installation
+Before running this project, complete the basic environment setup by referring to the following steps. Ensure that the NPU driver, firmware, and CANN software (`Ascend-cann-toolkit`) have been installed.
+
+## Environment Preparation
 
 This project provides multiple methods to set up the Ascend environment. Select one as needed.
 
-> **Note**: The build state and runtime state mentioned in this document are defined as follows. Select one according to the actual situation.
+> **Note**: The compile-time and runtime states mentioned in this section are defined as follows. Select one according to actual conditions.
 >
-> - Build state: For the use case of building this project only without running it, install only the CANN Toolkit package.
-> - Runtime state: For the use case of running this project (build and run, or run only), install the driver and the CANN Toolkit package.
+> - Compile-time state: For compiling this project only without running it, only the CANN toolkit package needs to be installed.
+> - Runtime state: For running this project (compiling and running, or running only), the driver and firmware and the CANN toolkit package need to be installed.
 
 |  Installation Method  |  Instruction  |  Use Case  |
 | ----- | ------ | ------ |
-|  CANNLab  | A one-stop development platform that provides an online Ascend environment for direct running, with no manual installation required.<br>Currently provides single-device computing power and **installs the latest version of the CANN package by default**. | Suitable for developers without Ascend devices.|
-|  Docker  | The Docker image is an efficient deployment method with the CANN package and essential dependencies pre-integrated.<br>Currently applicable to Atlas A2 and A3 series products. The supported operating systems are ubuntu22.04 and openeuler24.03. **Installs the latest version of the CANN package by default**. |Suitable for developers with Ascend devices who need to quickly set up the environment.|
-|  Manual installation  | Manually install the CANN package and basic dependencies, with high flexibility. |Suitable for developers with Ascend devices who want to experience manual installation of the CANN package or experience the latest master branch capability.|
+|  CANNLab  | A one-stop cloud development platform that provides an online, ready-to-use Ascend environment, requiring no manual installation of the CANN package and dependencies, and supporting self-update. | Ideal for developers without Ascend devices|
+|  Docker  | A Docker image is an efficient deployment method that comes with the CANN package and dependencies pre-integrated, and supports self-update.<br>Currently applicable only to Atlas A2 products, and only the Ubuntu OS. |Ideal for developers with Ascend devices who need to quickly set up the environment.|
+|  Manual  | Manually install the CANN package and basic dependencies, which delivers high flexibility. |Ideal for developers with Ascend devices who want to manually install the CANN package or try the latest master branch capabilities.|
 
 ### Method 1: CANNLab
 
-For developers without Ascend devices, use the CANNLab cloud development environment directly, that is, the "**one-stop development platform**". This platform provides an online Ascend environment that can run directly. The essential driver, software packages, and dependencies are already installed in the environment, with no manual installation required.
+For developers without Ascend devices, use CANNLab directly, that is, the "**one-stop operator development platform**". This platform provides an online Ascend environment that can run directly. The essential driver, firmware, software packages, and dependencies are already installed in the environment, with no manual installation required.
 
-> **Note**: The environment installs the latest version of the CANN package by default. When downloading the source code, ensure it matches the software version. For more information about the development platform, refer to [CANNLab Guide](https://gitcode.com/cann/cann-learning-hub/blob/master/docs/CANNLab_env_experience_guide.md).
+> **Note**:
+>
+> - The CANN package version in the environment supports manual update. Before running, ensure that it matches the source code version. For more information, refer to [CANNLab Guide](https://gitcode.com/cann/cann-learning-hub/blob/master/docs/CANNLab_env_experience_guide.md).
+> - CANNLab has two access methods: WebIDE and VSCode IDE (where developers can make the most of VS Code plugins).
 
-1. Enter the open-source project and click the "`CANNLab`" button. Log in with an authenticated Huawei Cloud account. If you have not registered or authenticated, register and authenticate according to the page prompts.
+1. Enter the open-source project and click **CANNLab**. Log in with an authenticated Huawei Cloud account. If you have not registered or authenticated, complete the process according to the prompts.
 
    <img src="../figures/cloud_ide.png" alt="Cloud platform"  width="750px" height="85px">
 
-2. Create an NPU environment and configure the specifications according to the page prompts. After starting the cloud development environment, click "`Connect > WebIDE`" to enter the one-stop development platform. The current open-source project resources are in the `/mnt/workspace/gitCode` directory by default.
+2. Create and start the cloud development environment according to the page prompts. Click **Connect** > **Web IDE** to enter the one-stop operator development platform. The source code resources of the open-source project are in the `/mnt/workspace` directory by default.
 
-   <img src="../figures/web_ide.png" alt="Cloud platform"  width="1000px" height="150px">
+   <img src="../figures/web_ide.png" alt="Cloud platform"  width="1000px" height="280px">
 
-### Method 2: Docker Deployment
+### Method 2: Docker
 
 For developers with Ascend devices, if you want to quickly set up the Ascend environment, use Docker image deployment.
 
 > **Note**:
->
-> - The image file is large and takes some time to download. Please wait patiently. For the option descriptions of the docker command, query them through `docker --help`.
-> - The environment installs the latest version of the CANN package by default. When downloading the source code, ensure it matches the software version.
+> The image file is large, and download takes some time. Wait patiently. For details about Docker command options, run `docker --help`.
 
-1. **Install the driver (runtime dependency)**
+1. **Install driver and firmware (runtime dependencies)**
 
-    The driver is a runtime dependency. If you only compile operators, you can skip the installation. Use `npu-smi info` to check whether there is NPU-related information. If not, refer to *[CANN Installation](https://www.hiascend.com/en/cann/download)* to complete the driver installation:
-
-    - Step 1: On the page, select your product series, CPU architecture, and operating system. For the installation method, select "Online installation (Yum)".
-    - Step 2: Follow the page guide to complete the three stages in order: "Configure user group", "Install dependencies & configure source", and "Install NPU driver".
-    - Step 3: Execute `npu-smi info`. If the NPU device information can be displayed normally, the driver installation is successful.
+    For the download and installation of the Ascend driver and firmware on the host, refer to the "Software Package Preparation" and "Installing the NPU Driver and Firmware" sections in the [CANN Software Installation Guide](https://www.hiascend.com/en/document/redirect/CannCommunityInstWizard). The driver and firmware are runtime dependencies. If only compiling operators, they can be skipped.
 
 2. **Download the image**
 
-    - Step 1: Log in to the host machine as the root user. Ensure that the Docker engine (version 1.11.2 or later) is installed on the host machine. Use `docker --version` to check the Docker version. If not, refer to the [Docker installation guide](https://docs.docker.com/engine/install/).
-    - Step 2: Pull the image with the CANN software package and the dependencies required by `opbase` pre-integrated from the [Ascend image repository](https://www.hiascend.com/en/developer/ascendhub/detail/17da20d1c2b6493cb38765adeba85884).
-
-      The example is as follows. Replace the CANN version number, chip series, operating system, python version, and other information on your own. The supported values of each field can be queried on the Ascend image repository page above.
+   - Step 1: Log in to the host machine as the root user. Ensure that the Docker engine (version 1.11.2 or later) has been installed on the host machine.
+   - Step 2: Pull the image with the pre-integrated CANN software package and the dependencies required by `opbase` from the [Ascend image repository](https://www.hiascend.com/en/developer/ascendhub/detail/17da20d1c2b6493cb38765adeba85884). The command is as follows. Select one according to the actual architecture:
 
       ```bash
-      # Take cann:9.1.0-beta.1 as an example
-      docker pull swr.cn-south-1.myhuaweicloud.com/ascendhub/cann:9.1.0-beta.1-910b-ubuntu22.04-py3.12-devel
+      # Example: Pull the CANN development image for the Arm architecture.
+      docker pull --platform=arm64 swr.cn-south-1.myhuaweicloud.com/ascendhub/cann:8.5.0-910b-ubuntu22.04-py3.10-ops
+      # Example: Pull the CANN development image for the x86 architecture.
+      docker pull --platform=amd64 swr.cn-south-1.myhuaweicloud.com/ascendhub/cann:8.5.0-910b-ubuntu22.04-py3.10-ops
       ```
-
-      > **Note**: The image tag format is `<CANN version>-<chip series>-<operating system>-<Python version>-devel`. Images with the `-devel` suffix are operator development images and contain operator development compilation dependencies.
 
 3. **Run Docker**
 
-    After pulling the image, start the container with specific parameters so that the Ascend devices of the host can be accessed inside the container.
+    After pulling the image, start the container with specific arguments so that the Ascend devices of the host can be accessed inside the container.
 
     ```bash
-    docker run --name cann_container --device /dev/davinci0 --device /dev/davinci_manager --device /dev/devmm_svm --device /dev/hisi_hdc -v /usr/local/dcmi:/usr/local/dcmi -v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi -v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/ -v /usr/local/Ascend/driver/version.info:/usr/local/Ascend/driver/version.info -v /etc/ascend_install.info:/etc/ascend_install.info -it swr.cn-south-1.myhuaweicloud.com/ascendhub/cann:9.1.0-beta.1-910b-ubuntu22.04-py3.12-devel bash
+    docker run --name cann_container --device /dev/davinci0 --device /dev/davinci_manager --device /dev/devmm_svm --device /dev/hisi_hdc -v /usr/local/dcmi:/usr/local/dcmi -v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi -v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/ -v /usr/local/Ascend/driver/version.info:/usr/local/Ascend/driver/version.info -v /etc/ascend_install.info:/etc/ascend_install.info -it swr.cn-south-1.myhuaweicloud.com/ascendhub/cann:8.5.0-910b-ubuntu22.04-py3.10-ops bash
     ```
 
-    > **Note**: `--name` is used to specify the container name. Replace it with a custom name for ease of identification. If the name is already in use, the container fails to start.
-
-    | Parameter | Description | Notes |
+    | Argument | Description | Note |
     | :--- | :--- | :--- |
     | `--name cann_container` | Specifies a name for the container for ease of management. | Customizable. |
-    | `--device /dev/davinci0` | Core: maps the NPU device of the host machine into the container. Multiple NPU devices can be specified for mapping. | Must be adjusted according to the actual situation: `davinci0` corresponds to NPU device 0 in the system. Run the `npu-smi info` command on the host machine first, and modify this number according to the device numbers displayed in the output (such as `NPU 0`, `NPU 1`).|
-    | `--device /dev/davinci_manager` | Maps the NPU device management interface. | - |
+    | `--device /dev/davinci0` | Maps the NPU of the host machine into the container. Multiple NPUs can be specified for mapping. | Must adapt to the actual conditions: `davinci0` corresponds to NPU 0 in the system. Run `npu-smi info` on the host machine first, and modify this number according to the device numbers displayed in the output (such as `NPU 0`, `NPU 1`).|
+    | `--device /dev/davinci_manager` | Maps the NPU management interface. | - |
     | `--device /dev/devmm_svm` | Maps the device memory management interface. | - |
     | `--device /dev/hisi_hdc` | Maps the communication interface between the host and the device. | - |
     | `-v /usr/local/dcmi:/usr/local/dcmi` | Mounts the tools and libraries related to the Device Container Management Interface (DCMI). | - |
     | `-v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi` | Mounts the `npu-smi` tool. | Enables running this command directly inside the container to query the NPU status and performance information.|
-    | `-v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/` | Key mount: maps the NPU driver libraries of the host machine into the container. | - |
+    | `-v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/` | Key mount: Maps the NPU driver libraries of the host machine into the container. | - |
     | `-v /usr/local/Ascend/driver/version.info:/usr/local/Ascend/driver/version.info` | Mounts the driver version information file. | - |
     | `-v /etc/ascend_install.info:/etc/ascend_install.info` | Mounts the CANN software installation information file. | - |
-    | `-it` | A combined parameter of `-i` (interactive) and `-t` (allocate a pseudo-terminal). | - |
-    | `swr.cn-south-1.myhuaweicloud.com/ascendhub/cann:9.1.0-beta.1-910b-ubuntu22.04-py3.12-devel` | Specifies the Docker image to run. | Ensure that this image name and tag are exactly the same as the image you pulled through `docker pull`. |
+    | `-it` | A combined argument of `-i` (interactive) and `-t` (allocating a pseudo-terminal). | - |
+    | `swr.cn-south-1.myhuaweicloud.com/ascendhub/cann:8.5.0-910b-ubuntu22.04-py3.10-ops` | Specifies the Docker image to run. |Ensure that this image name and tag are exactly the same as the image you pulled through `docker pull`. |
     | `bash` | The command executed immediately after the container starts. | - |
 
 ### Method 3: Manual Installation
@@ -94,13 +89,26 @@ For developers with Ascend devices, if you want to manually set up the Ascend en
 
 #### Install Software
 
-- **Experience the latest master capability or development based on the CANN weekly version**
+- **Use case 1: Try the master branch capabilities or develop based on the master branch**
 
-    Refer to *[CANN Installation](https://www.hiascend.com/en/cann/download)*, select `Weekly version`, and download the corresponding package based on the product series, CPU architecture, and operating system. Finally, refer to the commands provided on the page to complete the installation.
+    1. **Install driver and firmware (runtime dependencies)**
 
-- **Experience branch capability or development based on the CANN stable version**
+        For the download and installation, refer to the "Prepare Software Package" and "Install the NPU Driver and Firmware" sections in the [CANN Software Installation Guide](https://www.hiascend.com/en/document/redirect/CannCommunityInstWizard). The driver and firmware are runtime dependencies. If only compiling operators, they can be skipped.
 
-    Refer to *[CANN Installation](https://www.hiascend.com/en/cann/download)*, select `Stable version` (only CANN 8.5.0 and later versions are supported), and download the corresponding package based on the product series, CPU architecture, and operating system. Finally, refer to the commands provided on the page to complete the installation.
+    2. **Install CANN Toolkit package**
+
+        Click [here](https://ascend.devcloud.huaweicloud.com/artifactory/cann-run-mirror/software/master/), select the latest version, and download the corresponding package according to the product model and environment architecture. The installation command is as follows. For more guidance, refer to the [CANN Software Installation Guide](https://www.hiascend.com/en/document/redirect/CannCommunityInstWizard).
+
+        ```bash
+        # Ensure that you have the execute permissions for the installation package.
+        chmod +x Ascend-cann-toolkit_${cann_version}_linux-${arch}.run
+        # Installation command
+        ./Ascend-cann-toolkit_${cann_version}_linux-${arch}.run --install --install-path=${install_path}
+        ```
+
+- **Use case 2: Try the released capabilities or develop based on the releases**
+
+    Visit the [CANN download center](https://www.hiascend.com/en/cann/download), select a release (only CANN 8.5.0 and later versions are supported), and download the corresponding packages according to the product model and environment architecture. Finally, complete the installation by referring to the command provided on the web page.
 
 #### Install Basic Dependencies
 
@@ -114,21 +122,22 @@ The basic dependencies of this project are as follows. Ensure that the version n
 - make
 - patch
 - GoogleTest (required only when executing UT, recommended version [release-1.11.0](https://github.com/google/googletest/releases/tag/release-1.11.0))
-- lcov (optional, required only when executing UT and viewing code coverage, that is, the `bash build.sh -u --cov` scenario; the lcov package also provides the genhtml tool)
+- lcov (optional, required only when running UT and viewing code coverage, that is, the `bash build.sh -u --cov` use case; the lcov software package also provides the genhtml tool.)
 
 The above dependencies can be installed with one click through the project script. The operation steps are as follows:
 
 1. Download the source code.
 
-    Download the branch source code matching the CANN version. The commands are as follows. Replace `${tag_version}` with the branch tag name.
+    Download the branch source code that matches the CANN version. The command is as follows. Replace \$\{tag\_version\} with the branch tag name.
 
     ```bash
-    git clone -b ${tag_version} https://gitcode.com/cann/opbase.git && cd opbase
+    git clone -b ${tag_version} https://gitcode.com/cann/opbase.git
+    cd opbase
     ```
 
 2. Install dependencies.
 
-    First, install the above dependencies with one click through `install_deps.sh` in the project root directory. The command is as follows. If the system is not supported, refer to this file and adapt it by yourself.
+    First install the above dependencies through the project root directory `install_deps.sh`. The command is as follows. If the system is not supported, refer to this file and adapt it on your own.
 
     ```bash
     bash install_deps.sh
@@ -141,29 +150,24 @@ After installing the CANN package, verify whether the environment and the driver
 - **Check the NPU device**
 
     ```bash
-    # Run npu-smi. If the device information can be displayed normally, the driver is normal.
+    # Run npu-smi. If the device information is displayed normally, the driver is normal
     npu-smi info
     ```
 
 - **Check the CANN version**
 
     ```bash
-    # View the CANN toolkit package version information (default path installation)
-    # Docker and manual installation scenarios:
+    # View the CANN toolkit package version information (default path installation). In the WebIDE use case, replace /usr/local with /home/developer
     cat /usr/local/Ascend/cann/${arch}-linux/ascend_toolkit_install.info
-    # CANNLab scenario:
-    cat /home/developer/Ascend/cann/${arch}-linux/ascend_toolkit_install.info
     ```
-
-    `${arch}` can be queried through `uname -m` for the current architecture, such as aarch64 and x86_64.
 
 ## Environment Variable Configuration
 
 Select the appropriate command as needed to make the environment variables take effect.
 
 ```bash
-# Default path installation, taking the root user as an example (for non-root users, replace /usr/local with ${HOME})
+# Install to the default path, using the root user as an example (for non-root users, replace /usr/local with ${HOME}).
 source /usr/local/Ascend/cann/set_env.sh
-# Specified path installation
+# Install to a specified path.
 # source ${install_path}/cann/set_env.sh
 ```

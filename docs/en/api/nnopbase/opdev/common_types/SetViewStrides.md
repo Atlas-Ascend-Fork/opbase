@@ -1,5 +1,7 @@
 # SetViewStrides
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:30:23.174Z pushedAt=2026-12-01T08:17:17.269Z nl=2 -->
+
 ## Function
 
 Sets `ViewStrides` of an `aclTensor`.
@@ -16,22 +18,22 @@ void SetViewStrides(op::Strides &&strides)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| strides | Input| Stride size of each `aclTensor` dimension. The type is `op::Strides`. The value cannot be a negative number.|
+| strides | Input | The type is op::Strides, indicating the stride size of each dimension of the aclTensor. Negative values are not supported. |
 
-## Returns
+## Return Values
 
 void
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// Multiply the input's last dimension stride by 8.
+// Expand the stride of the last dimension of input by 8 times.
 void Func(aclTensor *input) {
     auto strides = input->GetViewStrides();
     strides[strides.size() - 1] *= 8;

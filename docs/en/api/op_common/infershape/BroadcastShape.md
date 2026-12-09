@@ -1,8 +1,10 @@
 # BroadcastShape
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:43:08.691Z pushedAt=2026-12-01T08:17:17.536Z nl=2 -->
+
 ## Function
 
-Deduces the output shape after broadcasting based on the shapes of the input tensors. Two overloads are supported: two inputs and multiple inputs.
+Infers the output shape after broadcast based on the shape of the input tensor. Supports both dual-input and multi-input overloads.
 
 ## Prototype
 
@@ -16,21 +18,21 @@ bool BroadcastShape(const std::vector<const gert::Shape*>& inShapes, gert::Shape
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| in1Shape | Input| Shape of the first input tensor.|
-| in2Shape | Input| Shape of the second input tensor.|
-| inShapes | Input| List of the shapes of all input tensors in the multi-input scenario.|
-| outShape | Output| Deduced output shape.|
+| in1Shape | Input | Shape of the first input tensor. |
+| in2Shape | Input | Shape of the second input tensor. |
+| inShapes | Input | List of shapes of all input tensors in multi-input use cases. |
+| outShape | Output | Output shape after inference. |
 
-## Returns
+## Return Values
 
-Returns a bool value:
+bool type:
 
-- true: The broadcast deduction succeeds.
-- false: The broadcast deduction fails because the input shapes cannot be broadcast.
+- `true`: broadcast inference succeeds.
+- `false`: broadcast inference fails. The input shapes cannot be broadcast.
 
-## Restrictions
+## Constraints
 
 None
 
@@ -39,7 +41,7 @@ None
 The following code is for reference only and should not be copied directly for execution:
 
 ```cpp
-// Two-input scenario
+// Dual-input use case
 auto in1Shape = context->GetInputShape(0);
 auto in2Shape = context->GetInputShape(1);
 auto outShape = context->GetOutputShape(0);
@@ -47,7 +49,7 @@ if (!Ops::Base::BroadcastShape(in1Shape, in2Shape, outShape)) {
     return ge::GRAPH_FAILED;
 }
 
-// Multi-input scenario
+// Multi-input use case
 std::vector<const gert::Shape*> inShapes = {context->GetInputShape(0), context->GetInputShape(1), context->GetInputShape(2)};
 auto outShapeMulti = context->GetOutputShape(0);
 if (!Ops::Base::BroadcastShape(inShapes, outShapeMulti)) {

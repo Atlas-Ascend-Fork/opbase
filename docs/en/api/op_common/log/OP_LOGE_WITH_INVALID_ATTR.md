@@ -1,10 +1,12 @@
 # OP\_LOGE\_WITH\_INVALID\_ATTR
 
-> **Note:** This API is deprecated. It is recommended that you use [OP_LOGE_FOR_INVALID_VALUE](OP_LOGE_FOR_INVALID_VALUE.md) instead.
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:48:02.440Z pushedAt=2026-12-01T08:17:17.662Z nl=2 -->
+
+> **Description:** This API is deprecated. Use [OP_LOGE_FOR_INVALID_VALUE](OP_LOGE_FOR_INVALID_VALUE.md) instead.
 
 ## Function
 
-Records and reports the operator attribute value verification error. When the value of a specified attribute of an operator does not meet expectations, outputs ERROR-level logs and reports the EZ0002 error code.
+Records and reports an operator attribute value validation error. When the specified attribute value of an operator does not match the expected value, an ERROR-level log is output and error code EZ0002 is reported.
 
 ## Prototype
 
@@ -14,18 +16,18 @@ OP_LOGE_WITH_INVALID_ATTR(entityName, attrName, incorrectVal, correctVal)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| attrName | Input| Attribute name. Supports the const char* or std::string type.|
-| incorrectVal | Input| Actual attribute value. Supports the const char* or std::string type.|
-| correctVal | Input| Expected attribute value. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| attrName | Input | Attribute name. Supported types: const char* and std::string. |
+| incorrectVal | Input | Actual attribute value. Supported types: const char* and std::string. |
+| correctVal | Input | Expected attribute value. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

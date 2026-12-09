@@ -1,5 +1,7 @@
 # Operator Errors
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:58:14.869Z pushedAt=2026-12-01T08:17:17.901Z nl=2 -->
+
 - [EZ0001 Invalid\_Input\_Shape](EZ0001-Invalid_Input_Shape.md)
 
 - [EZ0002 Invalid\_Attr](EZ0002-Invalid_Attr.md)
@@ -86,4 +88,4 @@
 
 - [EZ9010 Unsupported\_Operator](EZ9010-Unsupported_Operator.md)
 
-- [EZ2001 Execution\_Error](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/error_code_ref/EZ2001-Execution_Error.md)
+- [EZ2001 Execution\_Error](https://gitcode.com/cann/runtime/blob/master/docs/en/error_code_ref/EZ2001-Execution_Error.md)

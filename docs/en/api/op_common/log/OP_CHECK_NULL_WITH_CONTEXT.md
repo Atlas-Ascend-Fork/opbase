@@ -1,5 +1,7 @@
 # OP\_CHECK\_NULL\_WITH\_CONTEXT
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:44:31.997Z pushedAt=2026-12-01T08:17:17.567Z nl=2 -->
+
 ## Function
 
 Checks if an input pointer is `nullptr` based on the input context.
@@ -12,16 +14,16 @@ OP_CHECK_NULL_WITH_CONTEXT(context, ptr)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| context | Input| Input context, which is of type `InferShapeContext`, `TilingParseContext`, or `TilingContext`.|
-| ptr | Input| Pointer to be checked.|
+| context | Input | Input context, which is of type `InferShapeContext`, `TilingParseContext`, or `TilingContext`. |
+| ptr | Input | Pointer to be checked. |
 
-## Returns
+## Return Values
 
 If the input `ptr` is `nullptr`, ge::GRAPH\_FAILED is returned.
 
-## Restrictions
+## Constraints
 
 None
 

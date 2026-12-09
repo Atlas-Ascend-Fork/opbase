@@ -1,8 +1,10 @@
 # GetVRegSize
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:50:57.200Z pushedAt=2026-12-01T08:17:17.740Z nl=2 -->
+
 ## Function
 
-Obtains the size of the platform vector register (Vector Register), in bytes.
+Obtains the size of the platform vector register, in bytes.
 
 ## Prototype
 
@@ -13,18 +15,18 @@ uint32_t GetVRegSize(const T *context)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| context | Input| Tiling context, which is of type `TilingContext` or `TilingParseContext`.|
+| context | Input | Tiling context, which is of type `TilingContext` or `TilingParseContext`. |
 
-## Returns
+## Return Values
 
-`uint32_t`: size of the vector register on the current platform, in bytes.
+uint32\_t: Returns the vector register size of the current platform, in bytes.
 
-- The DAV\_5162 architecture returns 32 bytes, and other architectures return 256 bytes.
-- If the context is null or the platform information fails to be obtained, **0** is returned.
+- DAV\_5162 architecture returns 32 bytes, and other architectures return 256 bytes.
+- Returns 0 when context is null or the platform information cannot be obtained (GetPlatformInfo() returns a null pointer).
 
-## Restrictions
+## Constraints
 
 None
 

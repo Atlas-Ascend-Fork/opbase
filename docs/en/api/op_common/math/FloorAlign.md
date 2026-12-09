@@ -1,8 +1,10 @@
 # FloorAlign
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:49:14.565Z pushedAt=2026-12-01T08:17:17.692Z nl=2 -->
+
 ## Function
 
-Aligns downward to the nearest multiple of *align*.
+Aligns down to the nearest multiple of *align*.
 
 ## Prototype
 
@@ -13,18 +15,18 @@ auto FloorAlign(T x, T align) -> typename std::enable_if<std::is_integral<T>::va
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| x | Input| Value to be aligned downward.|
-| align | Input| Alignment unit.|
+| x | Input | Value to be aligned downward. |
+| align | Input | Alignment unit. |
 
-## Returns
+## Return Values
 
-T: Returns the value aligned downward to the nearest multiple of *align*. If *align* is **0**, **0** is returned.
+T: Returns the value aligned down with *align* as the unit. If *align* is **0**, **0** is returned.
 
-## Restrictions
+## Constraints
 
-The value to be aligned and the alignment unit must be integers of the same type (excluding the `bool` type).
+The value to be aligned down and the alignment unit are of the same integral type (excluding the bool type).
 
 ## Examples
 

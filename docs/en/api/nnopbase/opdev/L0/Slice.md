@@ -1,5 +1,7 @@
 # Slice
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:35:52.287Z pushedAt=2026-12-01T08:17:17.382Z nl=2 -->
+
 ## Applicable Products
 
 <!-- npu="950" id1 -->
@@ -23,7 +25,7 @@
 
 ## Function
 
-Extracts the required slices from the input tensor.
+Extracts the required slice from the input tensor.
 
 ## Prototype
 
@@ -37,35 +39,35 @@ const aclTensor *Slice(const aclTensor *x, const aclIntArray *offsets, const acl
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| x | Input| Input tensor. The supported data types are FLOAT16, FLOAT, BOOL, INT8, UINT8, INT16, UINT16, INT32, UINT32, INT64, BFLOAT16, and UINT64. The supported data format is ND. |
-| y | Output| Output tensor after slicing. The supported data types are FLOAT16, FLOAT, BOOL, INT8, UINT8, INT16, UINT16, INT32, UINT32, INT64, BFLOAT16, and UINT64. The supported data format is ND. |
-| offsets | Input| Of the const aclIntArray* type, indicating the start position of the slice in each dimension of the input x. The shape is the dimensions of x. The supported data types are INT32 and INT64. The supported data format is ND. |
-| offset | Input| Of the const aclTensor* type, indicating the start position of the slice in each dimension of the input x. The shape is the dimensions of x. The supported data types are INT32 and INT64. The supported data format is ND. |
-| size | Input| Size of the slice in each dimension of the input x. The shape is the dimensions of x. The supported types are aclIntArray\* and aclTensor*. The supported data types are INT32 and INT64. The supported data format is ND. |
-| executor | Input| Operator executor, which contains the operator execution flow. |
+| x | Input | Input tensor. Supported data types: FLOAT16, FLOAT, BOOL, INT8, UINT8, INT16, UINT16, INT32, UINT32, INT64, BFLOAT16, UINT64. Supported data format: ND. |
+| y | Output | Output tensor after slicing. Supported data types: FLOAT16, FLOAT, BOOL, INT8, UINT8, INT16, UINT16, INT32, UINT32, INT64, BFLOAT16, UINT64. Supported data format: ND. |
+| offsets | Input | const aclIntArray* type. Indicates the start position of the slice in each dimension of input x. Its shape is the dimension of x. Supported data types: INT32, INT64. Data format: ND. |
+| offset | Input | const aclTensor* type. Indicates the start position of the slice in each dimension of input x. Its shape is the dimension of x. Supported data types: INT32, INT64. Supported data format: ND. |
+| size | Input | Size of the slice in each dimension of input x. Its shape is the dimension of x. Supports aclIntArray* and aclTensor* types. Supported data types: INT32, INT64. Supported data format: ND. |
+| executor | Input | Op executor that contains the operator computation flow. |
 
 <!-- npu="A3,910b" id7 -->
-> **NOTE**: BFLOAT16 is only supported on the following products:
+> **Note**: BFLOAT16 applies only to the following products:
 >
 > - Atlas A2 products
 > - Atlas A3 products
 <!-- end id7 -->
 
-## Returns
+## Return Values
 
-A tensor whose data type is the same as that of the input tensor and whose shape is size.
+Returns a tensor whose type is the same as the input tensor and whose `shape` is `size`.
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// Call l0op::Slice to process each block
+// Call l0op::Slice to process each block.
 auto sliceRes = l0op::Slice(self, offsetArray, sizeArray, executor);
-// Call l0op::Slice to process each block
+// Call l0op::Slice to process each block.
 auto sliceRes = l0op::Slice(xTensor, yTensor, offsetTensor, sizeTensor, executor);
 ```

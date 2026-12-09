@@ -1,5 +1,7 @@
 # aclCreateScalarList
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:17:38.828Z pushedAt=2026-12-01T08:17:17.007Z nl=2 -->
+
 ## Function
 
 Creates an aclScalarList object as the input parameter for single-operator API execution.
@@ -14,16 +16,16 @@ aclScalarList *aclCreateScalarList(const aclScalar *const *value, uint64_t size)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| value | Input| Pointer to the start address of the aclScalar pointer array. The aclScalar pointers in the array are copied to the aclScalarList in sequence.|
-| size | Input| Length of the scalar list. The value is a non-negative integer; 0 creates an empty list.|
+| value | Input | Pointer to the start address of the aclScalar pointer array. The aclScalar pointers in the array are copied to the aclScalarList in order. |
+| size | Input | Length of the scalar list. The value is a non-negative integer. If the value is 0, an empty list is created. |
 
-## Returns
+## Return Values
 
-Created aclScalarList on success; else, nullptr.
+Success: the created aclScalarList; failure: nullptr.
 
-## Restrictions
+## Constraints
 
 - Before calling this API, call [aclCreateScalar](aclCreateScalar.md) to create an aclScalar.
 - This API must be used together with [aclDestroyScalarList](aclDestroyScalarList.md). They are used to create and destroy the aclScalarList, respectively.
@@ -31,20 +33,20 @@ Created aclScalarList on success; else, nullptr.
 
 ## Examples
 
-The following code examples are for reference only and are not intended for direct copying and execution:
+The following code is for reference only and should not be copied directly for execution:
 
 ```cpp
-// Create an alpha1 aclScalar.
+// Create the alpha1 aclScalar.
 float alpha1Value = 1.2f;
 aclScalar *alpha1 = aclCreateScalar(&alpha1Value, aclDataType::ACL_FLOAT);
-// Create an alpha2 aclScalar.
+// Create the alpha2 aclScalar.
 float alpha2Value = 2.2f;
 aclScalar *alpha2 = aclCreateScalar(&alpha2Value, aclDataType::ACL_FLOAT);
-// Create an aclScalarList.
+// Create the aclScalarList.
 std::vector<aclScalar *> tempscalar{alpha1, alpha2};
 aclScalarList *scalarlist = aclCreateScalarList(tempscalar.data(), tempscalar.size());
 ...
-// Use the aclScalarList as the input parameter for single-operator API execution.
+// Use aclScalarList as the input parameter for executing the single-operator API.
 auto ret = aclxxXxxGetWorkspaceSize(srcTensor, scalarlist, ..., outTensor, ..., &workspaceSize, &executor);
 ret = aclxxXxx(...);
 ...

@@ -1,5 +1,7 @@
 # Contiguous
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:35:15.774Z pushedAt=2026-12-01T08:17:17.372Z nl=2 -->
+
 ## Applicable Products
 
 <!-- npu="950" id1 -->
@@ -23,11 +25,11 @@
 
 ## Function
 
-This is a common L0 API that converts a non-contiguous tensor to a contiguous tensor.
+This function is a common L0 API that converts a non-contiguous tensor into a contiguous tensor.
 
-Since the input tensor of an L2 API may be non-contiguous while an L0 operator generally accepts only contiguous tensors as input, the tensor needs to be converted to a contiguous one before being used as the input of another L0 API.
+The input tensor of an L2 API may be non-contiguous. Generally, an L0 operator supports only a contiguous tensor as input. Therefore, convert the tensor into a contiguous one before using it as the input of other L0 operators.
 
-The input tensor may already be contiguous; the API handles this case internally.
+The input tensor may be contiguous. The API handles this case internally.
 
 ## Prototype
 
@@ -37,24 +39,24 @@ const aclTensor *Contiguous(const aclTensor *x, aclOpExecutor *executor)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| x | Input| Input tensor to be converted. Data type and data format are not limited. The input does not need to be stored contiguously, but the data it represents must fall within the storage range. |
-| executor | Input| Operator executor, which contains the operator execution flow. |
+| x | Input | Input tensor to be converted. The data type and data format are not limited. The input is not required to be contiguously stored, but the data it represents must be within the Storage range. |
+| executor | Input | Op executor that contains the operator computation flow. |
 
-## Returns
+## Return Values
 
-A contiguous `aclTensor` if the conversion succeeds; `nullptr` otherwise.
+If the conversion succeeds, a contiguous aclTensor is returned. If the conversion fails, nullptr is returned.
 
-## Restrictions
+## Constraints
 
-The input tensor must be valid: the data represented by the shape and stride must fall within the storage size. For example, if the shape is \(2, 3\), the stride is \(10, 30\), and the storage size is 8, the data actually exceeds the storage size of 8. Such a tensor is invalid, and Contiguous returns `nullptr`.
+The input tensor must be a valid tensor. The data represented by Shape and Stride must be within the Storage size range. For example: shape = \(2, 3\), stride = \(10, 30\), storageSize = 8. The actual data space exceeds the Storage size 8, so the tensor is invalid and the Contiguous API returns nullptr.
 
 ## Examples
 
 ```cpp
-// Standard usage: create an OpExecutor
+// Create an OpExecutor using the boilerplate.
 auto uniqueExecutor = CREATE_EXECUTOR();
-// Convert self if it is non-contiguous
+// Convert self if it is non-contiguous.
 auto selfContiguous = l0op::Contiguous(self, executor);
 ```

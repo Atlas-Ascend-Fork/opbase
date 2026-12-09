@@ -1,8 +1,10 @@
 # GetSocLongVersion
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:40:42.544Z pushedAt=2026-12-01T08:17:17.490Z nl=2 -->
+
 ## Function
 
-Obtains the long version of the AI processor model, in the format of Ascend_*xxxyy*_.
+Obtains the long model information of the AI processor, in the format of "Ascendxxxyy".
 
 ## Prototype
 
@@ -14,11 +16,11 @@ const std::string &GetSocLongVersion()
 
 None
 
-## Returns
+## Return Values
 
 Long version of the model in string format.
 
-## Restrictions
+## Constraints
 
 None
 
@@ -26,8 +28,8 @@ None
 
 ```cpp
 void func() {
-    // Replace Ascendxxx with the actual model version.
-    if (GetCurrentPlatformInfo().GetSocLongVersion() != "Ascendxxx") {
+    // Replace Ascendxxx with the actual model.
+    if (GetCurrentPlatformInfo().GetSocLongVersion() != "Ascendxxxyy") {
         return;
     }
 }

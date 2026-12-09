@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_GRAPH\_NODE
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:46:05.206Z pushedAt=2026-12-01T08:17:17.607Z nl=2 -->
+
 ## Function
 
-Records and reports the invalid graph node error. When the input graph contains invalid nodes, outputs ERROR-level logs and reports the EZ0036 error code.
+Records and reports an invalid graph node error. When the input graph contains an invalid node, an ERROR-level log is output and the EZ0036 error code is reported.
 
 ## Prototype
 
@@ -12,16 +14,16 @@ OP_LOGE_FOR_INVALID_GRAPH_NODE(nodeName, reason)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| nodeName | Input| Graph node name. Supports the const char* or std::string type.|
-| reason | Input| Error reason. Supports the const char* or std::string type.|
+| nodeName | Input | Name of the graph node. Supported types: const char* and std::string. |
+| reason | Input | Error reason. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

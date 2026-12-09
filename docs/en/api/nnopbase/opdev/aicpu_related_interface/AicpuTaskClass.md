@@ -1,6 +1,8 @@
 # AicpuTask Class
 
-Manages parameters and methods related to AI CPU tasks, including task encapsulation, initialization, delivery, and execution.
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:24:09.496Z pushedAt=2026-12-01T08:17:17.126Z nl=2 -->
+
+Manages parameters and methods related to AI CPU tasks, including task assembly, initialization, delivery, and execution.
 
 The definition is as follows:
 
@@ -30,7 +32,7 @@ protected:
     void *space_ = nullptr;
     FVector<const aclTensor *> inputs_;
     FVector<aclTensor *> outputs_;
-    // The length may be insufficient and can be extended in the future.
+    // The length may not suffice. Consider making the length extensible later.
     uint8_t inputKey_[kAicpuKeyBufLen] = {};
     size_t keyLen_ = 0;
     bool isVisit_ = false;
@@ -43,19 +45,19 @@ For details about the members in this class, see the following table.
 
 **Table 1** AicpuTask class members
 
-| Attribute| Type| Default Value| Description|
+| Attribute | Type | Default Value | Description |
 | --- | --- | --- | --- |
-| opType_ | const std::string | "" | Name of the AI CPU operator corresponding to a task.|
-| UnknownType_ | const ge::UnknowShapeOpType | 0 | A flag indicating that the operator shape is a base class. The specific type is `UnknowShapeOpType`.|
-| argsHandle_ | std::unique_ptr\<AicpuArgsHandler\> | null | Object for managing task encapsulation parameters.|
-| extInfoHandle_ | std::unique_ptr\<AicpuExtInfoHandler\> | null | Object for managing extended task encapsulation parameters.|
-| launchId_ | uint64_t | 0 | ID of a profiling task.|
-| summaryItemId_ | uint64_t | 0 | ID of a summary item.|
-| space_ | void* | null | Task management set to which a task belongs.|
-| inputs_ | FVector<const aclTensor *> | null | List of input tensor pointers of the operator corresponding to a task.|
-| outputs_ | FVector<const aclTensor *> | null | List of output tensor pointers of the operator corresponding to a task.|
-| inputKey_ | uint8_t [kAicpuKeyBufLen] | 0 | Key field corresponding to a task.|
-| keyLen_ | size_t | 0 | Length of the key field.|
-| isVisit_ | bool | false | Whether the current task is in use.|
-| deviceExtMemSize_ | uint64_t | 0 | Memory reserved on the device.|
-| deviceCacheOffset_ | uint64_t | 0 | Offset of the reserved device memory.|
+| opType_ | const std::string | "" | Name of the AI CPU operator corresponding to a task. |
+| unknownType_ | const ge::UnknowShapeOpType | 0 | A flag indicating whether the operator shape is a base class. The specific type is `UnknowShapeOpType`. |
+| argsHandle_ | std::unique_ptr\<AicpuArgsHandler\> | null | Object for managing task encapsulation parameters. |
+| extInfoHandle_ | std::unique_ptr\<AicpuExtInfoHandler\> | null | Object for managing extended task encapsulation parameters. |
+| launchId_ | uint64_t | 0 | ID of a profiling task. |
+| summaryItemId_ | uint64_t | 0 | ID of a summary item. |
+| space_ | void* | null | Task management set to which a task belongs. |
+| inputs_ | FVector<const aclTensor *> | null | List of input tensor pointers of the operator corresponding to a task. |
+| outputs_ | FVector<const aclTensor *> | null | List of output tensor pointers of the operator corresponding to a task. |
+| inputKey_ | uint8_t [kAicpuKeyBufLen] | 0 | Key field corresponding to a task. |
+| keyLen_ | size_t | 0 | Length of the key field. |
+| isVisit_ | bool | false | Whether the current task is in use. |
+| deviceExtMemSize_ | uint64_t | 0 | Memory reserved on the device. |
+| deviceCacheOffset_ | uint64_t | 0 | Offset of the reserved device memory. |

@@ -1,5 +1,7 @@
 # GetAivCoreNum
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:50:10.485Z pushedAt=2026-12-01T08:17:17.720Z nl=2 -->
+
 ## Function
 
 Obtains the number of AI Vector cores.
@@ -13,15 +15,15 @@ uint32_t GetAivCoreNum(const T *context)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| context | Input| Tiling context, which is of type `TilingContext` or `TilingParseContext`.|
+| context | Input | Tiling context, which is of type `TilingContext` or `TilingParseContext`. |
 
-## Returns
+## Return Values
 
 Number of AI Vector cores, as a `uint32_t`. If **0** is returned, the number failed to be obtained.
 
-## Restrictions
+## Constraints
 
 None
 

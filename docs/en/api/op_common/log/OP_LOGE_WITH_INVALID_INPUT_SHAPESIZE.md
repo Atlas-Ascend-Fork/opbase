@@ -1,10 +1,12 @@
 # OP\_LOGE\_WITH\_INVALID\_INPUT\_SHAPESIZE
 
-> **Note:** This API is deprecated. It is recommended that you use [OP_LOGE_FOR_INVALID_SHAPESIZE](OP_LOGE_FOR_INVALID_SHAPESIZE.md) instead.
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:48:29.169Z pushedAt=2026-12-01T08:17:17.673Z nl=2 -->
+
+> **Description:** This API is deprecated. Use [OP_LOGE_FOR_INVALID_SHAPESIZE](OP_LOGE_FOR_INVALID_SHAPESIZE.md) instead.
 
 ## Function
 
-Records and reports the operator input shape size verification error. When the shape size (total number of elements) of a specified input of an operator does not meet expectations, outputs ERROR-level logs and reports the EZ0005 error code.
+Records and reports an operator input shape size validation error. When the shape size (total number of elements) of a specified operator input does not match the expected value, an ERROR-level log is output and the EZ0005 error code is reported.
 
 ## Prototype
 
@@ -14,18 +16,18 @@ OP_LOGE_WITH_INVALID_INPUT_SHAPESIZE(entityName, index, incorrectSize, correctSi
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| index | Input| Input tensor index (starting from 0), of the int type.|
-| incorrectSize | Input| Actual shape size. Supports the const char* or std::string type.|
-| correctSize | Input| Expected shape size. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| index | Input | Input tensor index (starting from 0), of the int type. |
+| incorrectSize | Input | Actual shape size. Supported types: const char* and std::string. |
+| correctSize | Input | Expected shape size. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

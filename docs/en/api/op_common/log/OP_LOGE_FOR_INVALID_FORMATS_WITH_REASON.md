@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_FORMATS\_WITH\_REASON
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:45:58.408Z pushedAt=2026-12-01T08:17:17.605Z nl=2 -->
+
 ## Function
 
-Records and reports the format verification error for multiple parameters with a reason. When the formats of multiple parameters of an operator are incorrect, outputs ERROR-level logs (including the specific reason) and reports the EZ0018 error code.
+Records and reports a format validation error for multiple parameters (with a reason). When multiple parameters of an operator have incorrect formats, it generates an ERROR-level log (including the specific reason) and reports the EZ0018 error code.
 
 ## Prototype
 
@@ -12,18 +14,18 @@ OP_LOGE_FOR_INVALID_FORMATS_WITH_REASON(entityName, paramNames, incorrectFormats
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramNames | Input| List of parameter names. Supports the const char* or std::string type. Multiple names are concatenated into a single string in a self-defined format (for example, "x, mask").|
-| incorrectFormats | Input| List of actual formats. Supports the const char* or std::string type. Multiple values are concatenated into a single string, in one-to-one correspondence with paramNames.|
-| reason | Input| Error reason description. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramNames | Input | List of parameter names. Supported types: const char* and std::string. Multiple names are concatenated into a single string in a self-defined format (for example, "x, mask"). |
+| incorrectFormats | Input | List of actual formats. Supported types: const char* and std::string. Multiple values are concatenated into a single string, in one-to-one correspondence with paramNames. |
+| reason | Input | Error reason. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

@@ -1,15 +1,17 @@
-# data\_type\_utils
+# data_type_utils
 
-> **Note:** These APIs are deprecated. It is recommended that you use the latest APIs in [data_type_utils](../data_type_utils/data_type_utils.md) instead.
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:37:15.319Z pushedAt=2026-12-01T08:17:17.418Z nl=2 -->
 
-- **[IsComplexType](IsComplexType.md)**  
+**Note: The following APIs will be deprecated in future releases. Use the latest APIs in [data_type_utils](../data_type_utils/data_type_utils.md).**
 
-- **[IsFloatingType](IsFloatingType.md)**  
+- **[IsComplexType](IsComplexType.md)**
 
-- **[IsIntegralType](IsIntegralType.md)**  
+- **[IsFloatingType](IsFloatingType.md)**
 
-- **[IsIntegralType (Including Bool)](IsIntegralType_bool.md)** 
+- **[IsIntegralType](IsIntegralType.md)**
 
-- **[CanCast](CanCast.md)**  
+- **[IsIntegralType (Including bool)](IsIntegralType_bool.md)**
 
-- **[PromoteType](PromoteType.md)**  
+- **[CanCast](CanCast.md)**
+
+- **[PromoteType](PromoteType.md)**

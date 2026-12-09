@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_DTYPE\_WITH\_REASON
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:45:23.850Z pushedAt=2026-12-01T08:17:17.591Z nl=2 -->
+
 ## Function
 
-Records and reports the parameter data type verification error with a reason. When the data type of a specified parameter of an operator is incorrect, outputs ERROR-level logs (including the specific reason) and reports the EZ0020 error code.
+Records and reports a parameter data type validation error (with a reason). When the data type of a specified operator parameter is incorrect, an ERROR-level log (including the specific reason) is output and error code EZ0020 is reported.
 
 ## Prototype
 
@@ -12,18 +14,18 @@ OP_LOGE_FOR_INVALID_DTYPE_WITH_REASON(entityName, paramName, incorrectDtype, rea
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramName | Input| Parameter name. Supports the const char* or std::string type.|
-| incorrectDtype | Input| Actual data type (for example, "INT8"). Supports the const char* or std::string type.|
-| reason | Input| Error reason description. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramName | Input | Parameter name. Supported types: const char* and std::string. |
+| incorrectDtype | Input | Actual data type (for example, "INT8"). Supported types: const char* and std::string. |
+| reason | Input | Error reason description. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_INVALID\_SHAPEDIM\_WITH\_REASON
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:46:36.651Z pushedAt=2026-12-01T08:17:17.622Z nl=2 -->
+
 ## Function
 
-Records and reports the parameter shape dimension verification error with a reason. When the shape dimension of a specified parameter of an operator is incorrect, outputs ERROR-level logs (including the specific reason) and reports the EZ0012 error code.
+Records and reports a parameter shape dimension validation error (with a reason). When the shape dimension of a specified operator parameter is incorrect, an ERROR-level log (including the specific reason) is output and error code EZ0012 is reported.
 
 ## Prototype
 
@@ -12,18 +14,18 @@ OP_LOGE_FOR_INVALID_SHAPEDIM_WITH_REASON(entityName, paramName, incorrectDim, re
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| entityName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| paramName | Input| Parameter name. Supports the const char* or std::string type.|
-| incorrectDim | Input| Actual dimension (for example, "2D"). Supports the const char* or std::string type.|
-| reason | Input| Error reason description. Supports the const char* or std::string type.|
+| entityName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| paramName | Input | Parameter name. Supported types: const char* and std::string. |
+| incorrectDim | Input | Actual dimension (for example, "2D"). Supported types: const char* and std::string. |
+| reason | Input | Error reason. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

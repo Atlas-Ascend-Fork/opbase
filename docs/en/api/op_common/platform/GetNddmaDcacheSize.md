@@ -1,8 +1,10 @@
 # GetNddmaDcacheSize
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:50:27.168Z pushedAt=2026-12-01T08:17:17.725Z nl=2 -->
+
 ## Function
 
-Obtains the size of the platform NDDMA DCache, in bytes.
+Obtains the NDDMA DCache size of the platform, in bytes.
 
 ## Prototype
 
@@ -13,15 +15,15 @@ uint32_t GetNddmaDcacheSize([[maybe_unused]] const T *context)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| context | Input| Tiling context, which is of type `TilingContext` or `TilingParseContext`.|
+| context | Input | Tiling context, which is of type `TilingContext` or `TilingParseContext`. |
 
-## Returns
+## Return Values
 
-`uint32_t`: size of the platform NDDMA DCache (currently 8192 bytes).
+uint32\_t: Returns the NDDMA DCache size of the platform (currently 8,192 bytes).
 
-## Restrictions
+## Constraints
 
 None
 

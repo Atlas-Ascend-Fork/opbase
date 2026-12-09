@@ -1,8 +1,10 @@
 # CANN\_OPS\_OPB\_SYN\_EXEC\_ACLNN
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:49:41.589Z pushedAt=2026-12-01T08:17:17.708Z nl=2 -->
+
 ## Function
 
-The aclnn API is a general execution API in graph scenarios (synchronous API). It internally calls the two phases sequentially.
+The aclnn API is a general execution API (synchronous API) for graph use cases. It serially calls the two-phase execution internally.
 
 ## Prototype
 
@@ -12,17 +14,17 @@ CANN_OPS_OPB_SYN_EXEC_ACLNN(ctx, aclnnApi, ...)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| ctx | Input| Operator execution context (OpExecuteContext), used to allocate the workspace and obtain the stream.|
-| aclnnApi | Input| Name of the aclnn operator API to be invoked, for example, aclnnScatterList.|
-| ... | Input| Operator inputs, outputs, and attributes, which support the gert::Tensor, gert::Tensor list, scalar, and attribute types.|
+| ctx | Input | Operator execution context (OpExecuteContext), used to allocate Workspace and obtain Stream. |
+| aclnnApi | Input | Name of the aclnn operator API to be called back, such as aclnnScatterList. |
+| ... | Input | Operator input, output, and attribute parameters. Supports gert::Tensor, gert::Tensor list, scalar, attribute, and other types. |
 
-## Returns
+## Return Values
 
-Returns an int value. GRAPH_SUCCESS indicates that the execution succeeds, and GRAPH_FAILED indicates that the execution fails.
+Returns an int type. GRAPH_SUCCESS indicates successful execution, and GRAPH_FAILED indicates failed execution.
 
-## Restrictions
+## Constraints
 
 None
 

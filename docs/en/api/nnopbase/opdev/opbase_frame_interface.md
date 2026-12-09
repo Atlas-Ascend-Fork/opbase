@@ -1,4 +1,6 @@
-# Framework Capability APIs
+# Framework APIs
+
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:42:36.845Z pushedAt=2026-12-01T08:17:17.527Z nl=2 -->
 
 - **[Common Macros and Classes](common_macros_and_classes/common_macros_and_classes.md)**
 
@@ -44,4 +46,4 @@
 
 - **[op_common APIs (Deprecated)](op_common_related_interface/op_common_related_interface.md)**
 
-- **[aicpu APIs](aicpu_related_interface/aicpu_related_interface.md)**
+- **[AICPU APIs](aicpu_related_interface/aicpu_related_interface.md)**

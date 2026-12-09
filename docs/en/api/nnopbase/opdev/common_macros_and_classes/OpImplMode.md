@@ -1,6 +1,8 @@
 # OpImplMode
 
-The `OpImplMode` class indicates the precision mode of an operator. The definition is as follows:
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:27:04.239Z pushedAt=2026-12-01T08:17:17.197Z nl=2 -->
+
+The OpImplMode enum class represents the precision mode of an operator. It is defined as follows:
 
 ```cpp
 enum class OpImplMode : uint32_t {

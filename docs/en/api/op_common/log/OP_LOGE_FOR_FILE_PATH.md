@@ -1,8 +1,10 @@
 # OP\_LOGE\_FOR\_FILE\_PATH
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:44:53.466Z pushedAt=2026-12-01T08:17:17.578Z nl=2 -->
+
 ## Function
 
-Records and reports the invalid file path error. When the input file path is invalid, outputs ERROR-level logs and reports the EZ0029 error code.
+Records and reports the invalid file path error. When the input file path is invalid, outputs an ERROR-level log and reports the EZ0029 error code.
 
 ## Prototype
 
@@ -12,17 +14,17 @@ OP_LOGE_FOR_FILE_PATH(opName, filePath, reason)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| opName | Input| Operator name or aclnn API name. Supports the const char* or std::string type.|
-| filePath | Input| File path. Supports the const char* or std::string type.|
-| reason | Input| Error reason. Supports the const char* or std::string type.|
+| opName | Input | Operator name or aclnn API name. Supported types: const char* and std::string. |
+| filePath | Input | File path. Supported types: const char* and std::string. |
+| reason | Input | Error reason. Supported types: const char* and std::string. |
 
-## Returns
+## Return Values
 
 None
 
-## Restrictions
+## Constraints
 
 None
 

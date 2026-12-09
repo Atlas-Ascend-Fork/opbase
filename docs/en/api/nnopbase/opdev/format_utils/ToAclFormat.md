@@ -1,5 +1,7 @@
 # ToAclFormat
 
+<!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:33:50.503Z pushedAt=2026-12-01T08:17:17.342Z nl=2 -->
+
 ## Function
 
 Converts `op::Format` to `aclFormat`.
@@ -12,22 +14,22 @@ aclFormat ToAclFormat(Format format)
 
 ## Parameters
 
-| Parameter| Input/Output| Description|
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
-| format | Input| Original data format `op::Format` to be converted.|
+| format | Input | Original data format `op::Format` to be converted. |
 
-## Returns
+## Return Values
 
-`aclFormat` format.
+`aclFormat` format
 
-## Restrictions
+## Constraints
 
 None
 
 ## Examples
 
 ```cpp
-// Obtain the aclFormat enumeration mapped from FORMAT_ND.
+// Obtain the aclFormat enum corresponding to FORMAT_ND.
 void Func() {
     aclFormat format = ToAclFormat(FORMAT_ND);
 }
