@@ -19,4 +19,4 @@ When layout is TND, actualSequenceLengthKV must be input and contain one or more
 
 ## Solution
 
-Check whether the list size is correct.
+Set the element num of the parameter list to a value within the valid range required by the operator.

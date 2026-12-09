@@ -17,4 +17,4 @@ When layout is TND, actualSequenceLengthKV must be input and contain one or more
 
 ## 解决方法
 
-检查列表大小是否正确。
+将参数列表的元素个数设置为算子要求的合法范围内的值。
