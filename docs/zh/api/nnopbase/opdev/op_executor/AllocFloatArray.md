@@ -15,7 +15,7 @@ aclFloatArray *AllocFloatArray(const float *value, uint64_t size)
 | 参数 | 输入/输出 | 说明 |
 | --- | --- | --- |
 | value | 输入 | 源数据，用于初始化aclFloatArray。 |
-| size | 输入 | 源数据的元素个数。 |
+| size | 输入 | 源数据的元素个数；为0时申请空数组。 |
 
 ## 返回值说明
 
@@ -23,7 +23,7 @@ aclFloatArray *AllocFloatArray(const float *value, uint64_t size)
 
 ## 约束说明
 
-入参指针不能为空。
+当size不为0时，入参指针不能为空。
 
 ## 调用示例
 
