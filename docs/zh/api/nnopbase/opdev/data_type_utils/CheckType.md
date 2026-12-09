@@ -35,7 +35,7 @@ bool CheckType(const DataType dtype, const std::vector<DataType>& validTypes)
 ```cpp
 // 校验dtype是否为float16或float32，不是则提前返回
 void Func(const ge::DataType dtype) {
-    if (!CheckType(dtype, {DT_FLOAT16, DT_FLOAT})) {
+    if (!op::CheckType(dtype, {ge::DataType::DT_FLOAT16, ge::DataType::DT_FLOAT})) {
         return;
     }
     // 后续执行算子计算逻辑
@@ -43,8 +43,9 @@ void Func(const ge::DataType dtype) {
 
 // 使用编译期固定数据类型列表（std::array）进行校验
 void FuncArray(const ge::DataType dtype) {
-    static constexpr std::array<ge::DataType, 2> validTypes = {DT_FLOAT16, DT_FLOAT};
-    if (!CheckType(dtype, validTypes)) {
+    static constexpr std::array<ge::DataType, 2> validTypes = {
+        ge::DataType::DT_FLOAT16, ge::DataType::DT_FLOAT};
+    if (!op::CheckType(dtype, validTypes)) {
         return;
     }
     // 后续执行算子计算逻辑

@@ -29,7 +29,7 @@ bool IsIntegralType(const ge::DataType type)
 ```cpp
 // 校验dtype是否为整数类型，不是则提前返回
 void Func(const ge::DataType type) {
-    if (!IsIntegralType(type)) {
+    if (!op::IsIntegralType(type)) {
         return;
     }
     // 后续执行算子计算逻辑

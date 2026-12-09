@@ -28,8 +28,8 @@ bool IsBasicType(const DataType dtype)
 
 ```cpp
 // 判断dtype不为基础类型时，返回
-void Func(const DataType dtype) {
-    if (!IsBasicType(dtype)) {
+void Func(const op::DataType dtype) {
+    if (!op::IsBasicType(dtype)) {
         return;
     }
 }

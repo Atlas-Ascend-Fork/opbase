@@ -29,7 +29,7 @@ bool IsComplexType(const ge::DataType type)
 ```cpp
 // 校验dtype是否为复数类型，不是则提前返回
 void Func(const ge::DataType dtype) {
-    if (!IsComplexType(dtype)) {
+    if (!op::IsComplexType(dtype)) {
         return;
     }
     // 后续执行算子计算逻辑

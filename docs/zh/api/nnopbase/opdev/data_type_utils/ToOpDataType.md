@@ -29,6 +29,6 @@ DataType ToOpDataType(aclDataType type)
 ```cpp
 // 获取ACL_FLOAT对应的DataType枚举
 void Func() {
-    DataType type = ToOpDataType(ACL_FLOAT);
+    op::DataType type = op::ToOpDataType(ACL_FLOAT);
 }
 ```
