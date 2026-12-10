@@ -175,8 +175,8 @@ aclnnStatus IndvMc2ClientWrapper::LoadFunctions()
 {
     hcclAllocComResourceByTilingHandle = LoadFunction<HcclAllocComResourceByTilingFunc>("HcclAllocComResourceByTiling");
     NNOPBASE_ASSERT_NOTNULL_RETVAL(hcclAllocComResourceByTilingHandle);
-    ccuKernelLaunchHandle = LoadFunction<CcuKernelLaunchFunc>("CcuKernelLaunch");
-    ccuGetLaunchThreadsHandle = LoadFunction<CcuGetLaunchThreadsFunc>("CcuGetLaunchThreads");
+    ccuKernelLaunchHandle = TryLoadFunction<CcuKernelLaunchFunc>("CcuKernelLaunch");
+    ccuGetLaunchThreadsHandle = TryLoadFunction<CcuGetLaunchThreadsFunc>("CcuGetLaunchThreads");
     return OK;
 }
 

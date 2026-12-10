@@ -36,6 +36,23 @@ public:
         OP_LOGI("Start loading function %s in %s.", functionName, soPath_.c_str());
         T function = reinterpret_cast<T>(mmDlsym(soHandle_, functionName));
         if (function == nullptr) {
+            OP_LOGE(ACLNN_ERR_PARAM_INVALID,
+                    "Failed to load function %s in %s. "
+                    "dlsym error:%s.",
+                    functionName, soPath_.c_str(), mmDlerror());
+            return nullptr;
+        }
+        OP_LOGI("Load function %s in %s successfully.", functionName, soPath_.c_str());
+
+        return function;
+    }
+
+    template <typename T>
+    T TryLoadFunction(const char* const functionName)
+    {
+        OP_LOGI("Start loading function %s in %s.", functionName, soPath_.c_str());
+        T function = reinterpret_cast<T>(mmDlsym(soHandle_, functionName));
+        if (function == nullptr) {
             OP_LOGW("Failed to load function %s in %s. "
                     "dlsym error:%s.",
                     functionName, soPath_.c_str(), mmDlerror());
