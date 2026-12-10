@@ -31,6 +31,8 @@
 #include "lib_path.h"
 #include <fstream>
 #include <cstdio>
+#include <cstdlib>
+#include <memory>
 #define private public
 #include "register/op_binary_resource_manager.h"
 #undef private
@@ -1884,9 +1886,9 @@ TEST_F(NnopbaseExtUnitTest, UpdateAddrRefreshesOomStorageShape)
     auto contTensor = CreateAclTensor({4, 5, 6, 7, 1}, {210, 42, 7, 1, 1}, 0, {4, 5, 6, 7, 1});
     uint64_t workspaceSize = 0U;
     aclOpExecutor* executor = nullptr;
-    ASSERT_EQ(aclnnBninferenceDKernelRefGetWorkspaceSize(unContTensor, contTensor, contTensor, &workspaceSize,
-                                                         &executor),
-              OK);
+    ASSERT_EQ(
+        aclnnBninferenceDKernelRefGetWorkspaceSize(unContTensor, contTensor, contTensor, &workspaceSize, &executor),
+        OK);
     auto* nnopExecutor = reinterpret_cast<NnopbaseExecutor*>(executor);
     auto& cachedTensor = nnopExecutor->args->inputs.extTensors[0U];
     ASSERT_EQ(cachedTensor.storageShape.GetShapeSize(), 1008);
@@ -3765,6 +3767,19 @@ MmpaNormalStub mmpaNormallStub;
 
 uint32_t CcuKernelLaunchNormal(HcclComm comm, void* opResCtx) { return 0U; }
 
+uint32_t CcuGetLaunchThreadsNormal(HcclComm comm, const void* opResCtx, uint64_t** threads, uint32_t* threadNum)
+{
+    auto* launchThreads = static_cast<uint64_t*>(std::malloc(2U * sizeof(uint64_t)));
+    if (launchThreads == nullptr) {
+        return 1U;
+    }
+    launchThreads[0] = 11U;
+    launchThreads[1] = 22U;
+    *threads = launchThreads;
+    *threadNum = 2U;
+    return 0U;
+}
+
 class Mc2ClientStub : public Adx::MmpaStub {
 public:
     void* mmDlsym(void* handle, const char* funcName)
@@ -3774,12 +3789,19 @@ public:
         }
         if (std::string(funcName) == "CcuKernelLaunch") {
             ccuKernelLaunchRequested = true;
-            return reinterpret_cast<void*>(CcuKernelLaunchNormal);
+            return hasCcuKernelLaunch ? reinterpret_cast<void*>(CcuKernelLaunchNormal) : nullptr;
+        }
+        if (std::string(funcName) == "CcuGetLaunchThreads") {
+            ccuGetLaunchThreadsRequested = true;
+            return hasCcuGetLaunchThreads ? reinterpret_cast<void*>(CcuGetLaunchThreadsNormal) : nullptr;
         }
         return nullptr;
     }
 
     bool ccuKernelLaunchRequested = false;
+    bool ccuGetLaunchThreadsRequested = false;
+    bool hasCcuKernelLaunch = true;
+    bool hasCcuGetLaunchThreads = true;
 };
 
 TEST_F(NnopbaseLibWrapperUnitTest, CcuKernelLaunchSymbolIsLoaded)
@@ -3789,7 +3811,39 @@ TEST_F(NnopbaseLibWrapperUnitTest, CcuKernelLaunchSymbolIsLoaded)
 
     EXPECT_EQ(nnopbase::IndvMc2ClientWrapper::GetInstance().IndvMc2ClientWrapperInit("libmc2_client.so"), OK);
     EXPECT_TRUE(mmpaStub.ccuKernelLaunchRequested);
+    EXPECT_TRUE(mmpaStub.ccuGetLaunchThreadsRequested);
     EXPECT_EQ(nnopbase::IndvMc2ClientWrapper::GetInstance().CcuKernelLaunch(nullptr, nullptr), OK);
+    uint64_t* threads = nullptr;
+    uint32_t threadNum = 0U;
+    const auto ret = nnopbase::IndvMc2ClientWrapper::GetInstance().CcuGetLaunchThreads(nullptr, nullptr, &threads,
+                                                                                       &threadNum);
+    const std::unique_ptr<uint64_t, decltype(&std::free)> threadsGuard(threads, &std::free);
+    ASSERT_EQ(ret, OK);
+    ASSERT_EQ(threadNum, 2U);
+    ASSERT_NE(threads, nullptr);
+    EXPECT_EQ(threads[0], 11U);
+    EXPECT_EQ(threads[1], 22U);
+}
+
+TEST_F(NnopbaseLibWrapperUnitTest, Mc2AllocationRequiresCcuSymbolsOnlyForCcuLaunch)
+{
+    Mc2ClientStub mmpaStub;
+    Adx::MmpaStub::GetInstance()->Install(&mmpaStub);
+    auto& wrapper = nnopbase::IndvMc2ClientWrapper::GetInstance();
+    using AllocResult = nnopbase::IndvMc2ClientWrapper::HcclAllocComResourceResult;
+    for (uint32_t missingSymbol = 0U; missingSymbol < 2U; ++missingSymbol) {
+        mmpaStub.hasCcuKernelLaunch = missingSymbol != 0U;
+        mmpaStub.hasCcuGetLaunchThreads = missingSymbol != 1U;
+        ASSERT_EQ(wrapper.IndvMc2ClientWrapperInit("libmc2_client.so"), OK);
+        EXPECT_EQ(wrapper.HcclAllocComResourceByTiling(nullptr, nullptr, nullptr, nullptr, false),
+                  AllocResult::SUCCESS);
+        EXPECT_EQ(wrapper.HcclAllocComResourceByTiling(nullptr, nullptr, nullptr, nullptr, true),
+                  AllocResult::ALGORITHM_NOT_SUPPORTED);
+    }
+    mmpaStub.hasCcuKernelLaunch = true;
+    mmpaStub.hasCcuGetLaunchThreads = true;
+    ASSERT_EQ(wrapper.IndvMc2ClientWrapperInit("libmc2_client.so"), OK);
+    EXPECT_EQ(wrapper.HcclAllocComResourceByTiling(nullptr, nullptr, nullptr, nullptr, true), AllocResult::SUCCESS);
 }
 
 TEST_F(NnopbaseLibWrapperUnitTest, NnopbaseHcclLibException)

@@ -37,8 +37,7 @@ public:
         OP_LOGI("Start loading function %s in %s.", functionName, soPath_.c_str());
         T function = reinterpret_cast<T>(mmDlsym(soHandle_, functionName));
         if (function == nullptr) {
-            OP_LOGE(ACLNN_ERR_PARAM_INVALID,
-                    "Failed to load function %s in %s. "
+            OP_LOGW("Failed to load function %s in %s. "
                     "dlsym error:%s.",
                     functionName, soPath_.c_str(), mmDlerror());
             return nullptr;
@@ -85,14 +84,16 @@ public:
     // 调用端必须保证不多线程调用
     aclnnStatus IndvMc2ClientWrapperInit(const char* loadSoPath);
     HcclAllocComResourceResult HcclAllocComResourceByTiling(HcclComm comm, void* stream, void* TilingData,
-                                                            void** commContext);
+                                                            void** commContext, bool needCcuLaunch);
     aclnnStatus CcuKernelLaunch(HcclComm comm, void* opResCtx);
+    aclnnStatus CcuGetLaunchThreads(HcclComm comm, const void* opResCtx, uint64_t** threads, uint32_t* threadNum);
 
 private:
     using HcclAllocComResourceByTilingFunc = HcclResult (*)(HcclComm, void*, void*, void**);
     // CcuKernelLaunch is resolved dynamically. Keep only its stable return-value ABI here to avoid a CCU header
     // dependency in opbase.
     using CcuKernelLaunchFunc = uint32_t (*)(HcclComm, void*);
+    using CcuGetLaunchThreadsFunc = uint32_t (*)(HcclComm, const void*, uint64_t**, uint32_t*);
 
     IndvMc2ClientWrapper(void);
     ~IndvMc2ClientWrapper() override;
@@ -101,6 +102,7 @@ private:
 
     HcclAllocComResourceByTilingFunc hcclAllocComResourceByTilingHandle = nullptr;
     CcuKernelLaunchFunc ccuKernelLaunchHandle = nullptr;
+    CcuGetLaunchThreadsFunc ccuGetLaunchThreadsHandle = nullptr;
 };
 
 class IndvHcclWrapper : public NnopBaseLoadSo {
@@ -125,6 +127,7 @@ public:
     aclnnStatus HcclAcquireUnfoldThread(HcclComm comm, uint32_t notifyNum, uint64_t* threadHandle);
     aclnnStatus HcclSaveUnfoldThread(HcclComm comm, const char* unfoldCtxTag, uint64_t threadHandle);
     aclnnStatus HcclStreamAcquireWithThread(HcclComm comm, uint64_t threadHandle, aclrtStream* stream);
+    aclnnStatus HcclSyncCcuStreams(HcclComm comm, void* opResCtx, aclrtStream stream);
     aclnnStatus HcclThreadAcquireWithStream(HcclComm comm, aclrtStream stream, uint32_t notifyNum, uint64_t* thread);
     aclnnStatus HcommThreadNotifyRecordOnThread(uint64_t thread, uint64_t dstThread, uint32_t dstNotifyIdx);
     aclnnStatus HcommThreadNotifyWaitOnThread(uint64_t thread, uint32_t notifyIdx, uint32_t timeOut);
