@@ -217,7 +217,9 @@ uint32_t CpuKernelUtils::GetCPUNum(const CpuKernelContext& ctx)
 void CpuKernelUtils::UpdateCustWorkSpaceInfo(CpuKernelContext* ctx, uint64_t workspace_size, uint64_t workspace_addr)
 {
     if (ctx == nullptr || workspace_addr == 0UL || workspace_size == 0UL) {
-        KERNEL_LOG_ERROR("Invalid workspace info, addr[%lu], size[%lu].", workspace_addr, workspace_size);
+        KERNEL_LOG_ERROR("Invalid workspace info: ctx_is_null[%d], addr[%lu], size[%lu] bytes. "
+                         "Expected a non-null context, a nonzero address and a nonzero size.",
+                         ctx == nullptr, workspace_addr, workspace_size);
         return;
     }
     ctx->workspace_size_ = workspace_size;

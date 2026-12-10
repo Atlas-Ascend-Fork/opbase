@@ -16,6 +16,7 @@
 #include "cpu_kernel.h"
 #include "cpu_kernel_register.h"
 #include "cpu_kernel_utils.h"
+#include "kernel_util.h"
 #include "log.h"
 #include "status.h"
 
@@ -51,7 +52,7 @@ namespace aicpu {
  */
 int32_t CpuKernelCache::InitParameter()
 {
-    KERNEL_LOG_INFO("cpu cache set capacity.");
+    KERNEL_LOG_INFO("Setting CPU kernel cache capacity to %u entries.", kMaxLRUCacheNum);
     SetCapacity(kMaxLRUCacheNum);
     return 0;
 }
@@ -103,18 +104,18 @@ void CpuKernelCache::GetDimsFromShapeAndType(const FWKAdapter::ShapeAndType* sha
         if (shape_and_type->dims[index] == LLONG_MIN) {
             break;
         }
-        int64_t dim_value = shape_and_type->dims[index];
-        KERNEL_LOG_INFO("Get extend shape[%u] is [%ld]", index, dim_value);
+        const int64_t dim_value = shape_and_type->dims[index];
         dims.emplace_back(dim_value);
     }
+    KERNEL_LOG_INFO("Extended shape [%s].", VectorToString(dims).c_str());
 }
 
 void CpuKernelCache::GetDimsFromArrays(const int64_t* shape, size_t len, std::vector<int64_t>& dims) const
 {
     for (size_t index = 0; index < len; ++index) {
-        KERNEL_LOG_INFO("Get arrays shape[%zu] is [%ld]", index, shape[index]);
         dims.emplace_back(shape[index]);
     }
+    KERNEL_LOG_INFO("Descriptor shape [%s].", VectorToString(dims).c_str());
 }
 
 uint32_t CpuKernelCache::CheckTensorParam(const std::vector<uint64_t>& io_addrs, ExtInfoMsg& ext_info_msg,
@@ -374,7 +375,7 @@ uint32_t CpuKernelCache::ParseExtWorkSpaceInfo(FWKAdapter::ExtInfo* ext_info, ui
     FWKAdapter::WorkSpaceInfo* workspace_info = reinterpret_cast<FWKAdapter::WorkSpaceInfo*>(ext_info->infoMsg);
     workspace_size = workspace_info->size;
     workspace_addr = workspace_info->addr;
-    KERNEL_LOG_DEBUG("workspace size info, workspace_size [%lu].", workspace_size);
+    KERNEL_LOG_DEBUG("Workspace size is [%lu] bytes.", workspace_size);
     return KERNEL_STATUS_OK;
 }
 
@@ -553,7 +554,7 @@ std::shared_ptr<CpuKernelContext> CpuKernelCache::GetCpuKernelContext(std::share
 
     if (ext_info_msg->workspace_size > 0UL) {
         CpuKernelUtils::UpdateCustWorkSpaceInfo(ctx.get(), ext_info_msg->workspace_size, ext_info_msg->workspace_addr);
-        KERNEL_LOG_DEBUG("workspace addr=%ld, workspace size is [%lu].", ext_info_msg->workspace_addr,
+        KERNEL_LOG_DEBUG("workspace addr=%lu, workspace size is [%lu] bytes.", ext_info_msg->workspace_addr,
                          ext_info_msg->workspace_size);
     }
 
@@ -759,8 +760,8 @@ std::shared_ptr<CpuKernelContext> CpuKernelCache::GetCpuKernelContextWithBlock(s
                                             (ext_info_msg->workspace_size - (per_unit * (blkdim_info->block_num - 1)));
         CpuKernelUtils::UpdateCustWorkSpaceInfo(ctx.get(), block_workspace_size,
                                                 ext_info_msg->workspace_addr + start_pos);
-        KERNEL_LOG_DEBUG("UpdateCustWorkSpaceInfo success, workspace size is [%lu], start_pos is [%lu].",
-                         block_workspace_size, start_pos);
+        KERNEL_LOG_DEBUG("Block workspace size is [%lu] bytes, offset is [%lu] bytes.", block_workspace_size,
+                         start_pos);
     }
 
     KERNEL_LOG_INFO("Get cpu kernel context success. kernel id[%lu].", kernel_id);

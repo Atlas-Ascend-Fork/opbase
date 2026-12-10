@@ -448,7 +448,8 @@ bool AicpuCreateTaskUnlocked(const TaskSpaceCtx& taskCache, aclOpExecutor* execu
                                           static_cast<AicpuCCTask*>(task.get())
                                               ->InitImpl(inputs, outputs, attrs, taskCache.hasWorkspaceInfo);
     if (initRet != OK) {
-        OP_LOGE(ACLNN_ERR_INNER, "Aicpu task init failed!.");
+        OP_LOGE(ACLNN_ERR_INNER, "Failed to initialize AICPU task for opType[%s], status[%d].",
+                taskCache.opType.c_str(), initRet);
         return false;
     }
     task->SetVisit(true);
@@ -622,7 +623,7 @@ aclnnStatus AicpuTask::SetIoTensors(aclOpExecutor* executor, op::OpArgContext* a
         AICPU_ASSERT_TRUE_RETVAL(static_cast<uint64_t>(size) <= std::numeric_limits<uint64_t>::max() - expectedAddr);
         AICPU_ASSERT_TRUE_RETVAL(addr == expectedAddr);
         AICPU_ASSERT_OK_RETVAL(extInfoHandle_->UpdateWorkspaceInfo(static_cast<uint64_t>(size), addr));
-        OP_LOGI("AICPU_WORKSPACE_HOST op[%s], addr[%lu], size[%lu].", opType_.c_str(), addr,
+        OP_LOGI("AICPU_WORKSPACE_HOST op[%s], addr[%lu], size[%lu] bytes.", opType_.c_str(), addr,
                 static_cast<uint64_t>(size));
     }
     return extInfoHandle_->UpdateInputAndOutputShape(inputs_, outputs_, executor->GetStream(), executor,

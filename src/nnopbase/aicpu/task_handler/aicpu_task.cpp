@@ -161,7 +161,9 @@ aclnnStatus AicpuTfTask::Init(const FVector<const aclTensor*>& inputs, const FVe
     AICPU_ASSERT_NOTNULL_RETVAL(tfBinHandle_);
     AICPU_ASSERT_OK_RETVAL(JsonLoadManger::SetSupportedNewLaunchFlag());
     if ((tfCompatibleOps.find(opType_) != tfCompatibleOps.end()) || !JsonLoadManger::IsSupportedNewLaunch()) {
-        OP_LOGI("Cannot find the '%s' opType function by name. Try compatible with the old process.", opType_.c_str());
+        OP_LOGI("Skipping function lookup by name for opType[%s] because the operator is on the compatibility list or "
+                "the new launch interface is unsupported. Falling back to the legacy launch interface.",
+                opType_.c_str());
         useNewLaunchInterface_ = false;
     } else {
         useNewLaunchInterface_ = true;
@@ -263,8 +265,10 @@ aclnnStatus AicpuCCTask::GetKernelNameAndSoName(std::string& kernelSoName)
         aicpuBinHandle_ = JsonLoadManger::GetAicpuBinaryHandle();
         AICPU_ASSERT_NOTNULL_RETVAL(aicpuBinHandle_);
         if ((aicpuCompatibleOps.find(opType_) != aicpuCompatibleOps.end()) || !JsonLoadManger::IsSupportedNewLaunch()) {
-            OP_LOGI("Cannot find the '%s' opType function by name. Try compatible with the old process.",
-                    opType_.c_str());
+            OP_LOGI(
+                "Skipping function lookup by name for opType[%s] because the operator is on the compatibility list or "
+                "the new launch interface is unsupported. Falling back to the legacy launch interface.",
+                opType_.c_str());
             useNewLaunchInterface_ = false;
         } else {
             useNewLaunchInterface_ = true;
