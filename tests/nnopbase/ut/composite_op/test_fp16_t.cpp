@@ -240,3 +240,67 @@ TEST_F(TestFp16, ConvertToFloat4E1M2)
     Float4E1M2 e1m2(static_cast<float>(fp16_val));
     EXPECT_NEAR(static_cast<float>(e1m2), 1.5f, 0.1f);
 }
+
+TEST_F(TestFp16, FiniteAdditionOverflow)
+{
+    for (float sign : {1.0f, -1.0f}) {
+        fp16_t a(sign * 40000.0f);
+        fp16_t expected(sign * INFINITY);
+        EXPECT_EQ((a + a).val, expected.val);
+        a += a;
+        EXPECT_EQ(a.val, expected.val);
+        fp16_t maximum(sign * 65504.0f);
+        EXPECT_EQ((maximum + fp16_t(sign * 16.0f)).val, expected.val);
+    }
+}
+
+TEST_F(TestFp16, FiniteSubtractionOverflow)
+{
+    for (float sign : {1.0f, -1.0f}) {
+        fp16_t a(sign * 40000.0f);
+        fp16_t b(-sign * 40000.0f);
+        fp16_t expected(sign * INFINITY);
+        EXPECT_EQ((a - b).val, expected.val);
+        a -= b;
+        EXPECT_EQ(a.val, expected.val);
+    }
+}
+
+TEST_F(TestFp16, FiniteMultiplicationOverflow)
+{
+    for (float leftSign : {1.0f, -1.0f}) {
+        for (float rightSign : {1.0f, -1.0f}) {
+            fp16_t a(leftSign * 300.0f);
+            fp16_t b(rightSign * 300.0f);
+            fp16_t expected(leftSign * rightSign * INFINITY);
+            EXPECT_EQ((a * b).val, expected.val);
+            a *= b;
+            EXPECT_EQ(a.val, expected.val);
+            fp16_t maximum(leftSign * 65504.0f);
+            EXPECT_EQ((maximum * fp16_t(rightSign * 2.0f)).val, expected.val);
+        }
+    }
+}
+
+TEST_F(TestFp16, FiniteArithmeticOverflowControls)
+{
+    fp16_t a(200.0f);
+    EXPECT_EQ((a * a).val, fp16_t(40000.0f).val);
+    fp16_t b(1.5f);
+    EXPECT_EQ((b + fp16_t(2.0f)).val, fp16_t(3.5f).val);
+    fp16_t maximum(65504.0f);
+    EXPECT_EQ((maximum + fp16_t(8.0f)).val, maximum.val);
+    EXPECT_EQ((maximum - maximum).val, fp16_t(0.0f).val);
+    fp16_t small(0.00006103515625f);
+    EXPECT_EQ((small * fp16_t(0.5f)).val, fp16_t(0.000030517578125f).val);
+}
+
+TEST_F(TestFp16, NonfiniteArithmeticKeepsNaN)
+{
+    for (uint16_t bits : {0x7C01U, 0x7E00U, 0x7FFFU, 0xFC01U, 0xFE00U, 0xFFFFU}) {
+        fp16_t nan;
+        nan.val = bits;
+        EXPECT_TRUE(std::isnan(static_cast<float>(nan + fp16_t(1.0f))));
+        EXPECT_TRUE(std::isnan(static_cast<float>(nan * fp16_t(1.0f))));
+    }
+}

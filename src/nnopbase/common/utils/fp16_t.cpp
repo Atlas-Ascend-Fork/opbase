@@ -81,13 +81,17 @@ static bool IsRoundOne(uint64_t man, uint16_t truncLen)
  * @ingroup fp16_t public method
  * @param [in] exp       exponent of fp16_t value
  * @param [in] man       exponent of fp16_t value
+ * @param [in] finiteArithmetic whether both arithmetic inputs are finite
  * @brief   normalize fp16_t value
  * @return
  */
-static void Fp16Normalize(int16_t& exp, uint16_t& man)
+static void Fp16Normalize(int16_t& exp, uint16_t& man, bool finiteArithmetic = false)
 {
     if (exp >= FP16_MAX_EXP) {
         exp = FP16_MAX_EXP;
+        if (finiteArithmetic) {
+            man = 0;
+        }
     } else if (exp == 0 && man == FP16_MAN_HIDE_BIT) {
         exp++;
         man = 0;
@@ -630,7 +634,7 @@ static uint16_t fp16Add(uint16_t v1, uint16_t v2)
     if (eRet == 0 && mRet <= m_max) {
         mRet = mRet >> 1;
     }
-    Fp16Normalize(eRet, mRet);
+    Fp16Normalize(eRet, mRet, !FP16_IS_INVALID(v1) && !FP16_IS_INVALID(v2));
 
     ret = FP16_CONSTRUCTOR(sRet, (uint16_t)eRet, mRet);
     return ret;
@@ -709,7 +713,7 @@ static uint16_t fp16Mul(uint16_t v1, uint16_t v2)
     }
     mRet = (uint16_t)mulM;
 
-    Fp16Normalize(eRet, mRet);
+    Fp16Normalize(eRet, mRet, !FP16_IS_INVALID(v1) && !FP16_IS_INVALID(v2));
 
     uint16_t ret = FP16_CONSTRUCTOR(sRet, (uint16_t)eRet, mRet);
     return ret;
