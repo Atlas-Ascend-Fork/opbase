@@ -659,7 +659,7 @@ const static std::string g_msg = R"(
       "Arglist": "param_name, op_name, incorrect_size, reason",
       "suggestion": {
         "Possible Cause": "N/A",
-        "Solution": "Check whether the list size is correct."
+        "Solution": "Set the element num of the parameter list to a value within the valid range required by the operator."
       }
     }
   ]

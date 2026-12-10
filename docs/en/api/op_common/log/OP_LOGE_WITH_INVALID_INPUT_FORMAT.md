@@ -2,7 +2,7 @@
 
 <!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:48:27.332Z pushedAt=2026-12-01T08:17:17.668Z nl=2 -->
 
-> **Note:** This API is deprecated. Use [OP_LOGE_FOR_INVALID_FORMAT](OP_LOGE_FOR_INVALID_FORMAT.md) instead.
+> **Note:** This API will be deprecated in December 2027. Use [OP_LOGE_FOR_INVALID_FORMAT](OP_LOGE_FOR_INVALID_FORMAT.md)/[OP_LOGE_FOR_INVALID_FORMAT_WITH_REASON](OP_LOGE_FOR_INVALID_FORMAT_WITH_REASON.md) instead.
 
 ## Function
 

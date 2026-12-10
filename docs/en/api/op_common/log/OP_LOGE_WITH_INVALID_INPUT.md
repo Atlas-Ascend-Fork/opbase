@@ -2,7 +2,7 @@
 
 <!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:48:50.922Z pushedAt=2026-12-01T08:17:17.681Z nl=2 -->
 
-> **Note:** This API is deprecated. Use [OP_LOGE_FOR_INVALID_VALUE](OP_LOGE_FOR_INVALID_VALUE.md) or [OP_CHECK_NULL_WITH_CONTEXT](OP_CHECK_NULL_WITH_CONTEXT.md) instead.
+> **Note:** This API will be deprecated in December 2027. Use [OP_LOGE_FOR_INVALID_ARGUMENT_WITH_REASON](OP_LOGE_FOR_INVALID_ARGUMENT_WITH_REASON.md) instead.
 
 ## Function
 

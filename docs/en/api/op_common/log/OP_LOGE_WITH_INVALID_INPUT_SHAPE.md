@@ -2,7 +2,7 @@
 
 <!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:48:31.110Z pushedAt=2026-12-01T08:17:17.675Z nl=2 -->
 
-> **Description:** This API is deprecated. Use [OP_LOGE_FOR_INVALID_SHAPE](OP_LOGE_FOR_INVALID_SHAPE.md) instead.
+> **Note:** This API will be deprecated in December 2027. Use [OP_LOGE_FOR_INVALID_SHAPE](OP_LOGE_FOR_INVALID_SHAPE.md)/[OP_LOGE_FOR_INVALID_SHAPE_WITH_REASON](OP_LOGE_FOR_INVALID_SHAPE_WITH_REASON.md) instead.
 
 ## Function
 

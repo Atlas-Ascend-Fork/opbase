@@ -126,6 +126,8 @@ typename std::enable_if<IsContextType<T>(), std::string>::type GetOpInfo(T conte
  * correctShape:string
  * errMessage:The [index]th input of [entityName] has incorrect shape [incorrectShape]. It should be
  * [correctShape].
+ * Deprecated in December 2027, and will be replaced by the OP_LOGE_FOR_INVALID_SHAPE/
+ * OP_LOGE_FOR_INVALID_SHAPE_WITH_REASON.
  */
 #define OP_LOGE_WITH_INVALID_INPUT_SHAPE(entityName, index, incorrectShape, correctShape)                              \
     do {                                                                                                               \
@@ -134,7 +136,10 @@ typename std::enable_if<IsContextType<T>(), std::string>::type GetOpInfo(T conte
         std::string _safe_correctShape_(correctShape);                                                                 \
         std::string index_str = std::to_string(index);                                                                 \
         OP_LOGE_LIBOPAPI_REPORT(                                                                                       \
-            _safe_entityName_.c_str(), "The %sth input of %s has incorrect shape [%s]. It should be [%s].",            \
+            _safe_entityName_.c_str(),                                                                                 \
+            "OP_LOGE_WITH_INVALID_INPUT_SHAPE will be deprecated in December 2027, and will be replaced by the "       \
+            "OP_LOGE_FOR_INVALID_SHAPE/OP_LOGE_FOR_INVALID_SHAPE_WITH_REASON. "                                        \
+            "The %sth input of %s has incorrect shape [%s]. It should be [%s].",                                       \
             index_str.c_str(), _safe_entityName_.c_str(), _safe_incorrectShape_.c_str(), _safe_correctShape_.c_str()); \
         const std::vector<const char*> msgKey = {"index", "op_name", "incorrect_shape", "correct_shape"};              \
         const std::vector<const char*> msgvalue = {index_str.c_str(), _safe_entityName_.c_str(),                       \
@@ -150,6 +155,8 @@ typename std::enable_if<IsContextType<T>(), std::string>::type GetOpInfo(T conte
  * correctVal:string
  * errMessage:Attribute [attrName] of [entityName] has incorrect value [incorrectVal]. It should be
  * [correctVal].
+ * Deprecated in December 2027, and will be replaced by the OP_LOGE_FOR_INVALID_VALUE/
+ * OP_LOGE_FOR_INVALID_VALUE_WITH_REASON.
  */
 #define OP_LOGE_WITH_INVALID_ATTR(entityName, attrName, incorrectVal, correctVal)                                \
     do {                                                                                                         \
@@ -158,7 +165,9 @@ typename std::enable_if<IsContextType<T>(), std::string>::type GetOpInfo(T conte
         std::string _safe_incorrectVal_(incorrectVal);                                                           \
         std::string _safe_correctVal_(correctVal);                                                               \
         OP_LOGE_LIBOPAPI_REPORT(_safe_entityName_.c_str(),                                                       \
-                                "Attribute %s of %s has incorrect value %s. It should be %s.",                   \
+            "OP_LOGE_WITH_INVALID_ATTR will be deprecated in December 2027, and will be replaced by the "        \
+            "OP_LOGE_FOR_INVALID_VALUE/OP_LOGE_FOR_INVALID_VALUE_WITH_REASON. "                                  \
+            "Attribute %s of %s has incorrect value %s. It should be %s.",                                       \
                                 _safe_attrName_.c_str(), _safe_entityName_.c_str(), _safe_incorrectVal_.c_str(), \
                                 _safe_correctVal_.c_str());                                                      \
         const std::vector<const char*> msgKey = {"attr_name", "op_name", "incorrect_val", "correct_val"};        \
@@ -175,20 +184,25 @@ typename std::enable_if<IsContextType<T>(), std::string>::type GetOpInfo(T conte
  * correctSize:string
  * errMessage:Attribute [attrName] of [entityName] has incorrect size [incorrectSize]. It should be
  * [correctSize].
+ * Deprecated in December 2027, and will be replaced by the OP_LOGE_FOR_INVALID_LISTSIZE/
+ * OP_LOGE_FOR_INVALID_LISTSIZE_WITH_REASON.
  */
-#define OP_LOGE_WITH_INVALID_ATTR_SIZE(entityName, attrName, incorrectSize, correctSize)                               \
-    do {                                                                                                               \
-        std::string _safe_entityName_(entityName);                                                                     \
-        std::string _safe_attrName_(attrName);                                                                         \
-        std::string _safe_incorrectSize_(incorrectSize);                                                               \
-        std::string _safe_correctSize_(correctSize);                                                                   \
-        OP_LOGE_LIBOPAPI_REPORT(_safe_entityName_.c_str(),                                                             \
-                                "Attribute %s of %s has incorrect size %s. It should be %s.", _safe_attrName_.c_str(), \
-                                _safe_entityName_.c_str(), _safe_incorrectSize_.c_str(), _safe_correctSize_.c_str());  \
-        const std::vector<const char*> msgKey = {"attr_name", "op_name", "incorrect_size", "correct_size"};            \
-        const std::vector<const char*> msgvalue = {_safe_attrName_.c_str(), _safe_entityName_.c_str(),                 \
-                                                   _safe_incorrectSize_.c_str(), _safe_correctSize_.c_str()};          \
-        REPORT_PREDEFINED_ERR_MSG("EZ0003", msgKey, msgvalue);                                                         \
+#define OP_LOGE_WITH_INVALID_ATTR_SIZE(entityName, attrName, incorrectSize, correctSize)                              \
+    do {                                                                                                              \
+        std::string _safe_entityName_(entityName);                                                                    \
+        std::string _safe_attrName_(attrName);                                                                        \
+        std::string _safe_incorrectSize_(incorrectSize);                                                              \
+        std::string _safe_correctSize_(correctSize);                                                                  \
+        OP_LOGE_LIBOPAPI_REPORT(_safe_entityName_.c_str(),                                                            \
+            "OP_LOGE_WITH_INVALID_ATTR_SIZE will be deprecated in December 2027, and will be replaced by the "        \
+            "OP_LOGE_FOR_INVALID_LISTSIZE/OP_LOGE_FOR_INVALID_LISTSIZE_WITH_REASON. "                                 \
+            "Attribute %s of %s has incorrect size %s. It should be %s.",                                             \
+                                _safe_attrName_.c_str(),                                                              \
+                                _safe_entityName_.c_str(), _safe_incorrectSize_.c_str(), _safe_correctSize_.c_str()); \
+        const std::vector<const char*> msgKey = {"attr_name", "op_name", "incorrect_size", "correct_size"};           \
+        const std::vector<const char*> msgvalue = {_safe_attrName_.c_str(), _safe_entityName_.c_str(),                \
+                                                   _safe_incorrectSize_.c_str(), _safe_correctSize_.c_str()};         \
+        REPORT_PREDEFINED_ERR_MSG("EZ0003", msgKey, msgvalue);                                                        \
     } while (0)
 
 /**
@@ -196,16 +210,19 @@ typename std::enable_if<IsContextType<T>(), std::string>::type GetOpInfo(T conte
  * entityName:string - 算子名称或aclnn接口名称
  * paramName:string
  * errMessage:Parameter [paramName] of [entityName] is required, but it is empty.
+ * Deprecated in December 2027, and will be replaced by the OP_LOGE_FOR_INVALID_ARGUMENT_WITH_REASON.
  */
-#define OP_LOGE_WITH_INVALID_INPUT(entityName, paramName)                                                      \
-    do {                                                                                                       \
-        std::string _safe_entityName_(entityName);                                                             \
-        std::string _safe_paramName_(paramName);                                                               \
-        OP_LOGE_LIBOPAPI_REPORT(_safe_entityName_.c_str(), "Parameter %s of %s is required, but it is empty.", \
-                                _safe_paramName_.c_str(), _safe_entityName_.c_str());                          \
-        const std::vector<const char*> msgKey = {"param_name", "op_name"};                                     \
-        const std::vector<const char*> msgvalue = {_safe_paramName_.c_str(), _safe_entityName_.c_str()};       \
-        REPORT_PREDEFINED_ERR_MSG("EZ0004", msgKey, msgvalue);                                                 \
+#define OP_LOGE_WITH_INVALID_INPUT(entityName, paramName)                                                  \
+    do {                                                                                                   \
+        std::string _safe_entityName_(entityName);                                                         \
+        std::string _safe_paramName_(paramName);                                                           \
+        OP_LOGE_LIBOPAPI_REPORT(_safe_entityName_.c_str(),                                                 \
+            "OP_LOGE_WITH_INVALID_INPUT will be deprecated in December 2027, and will be replaced by the " \
+            "OP_LOGE_FOR_INVALID_ARGUMENT_WITH_REASON. Parameter %s of %s is required, but it is empty.",  \
+                                _safe_paramName_.c_str(), _safe_entityName_.c_str());                      \
+        const std::vector<const char*> msgKey = {"param_name", "op_name"};                                 \
+        const std::vector<const char*> msgvalue = {_safe_paramName_.c_str(), _safe_entityName_.c_str()};   \
+        REPORT_PREDEFINED_ERR_MSG("EZ0004", msgKey, msgvalue);                                             \
     } while (0)
 
 /**
@@ -216,6 +233,8 @@ typename std::enable_if<IsContextType<T>(), std::string>::type GetOpInfo(T conte
  * correctSize:string
  * errMessage:The [index]th input of [entityName] has incorrect shape size [incorrectSize]. It should be
  * [correctSize].
+ * Deprecated in December 2027, and will be replaced by the OP_LOGE_FOR_INVALID_SHAPESIZE/
+ * OP_LOGE_FOR_INVALID_SHAPESIZE_WITH_REASON.
  */
 #define OP_LOGE_WITH_INVALID_INPUT_SHAPESIZE(entityName, index, incorrectSize, correctSize)                          \
     do {                                                                                                             \
@@ -224,7 +243,10 @@ typename std::enable_if<IsContextType<T>(), std::string>::type GetOpInfo(T conte
         std::string _safe_correctSize_(correctSize);                                                                 \
         std::string index_str = std::to_string(index);                                                               \
         OP_LOGE_LIBOPAPI_REPORT(                                                                                     \
-            _safe_entityName_.c_str(), "The %sth input of %s has incorrect shape size %s. It should be %s.",         \
+            _safe_entityName_.c_str(),                                                                               \
+            "OP_LOGE_WITH_INVALID_INPUT_SHAPESIZE will be deprecated in December 2027, and will be replaced by the " \
+            "OP_LOGE_FOR_INVALID_SHAPESIZE/OP_LOGE_FOR_INVALID_SHAPESIZE_WITH_REASON. "                              \
+            "The %sth input of %s has incorrect shape size %s. It should be %s.",                                    \
             index_str.c_str(), _safe_entityName_.c_str(), _safe_incorrectSize_.c_str(), _safe_correctSize_.c_str()); \
         const std::vector<const char*> msgKey = {"index", "op_name", "incorrect_size", "correct_size"};              \
         const std::vector<const char*> msgvalue = {index_str.c_str(), _safe_entityName_.c_str(),                     \
@@ -240,6 +262,8 @@ typename std::enable_if<IsContextType<T>(), std::string>::type GetOpInfo(T conte
  * expectedFormatList:string
  * errMessage:Input parameter [paramName] of [entityName] has incorrect format [dataFormat]. It should
  * be [expectedFormatList].
+ * Deprecated in December 2027, and will be replaced by the OP_LOGE_FOR_INVALID_FORMAT/
+ * OP_LOGE_FOR_INVALID_FORMAT_WITH_REASON.
  */
 #define OP_LOGE_WITH_INVALID_INPUT_FORMAT(entityName, paramName, dataFormat, expectedFormatList)                  \
     do {                                                                                                          \
@@ -248,7 +272,9 @@ typename std::enable_if<IsContextType<T>(), std::string>::type GetOpInfo(T conte
         std::string _safe_dataFormat_(dataFormat);                                                                \
         std::string _safe_expectedFormatList_(expectedFormatList);                                                \
         OP_LOGE_LIBOPAPI_REPORT(_safe_entityName_.c_str(),                                                        \
-                                "Input parameter %s of %s has incorrect format %s. It should be %s.",             \
+            "OP_LOGE_WITH_INVALID_INPUT_FORMAT will be deprecated in December 2027, and will be replaced by the " \
+            "OP_LOGE_FOR_INVALID_FORMAT/OP_LOGE_FOR_INVALID_FORMAT_WITH_REASON. "                                 \
+            "Input parameter %s of %s has incorrect format %s. It should be %s.",                                 \
                                 _safe_paramName_.c_str(), _safe_entityName_.c_str(), _safe_dataFormat_.c_str(),   \
                                 _safe_expectedFormatList_.c_str());                                               \
         const std::vector<const char*> msgKey = {"param_name", "op_name", "data_format", "expected_format_list"}; \
@@ -265,21 +291,25 @@ typename std::enable_if<IsContextType<T>(), std::string>::type GetOpInfo(T conte
  * expectedDtypeList:string
  * errMessage:Input parameter [paramName] of [entityName] has incorrect dtype [dataDtype]. It should
  * be [expectedDtypeList].
+ * Deprecated in December 2027, and will be replaced by the OP_LOGE_FOR_INVALID_DTYPE/
+ * OP_LOGE_FOR_INVALID_DTYPE_WITH_REASON.
  */
-#define OP_LOGE_WITH_INVALID_INPUT_DTYPE(entityName, paramName, dataDtype, expectedDtypeList)                   \
-    do {                                                                                                        \
-        std::string _safe_entityName_(entityName);                                                              \
-        std::string _safe_paramName_(paramName);                                                                \
-        std::string _safe_dataDtype_(dataDtype);                                                                \
-        std::string _safe_expectedDtypeList_(expectedDtypeList);                                                \
-        OP_LOGE_LIBOPAPI_REPORT(_safe_entityName_.c_str(),                                                      \
-                                "Input parameter %s of %s has incorrect dtype %s. It should be %s.",            \
-                                _safe_paramName_.c_str(), _safe_entityName_.c_str(), _safe_dataDtype_.c_str(),  \
-                                _safe_expectedDtypeList_.c_str());                                              \
-        const std::vector<const char*> msgKey = {"param_name", "op_name", "data_dtype", "expected_dtype_list"}; \
-        const std::vector<const char*> msgvalue = {_safe_paramName_.c_str(), _safe_entityName_.c_str(),         \
-                                                   _safe_dataDtype_.c_str(), _safe_expectedDtypeList_.c_str()}; \
-        REPORT_PREDEFINED_ERR_MSG("EZ0007", msgKey, msgvalue);                                                  \
+#define OP_LOGE_WITH_INVALID_INPUT_DTYPE(entityName, paramName, dataDtype, expectedDtypeList)                    \
+    do {                                                                                                         \
+        std::string _safe_entityName_(entityName);                                                               \
+        std::string _safe_paramName_(paramName);                                                                 \
+        std::string _safe_dataDtype_(dataDtype);                                                                 \
+        std::string _safe_expectedDtypeList_(expectedDtypeList);                                                 \
+        OP_LOGE_LIBOPAPI_REPORT(_safe_entityName_.c_str(),                                                       \
+            "OP_LOGE_WITH_INVALID_INPUT_DTYPE will be deprecated in December 2027, and will be replaced by the " \
+            "OP_LOGE_FOR_INVALID_DTYPE/OP_LOGE_FOR_INVALID_DTYPE_WITH_REASON. "                                  \
+            "Input parameter %s of %s has incorrect dtype %s. It should be %s.",                                 \
+                                _safe_paramName_.c_str(), _safe_entityName_.c_str(), _safe_dataDtype_.c_str(),   \
+                                _safe_expectedDtypeList_.c_str());                                               \
+        const std::vector<const char*> msgKey = {"param_name", "op_name", "data_dtype", "expected_dtype_list"};  \
+        const std::vector<const char*> msgvalue = {_safe_paramName_.c_str(), _safe_entityName_.c_str(),          \
+                                                   _safe_dataDtype_.c_str(), _safe_expectedDtypeList_.c_str()};  \
+        REPORT_PREDEFINED_ERR_MSG("EZ0007", msgKey, msgvalue);                                                   \
     } while (0)
 
 // ============================================================================

@@ -2,7 +2,7 @@
 
 <!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:48:02.440Z pushedAt=2026-12-01T08:17:17.662Z nl=2 -->
 
-> **Description:** This API is deprecated. Use [OP_LOGE_FOR_INVALID_VALUE](OP_LOGE_FOR_INVALID_VALUE.md) instead.
+> **Note:** This API will be deprecated in December 2027. Use [OP_LOGE_FOR_INVALID_VALUE](OP_LOGE_FOR_INVALID_VALUE.md)/[OP_LOGE_FOR_INVALID_VALUE_WITH_REASON](OP_LOGE_FOR_INVALID_VALUE_WITH_REASON.md) instead.
 
 ## Function
 
