@@ -132,7 +132,7 @@ ge::graphStatus ElewiseBaseTiling::GetShapeInfo()
         for (uint64_t i = 0; i < context_->GetComputeNodeInputNum(); i++) {
             auto inputShape = context_->GetInputShape(i);
             if (inputShape == nullptr) {
-                OP_LOGI(context_, "Input[%lu] is nullptr, will ignore set max elewise shape.", i);
+                OP_LOGI(context_, "Input[%lu] is nullptr, will skip setting max elewise shape.", i);
                 continue;
             }
 
@@ -153,7 +153,8 @@ ge::graphStatus ElewiseBaseTiling::GetShapeInfo()
         OP_CHECK_NULL_WITH_CONTEXT(context_, inputShape);
         auto storageShape = inputShape->GetStorageShape();
         if (!IsSameElewiseShape(shape, storageShape)) {
-            OP_LOGE_WITHOUT_REPORT(context_, "Input[%lu] shape is not equal with output shape", i);
+            OP_LOGE_WITHOUT_REPORT(context_, "Input[%lu] shape %s is not equal to output shape %s", i,
+                                   ToString(storageShape).c_str(), ToString(shape).c_str());
             return ge::GRAPH_FAILED;
         }
     }

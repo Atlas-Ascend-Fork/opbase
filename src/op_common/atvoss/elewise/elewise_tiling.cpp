@@ -187,7 +187,7 @@ ge::graphStatus ElewiseBaseTiling::AdaptEleBaseTilingData24B(const ElewiseTiling
 
     Ele24BTilingData = context_->GetTilingData<EleBaseTilingData24B>();
     OP_CHECK_IF((Ele24BTilingData == nullptr),
-                OP_LOGD(context_->GetNodeName(), "Get Ele24BTilingData from GE context failed"),
+                OP_LOGE(context_->GetNodeName(), "Get Ele24BTilingData from GE context failed"),
                 return ge::GRAPH_FAILED);
 
     Ele24BTilingData->dim0 = elewiseTilingData.dim0;
@@ -204,7 +204,7 @@ ge::graphStatus ElewiseBaseTiling::AdaptEleBaseTilingData32B(const ElewiseTiling
 
     Ele32BTilingData = context_->GetTilingData<EleBaseTilingData32B>();
     OP_CHECK_IF((Ele32BTilingData == nullptr),
-                OP_LOGD(context_->GetNodeName(), "Get Ele32BTilingData from GE context failed"),
+                OP_LOGE(context_->GetNodeName(), "Get Ele32BTilingData from GE context failed"),
                 return ge::GRAPH_FAILED);
 
     Ele32BTilingData->dim0 = elewiseTilingData.dim0;
