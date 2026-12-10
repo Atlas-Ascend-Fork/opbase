@@ -484,7 +484,8 @@ static float fp16ToFloat(const uint16_t& fpVal)
         eRet = 0;
         mRet = 0;
     } else {
-        eRet = static_cast<uint32_t>(hfExp - FP16_EXP_BIAS + FP32_EXP_BIAS);
+        eRet = hfExp == FP16_MAX_EXP ? (FP32_EXP_MASK >> FP32_MAN_LEN) :
+                                       static_cast<uint32_t>(hfExp - FP16_EXP_BIAS + FP32_EXP_BIAS);
         mRet = hfMan & FP16_MAN_MASK;
         mRet = mRet << (FP32_MAN_LEN - FP16_MAN_LEN);
     }
@@ -522,7 +523,8 @@ static double fp16ToDouble(const uint16_t& fpVal)
         eRet = 0;
         mRet = 0;
     } else {
-        eRet = static_cast<uint64_t>(hfExp - FP16_EXP_BIAS + FP64_EXP_BIAS);
+        eRet = hfExp == FP16_MAX_EXP ? (FP64_EXP_MASK >> FP64_MAN_LEN) :
+                                       static_cast<uint64_t>(hfExp - FP16_EXP_BIAS + FP64_EXP_BIAS);
         mRet = hfMan & FP16_MAN_MASK;
         mRet = mRet << (FP64_MAN_LEN - FP16_MAN_LEN);
     }
