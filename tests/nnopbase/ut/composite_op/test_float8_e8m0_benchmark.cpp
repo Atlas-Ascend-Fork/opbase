@@ -199,5 +199,40 @@ TEST_F(Float8E8M0Benchmark, OcpSpec_TypicalBitPatterns)
     EXPECT_FLOAT_EQ(static_cast<float>(FromBits(0x7C)), 0.125f);
 }
 
+TEST_F(Float8E8M0Benchmark, EveryFiniteEncodingRoundTrips)
+{
+    for (uint16_t bits = 0; bits < 0xFFU; ++bits) {
+        Float8E8M0 original = FromBits(static_cast<uint8_t>(bits));
+        Float8E8M0 restored(static_cast<float>(original));
+        EXPECT_EQ(restored.value, original.value) << "bits=" << bits;
+    }
+}
+
+TEST_F(Float8E8M0Benchmark, MinimumBinRounding)
+{
+    const float minimum = std::ldexp(1.0f, -127);
+    const float next = std::ldexp(1.0f, -126);
+    const float midpoint = (minimum + next) / 2.0f;
+    for (float input : {0.0f, -0.0f, std::numeric_limits<float>::denorm_min(), minimum / 2.0f, minimum, minimum * 1.25f,
+                        std::nextafter(midpoint, 0.0f)}) {
+        EXPECT_EQ(Float8E8M0(input).value, 0x00U) << "input=" << input;
+    }
+    // Preserve the existing normal-bin policy of rounding exact ties upward.
+    for (float input : {midpoint, std::nextafter(midpoint, next), minimum * 1.75f, std::nextafter(next, 0.0f), next}) {
+        EXPECT_EQ(Float8E8M0(input).value, 0x01U) << "input=" << input;
+    }
+}
+
+TEST_F(Float8E8M0Benchmark, NormalBinMidpointsAreUnchanged)
+{
+    for (uint16_t bits = 1; bits < 0xFEU; ++bits) {
+        const float value = static_cast<float>(FromBits(static_cast<uint8_t>(bits)));
+        const float midpoint = value * 1.5f;
+        EXPECT_EQ(Float8E8M0(std::nextafter(midpoint, 0.0f)).value, bits);
+        EXPECT_EQ(Float8E8M0(midpoint).value, bits + 1);
+        EXPECT_EQ(Float8E8M0(std::nextafter(midpoint, INFINITY)).value, bits + 1);
+    }
+}
+
 } // namespace benchmark
 } // namespace op

@@ -21,12 +21,13 @@ constexpr uint32_t FP32_ROUND_THRESHOLD = 0x400000; // 0.5 in mantissa represent
 // ============= E8M0 format constants (unsigned, 8 exponent bits) =============
 constexpr int MAN_BITS = 0;
 constexpr int EXP_BIAS = 127;
-constexpr uint8_t EXP_MASK = 0xFF;                   // 11111111 (all 8 bits for exponent)
-constexpr uint8_t MAX_EXP_VAL = 0xFE;                // 254 (max normal exponent)
-constexpr uint8_t NAN_EXP_VAL = 0xFF;                // 255 (NaN)
-constexpr uint8_t MIN_VALUE_BITS = 0x00;             // 2^-127（E8M0 无零编码）
-constexpr uint8_t EXP_OVERFLOW_THRESHOLD = 254;      // max allowed exponent before overflow
-constexpr uint32_t FP32_MIN_VALUE_BITS = 0x00400000; // fp32 中 2^-127 的位模式
+constexpr uint8_t EXP_MASK = 0xFF;                              // 11111111 (all 8 bits for exponent)
+constexpr uint8_t MAX_EXP_VAL = 0xFE;                           // 254 (max normal exponent)
+constexpr uint8_t NAN_EXP_VAL = 0xFF;                           // 255 (NaN)
+constexpr uint8_t MIN_VALUE_BITS = 0x00;                        // 2^-127（E8M0 无零编码）
+constexpr uint8_t EXP_OVERFLOW_THRESHOLD = 254;                 // max allowed exponent before overflow
+constexpr uint32_t FP32_MIN_VALUE_BITS = 0x00400000;            // fp32 中 2^-127 的位模式
+constexpr uint32_t FP32_SUBNORMAL_ROUND_THRESHOLD = 0x00600000; // 2^-127 与 2^-126 的中点
 } // anonymous namespace
 
 namespace op {
@@ -127,6 +128,12 @@ Float8E8M0 Float8E8M0::FloatToFloat8E8M0(float f)
     uint32_t fp32Exp = (fp32.u >> FP32_MAN_LEN_VAL) & FP32_EXP_MASK_8BIT;
     uint32_t fp32Man = fp32.u & FP32_MAN_MASK_23BIT;
 
+    // FP32 subnormals have no hidden leading one. Round between the two
+    // smallest E8M0 values, preserving the normal-bin upward tie rule.
+    if (fp32Exp == 0) {
+        return Float8E8M0(fp32Man >= FP32_SUBNORMAL_ROUND_THRESHOLD ? 0x01 : MIN_VALUE_BITS, FromBits());
+    }
+
     // Round to nearest power of 2
     // If mantissa >= 0x400000 (0.5), round up the exponent
     if (fp32Man >= FP32_ROUND_THRESHOLD) {
@@ -137,11 +144,6 @@ Float8E8M0 Float8E8M0::FloatToFloat8E8M0(float f)
     if (fp32Exp > EXP_OVERFLOW_THRESHOLD) {
         // E8M0 顶部溢出按 NaN 处理
         return Float8E8M0(NAN_VALUE, FromBits());
-    }
-
-    // Handle underflow (fp32Exp == 0 means denormal or zero)
-    if (fp32Exp == 0) {
-        return Float8E8M0(MIN_VALUE_BITS, FromBits());
     }
 
     // E8M0 stores only the exponent (same bias as FP32)
