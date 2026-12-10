@@ -76,7 +76,8 @@ aclnnStatus DoHcclAllocComResourceByTiling(NnopbaseExecutor* executor, HcclComm 
     if (useMc2Client) {
         using AllocResult = nnopbase::IndvMc2ClientWrapper::HcclAllocComResourceResult;
         const AllocResult result = nnopbase::IndvMc2ClientWrapper::GetInstance().HcclAllocComResourceByTiling(
-            comm, stream, tilingData, commCtx);
+            comm, stream, tilingData, commCtx,
+            nnopbase::IndvSoc::GetInstance().NnopbaseEnableCcuLaunch(executor->mc2.serverType));
         if (result != AllocResult::ALGORITHM_NOT_SUPPORTED) {
             return result == AllocResult::SUCCESS ? OK : ACLNN_ERR_INNER;
         }
@@ -468,12 +469,17 @@ aclnnStatus NnopbaseCcuKernelLaunch(NnopbaseExecutor* const executor, rtStream_t
     NNOPBASE_ASSERT_NOTNULL_RETVAL(executor->mc2.commHandles[0]);
     NNOPBASE_ASSERT_NOTNULL_RETVAL(executor->mc2.contextAddrs[0]);
 
+    NNOPBASE_ASSERT_OK_RETVAL(nnopbase::IndvHcclWrapper::GetInstance().HcclSyncCcuStreams(
+        executor->mc2.commHandles[0], executor->mc2.contextAddrs[0], stream));
+
     NNOPBASE_ASSERT_OK_RETVAL(nnopbase::IndvMc2ClientWrapper::GetInstance().CcuKernelLaunch(
         executor->mc2.commHandles[0], executor->mc2.contextAddrs[0]));
 
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseExecutorKernelLaunch(executor, stream));
 
-    OP_LOGI("Op %s ccu split launch successfully.", executor->opType);
+    OP_LOGI("[CCU_STREAM_SYNC] split_launch submitted successfully, op=%s, comm=%p, "
+            "opResCtx=%p, mainStream=%p.",
+            executor->opType, executor->mc2.commHandles[0], executor->mc2.contextAddrs[0], stream);
     return OK;
 }
 

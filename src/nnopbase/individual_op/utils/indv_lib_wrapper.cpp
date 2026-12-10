@@ -11,6 +11,9 @@
 #include "indv_lib_wrapper.h"
 #include "securec.h"
 #include "utils/indv_debug_assert.h"
+#include "runtime/runtime/rt_model.h"
+#include <cstdlib>
+#include <memory>
 
 namespace nnopbase {
 NnopBaseLoadSo::~NnopBaseLoadSo() = default;
@@ -94,6 +97,7 @@ aclnnStatus IndvMc2ClientWrapper::IndvMc2ClientWrapperInit(const char* loadSoPat
 {
     hcclAllocComResourceByTilingHandle = nullptr;
     ccuKernelLaunchHandle = nullptr;
+    ccuGetLaunchThreadsHandle = nullptr;
     closeSo();
     aclnnStatus ret = openSo(loadSoPath);
     if (ret != OK) {
@@ -104,17 +108,17 @@ aclnnStatus IndvMc2ClientWrapper::IndvMc2ClientWrapperInit(const char* loadSoPat
     return OK;
 }
 
-IndvMc2ClientWrapper::HcclAllocComResourceResult IndvMc2ClientWrapper::HcclAllocComResourceByTiling(HcclComm comm,
-                                                                                                    void* stream,
-                                                                                                    void* TilingData,
-                                                                                                    void** commContext)
+IndvMc2ClientWrapper::HcclAllocComResourceResult IndvMc2ClientWrapper::HcclAllocComResourceByTiling(
+    HcclComm comm, void* stream, void* TilingData, void** commContext, bool needCcuLaunch)
 {
     static constexpr uint32_t HCCL_ALGORITHM_NOT_SUPPORTED = 1042U;
     if (hcclAllocComResourceByTilingHandle == nullptr) {
         OP_LOGE(ACLNN_ERR_INNER, "HcclAllocComResourceByTiling function of the mc2_client module is not loaded.");
         return HcclAllocComResourceResult::FAILED;
     }
-
+    if (needCcuLaunch && (ccuKernelLaunchHandle == nullptr || ccuGetLaunchThreadsHandle == nullptr)) {
+        return HcclAllocComResourceResult::ALGORITHM_NOT_SUPPORTED;
+    }
     const HcclResult ret = hcclAllocComResourceByTilingHandle(comm, stream, TilingData, commContext);
     if (static_cast<uint32_t>(ret) == HCCL_ALGORITHM_NOT_SUPPORTED) {
         return HcclAllocComResourceResult::ALGORITHM_NOT_SUPPORTED;
@@ -147,12 +151,23 @@ aclnnStatus IndvMc2ClientWrapper::CcuKernelLaunch(HcclComm comm, void* opResCtx)
     return OK;
 }
 
+aclnnStatus IndvMc2ClientWrapper::CcuGetLaunchThreads(HcclComm comm, const void* opResCtx, uint64_t** threads,
+                                                      uint32_t* threadNum)
+{
+    NNOPBASE_ASSERT_NOTNULL_RETVAL(ccuGetLaunchThreadsHandle);
+    const uint32_t ret = ccuGetLaunchThreadsHandle(comm, opResCtx, threads, threadNum);
+    CHECK_COND(ret == 0U, ACLNN_ERR_INNER, "Failed to invoke CcuGetLaunchThreads, ret = %u, opResCtx = %p.", ret,
+               opResCtx);
+    return OK;
+}
+
 IndvMc2ClientWrapper::IndvMc2ClientWrapper(void) {}
 
 IndvMc2ClientWrapper::~IndvMc2ClientWrapper()
 {
     hcclAllocComResourceByTilingHandle = nullptr;
     ccuKernelLaunchHandle = nullptr;
+    ccuGetLaunchThreadsHandle = nullptr;
     closeSo();
 }
 
@@ -161,7 +176,7 @@ aclnnStatus IndvMc2ClientWrapper::LoadFunctions()
     hcclAllocComResourceByTilingHandle = LoadFunction<HcclAllocComResourceByTilingFunc>("HcclAllocComResourceByTiling");
     NNOPBASE_ASSERT_NOTNULL_RETVAL(hcclAllocComResourceByTilingHandle);
     ccuKernelLaunchHandle = LoadFunction<CcuKernelLaunchFunc>("CcuKernelLaunch");
-    NNOPBASE_ASSERT_NOTNULL_RETVAL(ccuKernelLaunchHandle);
+    ccuGetLaunchThreadsHandle = LoadFunction<CcuGetLaunchThreadsFunc>("CcuGetLaunchThreads");
     return OK;
 }
 
@@ -478,6 +493,47 @@ aclnnStatus IndvHcclWrapper::HcclSaveUnfoldThread(HcclComm comm, const char* unf
     return OK;
 }
 
+aclnnStatus IndvHcclWrapper::HcclSyncCcuStreams(HcclComm comm, void* opResCtx, aclrtStream stream)
+{
+    uint64_t* threads = nullptr;
+    uint32_t threadNum = 0U;
+    const aclnnStatus ret = IndvMc2ClientWrapper::GetInstance().CcuGetLaunchThreads(comm, opResCtx, &threads,
+                                                                                    &threadNum);
+    const std::unique_ptr<uint64_t, decltype(&std::free)> threadsGuard(threads, &std::free);
+    NNOPBASE_ASSERT_OK_RETVAL(ret);
+    uint64_t mainThread = 0U;
+    NNOPBASE_ASSERT_OK_RETVAL(HcclThreadAcquireWithStream(comm, stream, 0U, &mainThread));
+    aclmdlRICaptureStatus status = ACL_MODEL_RI_CAPTURE_STATUS_NONE;
+    aclmdlRI captureMdl = nullptr;
+    const bool isCapture = aclmdlRICaptureGetInfo(stream, &status, &captureMdl) == ACL_SUCCESS &&
+                           status == ACL_MODEL_RI_CAPTURE_STATUS_ACTIVE;
+    OP_LOGI("[CCU_STREAM_SYNC] get_threads success, comm=%p, opResCtx=%p, "
+            "threadNum=%u, mainStream=%p, isCapture=%d, captureModel=%p.",
+            comm, opResCtx, threadNum, stream, static_cast<int32_t>(isCapture), captureMdl);
+    // KFC的threads[0]也是CCU辅流，全部mission均须等待主流触发。
+    for (uint32_t i = 0; i < threadNum; ++i) {
+        const uint64_t thread = threads[i];
+        OP_LOGI("[CCU_STREAM_SYNC] sync_begin, comm=%p, missionIndex=%u, thread=0x%llx, "
+                "mainStream=%p, mainThread=0x%llx, notifyIndex=0.",
+                comm, i, static_cast<unsigned long long>(thread), stream, static_cast<unsigned long long>(mainThread));
+        if (isCapture) {
+            aclrtStream ccuStream = nullptr;
+            NNOPBASE_ASSERT_OK_RETVAL(HcclStreamAcquireWithThread(comm, thread, &ccuStream));
+            NNOPBASE_ASSERT_NOTNULL_RETVAL(ccuStream);
+            NNOPBASE_ASSERT_RTOK_RETVAL(rtStreamAddToModel(ccuStream, captureMdl));
+        }
+        NNOPBASE_ASSERT_OK_RETVAL(HcommThreadNotifyWaitOnThread(thread, 0U, UINT32_MAX));
+        NNOPBASE_ASSERT_OK_RETVAL(HcommThreadNotifyRecordOnThread(mainThread, thread, 0U));
+        OP_LOGI("[CCU_STREAM_SYNC] sync_submitted, comm=%p, missionIndex=%u, thread=0x%llx, "
+                "mainStream=%p, mainThread=0x%llx, notifyIndex=0.",
+                comm, i, static_cast<unsigned long long>(thread), stream, static_cast<unsigned long long>(mainThread));
+    }
+    OP_LOGI("[CCU_STREAM_SYNC] wait/record submitted successfully, comm=%p, mainStream=%p, "
+            "ccuStreamNum=%u, isCapture=%d.",
+            comm, stream, threadNum, static_cast<int32_t>(isCapture));
+    return OK;
+}
+
 aclnnStatus IndvHcclWrapper::HcclStreamAcquireWithThread(HcclComm comm, uint64_t threadHandle, aclrtStream* stream)
 {
     NNOPBASE_ASSERT_NOTNULL_RETVAL(stream);
@@ -719,7 +775,7 @@ aclnnStatus IndvRtsWrapper::AclrtBinarySetExceptionCallback(void* binHandle, voi
     return OK;
 }
 
-IndvRtsWrapper::IndvRtsWrapper(){};
+IndvRtsWrapper::IndvRtsWrapper() {};
 
 IndvRtsWrapper::~IndvRtsWrapper()
 {
