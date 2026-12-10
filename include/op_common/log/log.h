@@ -1106,7 +1106,7 @@ typename std::enable_if<IsContextType<T>(), std::string>::type GetOpInfo(T conte
 #define OP_LOGE(opName, ...)                            \
     do {                                                \
         OP_LOGE_LIBOPAPI_REPORT(opName, ##__VA_ARGS__); \
-        REPORT_INNER_ERR_MSG("EZ9999", ##__VA_ARGS__);  \
+        REPORT_INNER_ERR_MSG("EZ9001", ##__VA_ARGS__);  \
     } while (0)
 #define OP_LOGD(opName, ...) D_OP_LOGD(Ops::Base::GetOpInfo(opName), __VA_ARGS__)
 #define OP_CHECK_IF(condition, log, return_expr) \

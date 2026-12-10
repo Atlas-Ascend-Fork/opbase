@@ -47,12 +47,12 @@ void ReportErrorMessageInner(const std::string& code, const char* fmt, ...);
 void DlogRecordInner(int32_t moduleId, int32_t level, const char* fmt, ...);
 int32_t CheckLogLevelInner(int32_t moduleId, int32_t level);
 const std::unordered_map<char, std::string> ERRNO_PREFIX_TO_ERROR_CODE = {
-    {'1', "EZ1001"}, {'3', "EZ9903"}, {'5', "EZ9999"}};
+    {'1', "EZ1001"}, {'3', "EZ9903"}, {'5', "EZ9001"}};
 
 template <typename... Arguments>
 void ReportErrorMessage(const char* code, const char* fmt, Arguments&&... args)
 {
-    std::string errorCode = "EZ9999";
+    std::string errorCode = "EZ9001";
     const auto iter = ERRNO_PREFIX_TO_ERROR_CODE.find(code[0]);
     if (iter != ERRNO_PREFIX_TO_ERROR_CODE.end()) {
         errorCode = iter->second;

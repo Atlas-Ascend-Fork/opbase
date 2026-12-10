@@ -41,7 +41,7 @@ TEST_F(ErrorManagerUt, ErrorManagerTestCase0)
 
 TEST_F(ErrorManagerUt, ErrorManagerTestCase1)
 {
-    std::string errorCode = "EZ9999";
+    std::string errorCode = "EZ9001";
     std::string errorMsg = "ErrorManagerTestCase1";
     REPORT_ERROR_MESSAGE_UT(ACLNN_ERR_INNER_TILING_ERROR, errorMsg.c_str());
     auto errMsg = error_message::GetErrMgrErrorMessage();
