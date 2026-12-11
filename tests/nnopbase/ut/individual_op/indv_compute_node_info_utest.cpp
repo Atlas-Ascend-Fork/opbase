@@ -156,3 +156,28 @@ TEST_F(NnopbaseComputeNodeInfoTest, InfoUpdtReallocatesNodeBufferWhenRuntimeAttr
               sizeof(NnopbaseComputeNodeInfo) + NNOPBASE_COMPUTE_NODE_BUF_LEN);
     EXPECT_EQ(executor_.tiling.contextExt.nodeExt.node->nodeType, opType_.data());
 }
+
+TEST_F(NnopbaseComputeNodeInfoTest, AttrsUpdtRejectsVectorAttrWhenElementSizeIsZero)
+{
+    args_.inputs.paramDescs.count = 1U;
+    args_.inputs.paramDescs.instances.resize(1U);
+    SetParamInstance(args_.inputs.paramDescs.instances[0], 0U, 1U, false, true);
+    args_.inputs.num = 1U;
+
+    args_.outputs.paramDescs.count = 1U;
+    args_.outputs.paramDescs.instances.resize(1U);
+    SetParamInstance(args_.outputs.paramDescs.instances[0], 0U, 1U, false, false);
+    args_.outputs.num = 1U;
+
+    std::array<NnopbaseAttr, 1U> attrStorage{};
+    std::array<int32_t, 2U> vectorValue = {1, 2};
+    attrStorage[0].addr = {vectorValue.data(), vectorValue.size() * sizeof(int32_t), false, true, 0U};
+    attrStorage[0].dtype = kNnopbaseInt;
+    executor_.attrs.attrs = attrStorage.data();
+    executor_.attrs.num = attrStorage.size();
+    executor_.attrs.totalSize = sizeof(gert::ContinuousVector) + vectorValue.size() * sizeof(int32_t);
+
+    ASSERT_EQ(NnopbaseComputeNodeInfoUpdt(&executor_), OK);
+    EXPECT_EQ(NnopbaseComputeNodeAttrsUpdt(&executor_.tiling.contextExt.nodeExt, &executor_.attrs),
+              ACLNN_ERR_PARAM_INVALID);
+}

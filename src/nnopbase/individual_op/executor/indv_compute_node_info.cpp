@@ -27,6 +27,8 @@ aclnnStatus NnopbaseComputeNodeAttrsUpdt(NnopbaseComputeNodeInfoExt* nodeExt, Nn
             const size_t totalSize = sizeof(gert::ContinuousVector) + attrs->attrs[i].addr.size;
             gert::ContinuousVector* const vector = op::internal::PtrCastTo<gert::ContinuousVector>(ptr +
                                                                                                    current_offset);
+            CHECK_COND(attrs->attrs[i].addr.elementSize != 0U, ACLNN_ERR_PARAM_INVALID,
+                       "Failed to update vector attr[%zu], element size is 0.", i);
             const size_t capacity = attrs->attrs[i].addr.size / attrs->attrs[i].addr.elementSize;
             const size_t size = attrs->attrs[i].addr.size / attrs->attrs[i].addr.elementSize;
             vector->Init(capacity);
@@ -71,13 +73,13 @@ aclnnStatus NnopbaseComputeNodeInfoUpdt(NnopbaseExecutor* executor)
         if (size + sizeof(NnopbaseComputeNodeInfo) > nodeExt->bufLen) {
             node = (NnopbaseComputeNodeInfo*)malloc(sizeof(NnopbaseComputeNodeInfo) + size);
             NNOPBASE_ASSERT_NOTNULL_RETVAL(node);
-            nodeExt->node = node;
             auto ret = memcpy_s(node, sizeof(NnopbaseComputeNodeInfo), nodeExt->buf, sizeof(NnopbaseComputeNodeInfo));
-            // 异常分支node随nodeExt，跟随executor销毁时释放
-            CHECK_COND(ret == EOK, ACLNN_ERR_PARAM_INVALID,
-                       "Failed to execute memcpy_s! ret = %d, src = %p, dst = %p, len = %zu.", ret, nodeExt->buf, node,
-                       sizeof(NnopbaseComputeNodeInfo));
+            if (ret != EOK) {
+                free(node);
+                return ACLNN_ERR_PARAM_INVALID;
+            }
 
+            nodeExt->node = node;
             if (nodeExt->buf != nullptr) {
                 free(nodeExt->buf);
             }
