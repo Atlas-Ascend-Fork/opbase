@@ -1340,7 +1340,7 @@ fp16_t::operator int32_t() const { return fp16ToInt32(val); }
 fp16_t::operator uint32_t() const { return fp16ToUInt32(val); }
 fp16_t::operator int64_t() const { return static_cast<int64_t>(fp16ToInt32(val)); }
 fp16_t::operator uint64_t() const { return static_cast<uint64_t>(fp16ToUInt32(val)); }
-fp16_t::operator bool() const { return val != 0; }
+fp16_t::operator bool() const { return !FP16_IS_ZERO(val); }
 int fp16_t::IsInf()
 {
     if ((val & FP16_ABS_MAX) == FP16_EXP_MASK) {

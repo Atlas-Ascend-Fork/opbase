@@ -304,3 +304,22 @@ TEST_F(TestFp16, NonfiniteArithmeticKeepsNaN)
         EXPECT_TRUE(std::isnan(static_cast<float>(nan * fp16_t(1.0f))));
     }
 }
+
+TEST_F(TestFp16, BoolSignedZeros)
+{
+    fp16_t positive(0.0f);
+    fp16_t negative(-0.0f);
+    EXPECT_EQ(negative.val, 0x8000U);
+    EXPECT_EQ(positive, negative);
+    EXPECT_FALSE(static_cast<bool>(positive));
+    EXPECT_FALSE(static_cast<bool>(negative));
+}
+
+TEST_F(TestFp16, BoolConversionMatchesFloatForEveryEncoding)
+{
+    for (uint32_t bits = 0; bits <= 0xFFFFU; ++bits) {
+        fp16_t value;
+        value.val = static_cast<uint16_t>(bits);
+        EXPECT_EQ(static_cast<bool>(value), static_cast<bool>(static_cast<float>(value))) << "bits=" << bits;
+    }
+}
