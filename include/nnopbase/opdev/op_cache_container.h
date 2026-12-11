@@ -150,7 +150,7 @@ public:
         : ptr_(ptr), sentinel_(sentinel), reverse_(reverse)
     {}
 
-    OpCacheContainerIterator(const OpCacheContainerIterator<KeyType, ValueType>& iter) : ptr_(iter.ptr_) {}
+    OpCacheContainerIterator(const OpCacheContainerIterator& iter) = default;
 
     inline reference operator*() const { return *ptr_; }
 
