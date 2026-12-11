@@ -107,6 +107,21 @@ aclError aclrtMemcpyAsync(void* dst, size_t destMax, const void* src, size_t cou
 
 EXTERN_C
 aclError aclrtGetThreadLastTaskId(uint32_t* taskId) { return ACL_SUCCESS; }
+
+// aclrtGetThreadLastTaskIdAndStreamId 桩的固定输出，取非零值便于 UT 区分出参是否取自该接口；
+// 两值须互异，供 UT 识别两个出参顺序写反
+constexpr uint32_t ACLRT_STUB_LAST_TASK_ID = 1024U;
+constexpr uint32_t ACLRT_STUB_LAST_STREAM_ID = 7U;
+
+// 旧版本 CANN 头文件没有该接口的声明，不能像其他桩那样依赖头文件提供 C 链接
+extern "C" {
+aclError aclrtGetThreadLastTaskIdAndStreamId(uint32_t* taskId, uint32_t* streamId)
+{
+    *taskId = ACLRT_STUB_LAST_TASK_ID;
+    *streamId = ACLRT_STUB_LAST_STREAM_ID;
+    return ACL_SUCCESS;
+}
+}
 EXTERN_C
 aclError aclrtStreamGetId(aclrtStream stream, int32_t* streamId) { return ACL_SUCCESS; }
 EXTERN_C

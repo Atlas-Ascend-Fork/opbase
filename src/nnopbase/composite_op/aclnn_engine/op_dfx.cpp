@@ -147,6 +147,11 @@ extern "C" {
 __attribute__((weak)) bool MsprofCheckOpSwitch(uint32_t type, const char* op, size_t len);
 }
 
+// 弱符号：runtime 9.3.0 起才导出该接口，旧版本 runtime 包下解析为 nullptr
+extern "C" {
+__attribute__((weak)) aclError aclrtGetThreadLastTaskIdAndStreamId(uint32_t* taskId, uint32_t* streamId);
+}
+
 void SetSpecifiedOpProfilingSwitch(uint64_t profSwitch)
 {
 #if defined(PROF_OP_MASK)
@@ -1048,21 +1053,47 @@ void SummaryAttrArg([[maybe_unused]] size_t idx, OpArg& value, std::string& attr
     }
 }
 
+namespace {
+aclnnStatus GetLastTaskIdAndStreamId(uint32_t& taskId, uint32_t& streamId, const aclrtStream stream)
+{
+    if (aclrtGetThreadLastTaskIdAndStreamId == nullptr) {
+        // 兼容旧版本 runtime，兼容场景下调用旧接口
+        auto ret = aclrtGetThreadLastTaskId(&taskId);
+        OP_CHECK(ret == ACL_SUCCESS,
+                 OP_LOGW("Failed to get task id when calling aclrtGetThreadLastTaskId, return %d.", ret),
+                 return ACLNN_ERR_RUNTIME_ERROR);
+        int32_t streamIdOfStream = 0;
+        ret = aclrtStreamGetId(stream, &streamIdOfStream);
+        OP_CHECK(ret == ACL_SUCCESS, OP_LOGW("Failed to get stream id when calling aclrtStreamGetId, return %d.", ret),
+                 return ACLNN_ERR_RUNTIME_ERROR);
+        OP_LOGD("aclrtGetThreadLastTaskIdAndStreamId symbol is not found, fall back to aclrtGetThreadLastTaskId and "
+                "aclrtStreamGetId, task_id = %u, stream_id = %d.",
+                taskId, streamIdOfStream);
+        streamId = static_cast<uint32_t>(streamIdOfStream);
+        return ACLNN_SUCCESS;
+    }
+    auto ret = aclrtGetThreadLastTaskIdAndStreamId(&taskId, &streamId);
+    OP_CHECK(ret == ACL_SUCCESS,
+             OP_LOGW("Failed to get task id and stream id when calling aclrtGetThreadLastTaskIdAndStreamId, return %d.",
+                     ret),
+             return ACLNN_ERR_RUNTIME_ERROR);
+    return ACLNN_SUCCESS;
+}
+} // namespace
+
 void PrepareExceptionDumpInfo(const std::vector<op::Tensor*>& in, const std::vector<op::Tensor*>& out,
                               const OpLogInfo& opLogInfo, const ExceptionDumpInfo& exceptionDumpInfo,
                               const aclrtStream stream)
 {
     int32_t deviceId = 0;
     uint32_t taskId = 0;
-    int32_t streamId = 0;
+    uint32_t streamId = 0;
     std::vector<Adx::TensorInfoV2> dumpInTensors;
     std::vector<Adx::TensorInfoV2> dumpOutTensors;
 
-    auto ret = aclrtGetThreadLastTaskId(&taskId);
-    OP_CHECK(ret == ACL_SUCCESS, OP_LOGW("Failed to get taskId."), return);
-    ret = aclrtStreamGetId(stream, &streamId);
-    OP_CHECK(ret == ACL_SUCCESS, OP_LOGW("Failed to get streamId."), return);
-    ret = aclrtGetDevice(&deviceId);
+    OP_CHECK(GetLastTaskIdAndStreamId(taskId, streamId, stream) == ACLNN_SUCCESS,
+             OP_LOGW("Failed to get task id and stream id, stop exception dump."), return);
+    auto ret = aclrtGetDevice(&deviceId);
     OP_CHECK(ret == ACL_SUCCESS, OP_LOGW("Failed to get deviceId."), return);
 
     PrepareDumpTensor(dumpInTensors, in, OpInputType);
@@ -1072,7 +1103,7 @@ void PrepareExceptionDumpInfo(const std::vector<op::Tensor*>& in, const std::vec
     l2Name += std::string("_L0");
     std::string l0Name = (opLogInfo.l0Name != nullptr) ? opLogInfo.l0Name : "L0DfxAbscent";
     Adx::OperatorInfoV2 opInfo = OperatorInfoBuilder(l2Name, l0Name)
-                                     .Task(deviceId, taskId, static_cast<uint32_t>(streamId))
+                                     .Task(deviceId, taskId, streamId)
                                      .TensorInfo(dumpInTensors)
                                      .TensorInfo(dumpOutTensors)
                                      .AdditionInfo(BLOCK_DIM_STR, exceptionDumpInfo.numBlocks_)
@@ -1146,12 +1177,10 @@ void AddExceptionDumpOperatorInfo(const std::vector<Adx::TensorInfoV2>& dumpInTe
 {
     int32_t deviceId = 0;
     uint32_t taskId = 0;
-    int32_t streamId = 0;
-    auto ret = aclrtGetThreadLastTaskId(&taskId);
-    OP_CHECK(ret == ACL_SUCCESS, OP_LOGW("Failed to get taskId."), return);
-    ret = aclrtStreamGetId(stream, &streamId);
-    OP_CHECK(ret == ACL_SUCCESS && streamId >= 0, OP_LOGW("Failed to get streamId."), return);
-    ret = aclrtGetDevice(&deviceId);
+    uint32_t streamId = 0;
+    OP_CHECK(GetLastTaskIdAndStreamId(taskId, streamId, stream) == ACLNN_SUCCESS,
+             OP_LOGW("Failed to get task id and stream id, stop exception dump."), return);
+    auto ret = aclrtGetDevice(&deviceId);
     OP_CHECK(ret == ACL_SUCCESS, OP_LOGW("Failed to get deviceId."), return);
 
     std::string l2Name = (opLogInfo.l2ApiName != nullptr) ? opLogInfo.l2ApiName : "L2DfxAbscent";
@@ -1159,7 +1188,7 @@ void AddExceptionDumpOperatorInfo(const std::vector<Adx::TensorInfoV2>& dumpInTe
     std::string l0Name = (opLogInfo.l0Name != nullptr) ? opLogInfo.l0Name : "L0DfxAbscent";
     Adx::OperatorInfoV2
         opInfo = OperatorInfoBuilder(l2Name, l0Name)
-                     .Task(deviceId, taskId, static_cast<uint32_t>(streamId))
+                     .Task(deviceId, taskId, streamId)
                      .TensorInfo(dumpInTensors)
                      .TensorInfo(dumpOutTensors)
                      .TensorInfo(dumpWorkSpaceTensors)

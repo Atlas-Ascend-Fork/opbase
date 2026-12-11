@@ -53,6 +53,25 @@ public:
     }
 };
 
+// 桩 aclrtGetThreadLastTaskIdAndStreamId 的固定输出约定（见 aclrt_stub.cpp）。
+// 两值互异，用于识别两个出参顺序写反；旧接口桩不写出参（保持 0），借此区分任务标识取自哪个接口
+constexpr uint32_t ACLRT_STUB_LAST_TASK_ID = 1024U;
+constexpr uint32_t ACLRT_STUB_LAST_STREAM_ID = 7U;
+
+// 记录登记到 adump 的异常算子信息，用于断言任务标识（taskId / streamId）的来源
+class UtExceptionDumpRecorder : public Adx::DumpStub {
+public:
+    int32_t AdumpAddExceptionOperatorInfoV2(const Adx::OperatorInfoV2& opInfo) override
+    {
+        lastOpInfo = opInfo;
+        recordCount++;
+        return 0;
+    }
+
+    Adx::OperatorInfoV2 lastOpInfo{};
+    uint32_t recordCount = 0;
+};
+
 class DumpUt : public testing::Test {
 protected:
     static void SetUpTestCase() {}
@@ -175,6 +194,43 @@ TEST_F(DumpUt, exception_dump_assert)
     EXPECT_EQ(getSizeInfoAddr, true);
     Adx::DumpStub::GetInstance()->UnInstall();
     op::DestroyOpArgContext(ctx);
+}
+
+// 异常 dump 登记的任务标识须成对取自 aclrtGetThreadLastTaskIdAndStreamId 的输出。
+// 若退回“旧接口取 taskId + 入参流取 streamId”，两个值可能不属于同一任务（secondStream / 捕获态下配对错位）。
+TEST_F(DumpUt, exception_dump_task_key_comes_from_last_task_api)
+{
+    UtExceptionDumpRecorder recorder;
+    Adx::DumpStub::GetInstance()->Install(&recorder);
+
+    const std::vector<Adx::TensorInfoV2> noTensor;
+    op::internal::OpLogInfo opLogInfo;
+    op::internal::AddExceptionDumpOperatorInfo(noTensor, noTensor, noTensor, opLogInfo, /*stream=*/nullptr);
+
+    // 用 EXPECT 而非 ASSERT：断言失败也要走到下面的 UnInstall，否则线程局部的假实例指针会悬空
+    EXPECT_EQ(recorder.recordCount, 1U);
+    EXPECT_EQ(recorder.lastOpInfo.taskId, ACLRT_STUB_LAST_TASK_ID);
+    EXPECT_EQ(recorder.lastOpInfo.streamId, ACLRT_STUB_LAST_STREAM_ID);
+
+    Adx::DumpStub::GetInstance()->UnInstall();
+}
+
+// 5 参重载（算子缓存回放路径）是另一处独立调用封装函数的入口，同样须成对取自新接口
+TEST_F(DumpUt, exception_dump_info_task_key_comes_from_last_task_api)
+{
+    UtExceptionDumpRecorder recorder;
+    Adx::DumpStub::GetInstance()->Install(&recorder);
+
+    const std::vector<op::Tensor*> noOpTensor;
+    op::internal::OpLogInfo opLogInfo;
+    op::internal::ExceptionDumpInfo exceptionDumpInfo;
+    op::internal::PrepareExceptionDumpInfo(noOpTensor, noOpTensor, opLogInfo, exceptionDumpInfo, /*stream=*/nullptr);
+
+    EXPECT_EQ(recorder.recordCount, 1U);
+    EXPECT_EQ(recorder.lastOpInfo.taskId, ACLRT_STUB_LAST_TASK_ID);
+    EXPECT_EQ(recorder.lastOpInfo.streamId, ACLRT_STUB_LAST_STREAM_ID);
+
+    Adx::DumpStub::GetInstance()->UnInstall();
 }
 
 TEST_F(DumpUt, TraitsAclTensorAndIdxTest)
