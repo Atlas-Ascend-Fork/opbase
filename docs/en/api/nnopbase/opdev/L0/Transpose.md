@@ -51,7 +51,7 @@ Specifically, it transposes the shape of the input tensor x according to the dim
 | --- | --- | --- |
 | x | Input/Output | Original input tensor. The input tensor x must be contiguous memory data. Supported data types: FLOAT16, FLOAT, INT8, INT16, INT32, INT64, UINT8, UINT16, UINT32, UINT64, BOOL, BFLOAT16. Supported data format: ND. |
 | y | Output | Output tensor after transposition. The data type and data format are the same as x. |
-| perm | Input | Integer array that represents the dimensions of the input tensor x. Supports aclIntArray* and aclTensor* types. Supports up to 8-dimensional transposition. The value must be within the range [0, Number of dimensions of x – 1]. Supported data types: INT32, INT64. Supported data format: ND. |
+| perm | Input | Integer array that represents the dimensions of the input tensor x. Supports aclIntArray\* and aclTensor\* types. Supports up to 8-dimensional transposition. The value must be within the range [0, Number of dimensions of x – 1]. Supported data types: INT32, INT64. Supported data format: ND. |
 | executor | Input | Op executor that contains the operator computation flow. |
 
 <!-- npu="A3,910b" id7 -->

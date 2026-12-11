@@ -57,7 +57,7 @@ static inline bool IsNullptr(const aclFloatArray *floatArr, const char *name)
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| tensor | Input | The pointer to be checked. Supports the aclTensor *, aclTensorList *, aclScalar *, aclIntArray *, aclBoolArray *, and aclFloatArray * types. |
+| tensor | Input | The pointer to be checked. Supports the aclTensor \*, aclTensorList \*, aclScalar \*, aclIntArray \*, aclBoolArray \*, and aclFloatArray \* types. |
 | name | Input | An identifier of the pointer to be checked. If the checked pointer is null, this identifier (name) is output in the printed error log. |
 
 ## Return Values

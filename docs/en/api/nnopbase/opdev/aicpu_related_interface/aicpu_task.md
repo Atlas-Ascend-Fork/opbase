@@ -19,15 +19,15 @@ The APIs described in this section are reserved and may be changed or deprecated
 | Append1Byte(uint8_t *buf, uint8_t src) | Appends one byte to the specified buffer and returns the next write position. |
 | AppendAttrForKey(const V &value, uint8_t *&key, size_t &keyLen) | Appends attribute information to the task key field. This is a template function. |
 | AppendAttrForKey(const std::string &value, uint8_t *&key, size_t &keyLen) | Appends `const string &` attribute information to the task key field. |
-| AppendAttrForKey(const std::string *value, uint8_t *&key, size_t &keyLen) | Appends `const string` pointer attribute information to the task key field. |
-| AppendAttrForKey(std::string *value, uint8_t *&key, size_t &keyLen) | Appends `string` pointer attribute information to the task key field. |
+| AppendAttrForKey(const std::string \*value, uint8_t \*&key, size_t &keyLen) | Appends `const string` pointer attribute information to the task key field. |
+| AppendAttrForKey(std::string \*value, uint8_t \*&key, size_t &keyLen) | Appends `string` pointer attribute information to the task key field. |
 | AppendAttrForKey(const std::vector\<V\> &value, uint8_t *&key, size_t &keyLen) | Appends `vector` attribute information to the task key field. |
-| AppendAttrForKey(const aclIntArray *value, uint8_t *&key, size_t &keyLen) | Appends `const aclIntArray` attribute information to the task key field. |
-| AppendAttrForKey(aclIntArray *value, uint8_t *&key, size_t &keyLen) | Appends `aclIntArray` attribute information to the task key field. |
-| AppendAttrForKey(const aclFloatArray *value, uint8_t *&key, size_t &keyLen) | Appends `const aclFloatArray` attribute information to the task key field. |
-| AppendAttrForKey(aclFloatArray *value, uint8_t *&key, size_t &keyLen) | Appends `aclFloatArray` attribute information to the task key field. |
-| AppendAttrForKey(const aclBoolArray *value, uint8_t *&key, size_t &keyLen) | Appends `const aclBoolArray` attribute information to the task key field. |
-| AppendAttrForKey(aclBoolArray *value, uint8_t *&key, size_t &keyLen) | Appends `aclBoolArray` attribute information to the task key field. |
+| AppendAttrForKey(const aclIntArray \*value, uint8_t \*&key, size_t &keyLen) | Appends `const aclIntArray` attribute information to the task key field. |
+| AppendAttrForKey(aclIntArray \*value, uint8_t \*&key, size_t &keyLen) | Appends `aclIntArray` attribute information to the task key field. |
+| AppendAttrForKey(const aclFloatArray \*value, uint8_t \*&key, size_t &keyLen) | Appends `const aclFloatArray` attribute information to the task key field. |
+| AppendAttrForKey(aclFloatArray \*value, uint8_t \*&key, size_t &keyLen) | Appends `aclFloatArray` attribute information to the task key field. |
+| AppendAttrForKey(const aclBoolArray \*value, uint8_t \*&key, size_t &keyLen) | Appends `const aclBoolArray` attribute information to the task key field. |
+| AppendAttrForKey(aclBoolArray \*value, uint8_t \*&key, size_t &keyLen) | Appends `aclBoolArray` attribute information to the task key field. |
 | AddAicpuAttr(const aclIntArray *value, const std::string &attrName, AicpuAttrs &attrs) | Adds an AI CPU attribute field. |
 | AddAicpuAttr(aclIntArray *value, const std::string &attrName, AicpuAttrs &attrs) | Adds an AI CPU attribute field. |
 | AddAicpuAttr(const aclFloatArray *value, const std::string &attrName, AicpuAttrs &attrs) | Adds an AI CPU attribute field. |
@@ -50,10 +50,10 @@ The APIs described in this section are reserved and may be changed or deprecated
 | void SetSpace(void *space) | Sets the container where a task is located. |
 | void SetVisit(bool visit) | Sets whether a task is occupied. |
 | AicpuTaskSpace(const std::string &opType,  const ge::UnknowShapeOpType unknownType = ge::DEPEND_IN_SHAPE,  const bool isTf = false) | Constructs an AI CPU task container. |
-| AicpuTask *FindTask(aclOpExecutor*executor, op::OpArgContext *args, const FVector<const aclTensor*> &inputs) | Checks if a task can be reused. |
-| AicpuTask* FindTaskImpl(aclOpExecutor* executor, op::OpArgContext* args, const FVector\<const aclTensor*\>& inputs, bool hasWorkspaceInfo) | Method of AicpuTaskSpace. Finds a reusable task whose key matches and that is not occupied. hasWorkspaceInfo indicates whether a workspace extension record is included and must be consistent with the value used at creation.<br>On a hit, marks the task as occupied and returns it. On a miss, returns nullptr. |
-| AicpuTask *GetOrCreateTask(aclOpExecutor*executor, const FVector\<std::string\> &attrNames, op::OpArgContext *args) | Obtains a new or reused task. |
-| AicpuTask* GetOrCreateTaskImpl(aclOpExecutor* executor, const FVector\<std::string\>& attrNames, op::OpArgContext* args, bool hasWorkspaceInfo) | Method of AicpuTaskSpace. Obtains a reusable task or creates a task. When hasWorkspaceInfo is true, it is used for CANN operator tasks with workspace extension records. The caller must provide the corresponding workspace parameters in args.<br>Returns the task on success and nullptr on failure. A record is reserved at creation. SetIoTensors updates the address and original byte count before execution. |
+| AicpuTask \*FindTask(aclOpExecutor \*executor, op::OpArgContext \*args, const FVector<const aclTensor*> &inputs) | Checks if a task can be reused. |
+| AicpuTask \*FindTaskImpl(aclOpExecutor \*executor, op::OpArgContext \*args, const FVector\<const aclTensor*\>& inputs, bool hasWorkspaceInfo) | Method of AicpuTaskSpace. Finds a reusable task whose key matches and that is not occupied. hasWorkspaceInfo indicates whether a workspace extension record is included and must be consistent with the value used at creation.<br>On a hit, marks the task as occupied and returns it. On a miss, returns nullptr. |
+| AicpuTask \*GetOrCreateTask(aclOpExecutor \*executor, const FVector\<std::string\> &attrNames, op::OpArgContext \*args) | Obtains a new or reused task. |
+| AicpuTask \*GetOrCreateTaskImpl(aclOpExecutor \*executor, const FVector\<std::string\>& attrNames, op::OpArgContext \*args, bool hasWorkspaceInfo) | Method of AicpuTaskSpace. Obtains a reusable task or creates a task. When hasWorkspaceInfo is true, it is used for CANN operator tasks with workspace extension records. The caller must provide the corresponding workspace parameters in args.<br>Returns the task on success and nullptr on failure. A record is reserved at creation. SetIoTensors updates the address and original byte count before execution. |
 | void SetRef(const size_t index, const bool isInput = true) | Sets the specified index as a reference-type input. |
 | bool IsRef(const size_t index, const bool isInput = true) const | Checks if the specified index is a reference-type input. |
 | uint64_t CalcHostInputDataSize(const FVector<const aclTensor *> &inputs, size_t alignBytes) const | Calculates the total size of input data stored on the host side. |

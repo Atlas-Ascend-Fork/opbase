@@ -15,7 +15,7 @@ The input of an open-source operator consists of two parts: tensors and attribut
 ### 1.1 Test Case Scale Requirements
 
 | Item | Description |
-|--------|------|
+| -------- | ------ |
 | **Combination** | Cover **all valid combinations** of the **data types**, **data formats**, **data dimensions**, and **attribute value ranges** supported by the operator. |
 | **Data type** | Cover all data types supported by the operator.
 
@@ -24,21 +24,21 @@ The input of an open-source operator consists of two parts: tensors and attribut
 ### 1.2 Tensor Generation Rules
 
 | Dimension | Rule |
-|------|----------|
+| ------ | ---------- |
 | **Data** | Cover the dimension range supported by the operator (1-8 dimensions). Dimension values are taken from $[1, 2^{20}]$, using two values: a power of 2 and a power of 2 minus 1. The total element count must not exceed 2^34. |
 | **Data format** | Cover all data formats supported by the operator (ND, NCHW, etc.). |
 
 **Stride and Combination Generation**: Orthogonal combination traversal must be performed among parameter types. The value range coverage strategy is as follows:
 
 | Distribution Type | Ratio | Value Range | Generation Logic |
-|---------|------|----------|----------|
+| --------- | ------ | ---------- | ---------- |
 | Uniform distribution | 50% | [-5, 5] | Random uniform sampling |
 | Normal distribution | 50% | μ ∈ [-5, 5], σ ∈ [0.1, 2] | Random sampling of μ and σ, then generation |
 
 ### 1.3 Attr Generation Rules
 
 | Parameter Type | Rule |
-|----------|----------|
+| ---------- | ---------- |
 | Scalar | Cover all equivalence classes. |
 | Boolean | Cover True and False. |
 | Enumeration | Cover all supported values. |
@@ -48,7 +48,7 @@ Combination traversal must be performed among all parameter types.
 ### 1.4 Tests for Special Cases
 
 | Case | Description | Requirement |
-|------|------|----------|
+| ------ | ------ | ---------- |
 | Empty tensor | A tensor with a dimension of 0 | Cover at least once for each data type and each tensor. |
 | Scalar tensor | A tensor with shape [1] | Cover each data type. |
 | Edge case test | Lower edge: All dimensions of shape are 1. Upper edge: A dimension of `shape` takes the maximum value. | Cover all. |
@@ -87,10 +87,11 @@ $$
 
 A test case is determined passed when both of the following conditions are satisfied simultaneously:
 
-(1) `matched_ratio ≥ required_matched_ratio`  
+(1) `matched_ratio ≥ required_matched_ratio`
 (2) `max_abs_error ≤ max_abs_error_limit`
 
 Where:
+
 - `max_abs_error` is the maximum absolute error among all **finite-value comparison points** (where both actual and golden values are finite) in the test case; ±inf/NaN elements do not participate in the selection of this value and are compared according to the narrowing rules in Section 2.3.
 - `max_abs_error_limit` is the hard upper limit of the absolute error, dynamically calculated based on the value range where the maximum absolute error point resides: `max_abs_error_limit = max(fallback value, 32 * ULP(g_low))`, where `g_low` is the golden value at the maximum absolute error point after narrowing to the actual operator output data type (see the threshold table in Section 2.2 for the fallback value).
 
@@ -144,7 +145,8 @@ Where:
 </table>
 
 **Note**:
-- The current threshold for interception is around 1 ULP at each numerical precision. Large-number reduction may introduce larger precision errors and cause false positives, so it can be relaxed to 2 ULP as appropriate.  
+
+- The current threshold for interception is around 1 ULP at each numerical precision. Large-number reduction may introduce larger precision errors and cause false positives, so it can be relaxed to 2 ULP as appropriate.
 - In the `max_abs_error_limit` row of the table, `or` means taking the larger of the two items; for the anchor and calculation basis of `ULP` (adaptively scaled with the tested data type and the value range of the maximum error point), see the definition in Section 2.1.2
 
 ### 2.3 Pass Determination

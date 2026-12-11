@@ -12,7 +12,7 @@ The APIs described in this section are reserved and may be changed or deprecated
 | CheckLogLevelInner(int32_t moduleId, int32_t level) | Checks the log level. |
 | DlogRecordInner(int32_t moduleId, int32_t level, const char *fmt, ...) | Prints logs. |
 | ReportErrorMessageInner(const std::string &code, const char *fmt, ...) | Reports an internal error message. |
-| ReportErrorMessage(const char *code, const char *fmt, Arguments &&... args) | Reports an error message. |
+| ReportErrorMessage(const char \*code, const char \*fmt, Arguments &&... args) | Reports an error message. |
 | GetLogApiInfo() | Obtains API information. |
 | GetFileName(const char *path) | Obtains a file name. |
 | GetOpName() | Obtains an operator name. |

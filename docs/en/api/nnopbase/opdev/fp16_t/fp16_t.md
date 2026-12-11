@@ -36,7 +36,7 @@ The APIs described in this section are reserved and may be changed or deprecated
 | toUInt32() | Converts `fp16_t` to `uint32_t`. |
 | ExtractFP16(const uint16_t &val, uint16_t *s, int16_t*e, uint16_t *m) | Extracts the sign, exponent, and mantissa of an `fp16_t` value. |
 | ReverseMan(bool negative, T *man) | Computes the two's complement of the mantissa when the sign bit is negative. |
-| MinMan(const int16_t &ea, T *ma, const int16_t &eb, T *mb) | Selects the mantissa whose exponent is smaller than the other and right-shifts it. |
+| MinMan(const int16_t &ea, T \*ma, const int16_t &eb, T \*mb) | Selects the mantissa whose exponent is smaller than the other and right-shifts it. |
 | RightShift(T man, int16_t shift) | Right-shifts the mantissa by *shift* bits. |
 | GetManSum(int16_t ea, const T &ma, int16_t eb, const T &mb) | Computes the sum of the mantissas of two `fp16_t` values. The template parameter T can be uint16_t, uint32_t, or uint64_t. |
 | ManRoundToNearest(bool bit0, bool bit1, bool bitLeft, T man, uint16_t shift = 0) | Rounds the mantissa of an `fp16_t` or `float` value to the nearest value. |

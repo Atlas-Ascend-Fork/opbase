@@ -10,7 +10,7 @@
 | CheckLogLevelInner(int32_t moduleId, int32_t level) | 检查日志等级。 |
 | DlogRecordInner(int32_t moduleId, int32_t level, const char *fmt, ...) | 打印日志。 |
 | ReportErrorMessageInner(const std::string &code, const char *fmt, ...) | 报告内部错误消息。 |
-| ReportErrorMessage(const char *code, const char *fmt, Arguments &&... args) | 报告错误消息。 |
+| ReportErrorMessage(const char \*code, const char \*fmt, Arguments &&... args) | 报告错误消息。 |
 | GetLogApiInfo() | 获取API信息。 |
 | GetFileName(const char *path) | 获取文件名。 |
 | GetOpName() | 获取算子名称。 |

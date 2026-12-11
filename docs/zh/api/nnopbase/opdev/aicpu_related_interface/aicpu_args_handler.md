@@ -29,7 +29,7 @@
 | AicpuArgsHandler() | AI CPU框架用于构造AI CPU opTask时的辅助类。 |
 | UpdateDeviceExtInfoAddr(void *deviceExtInfoAddr) | 更新device侧存储拓展参数的地址。 |
 | SetLaunchArgs(const size_t argSize) | 设置args中参数大小。 |
-| GetDeviceCacheAddr(void *&deviceAddr, aclOpExecutor *executor, const uint64_t deviceCacheOffset) | 获取预留的device侧内存地址。 |
+| GetDeviceCacheAddr(void \*&deviceAddr, aclOpExecutor \*executor, const uint64_t deviceCacheOffset) | 获取预留的device侧内存地址。 |
 | AicpuCCArgsHandler(const std::string &opType, const std::string &nodeName, const uint32_t ioNum, const bool needDeviceExt) | AI CPU CANN算子框架参数管理类。 |
 | GenCCArgs(const FVector<const aclTensor *> &inputs, const FVector<aclTensor*> &outputs, const AicpuAttrs &attrs, std::string &taskInfo) | 生成CANN算子args中的AicpuParamHead、IO 地址及nodedef信息。 |
 | BuildCCArgs(const std::string &argData, const std::string &kernelName, const std::string &soName, const size_t extInfoSize) | 封装CANN算子args中参数。 |

@@ -32,9 +32,9 @@
 | toUInt16() | 将fp16_t转换为uint16_t。 |
 | toInt32() | 将fp16_t转换为int32_t。 |
 | toUInt32() | 将fp16_t转换为uint32_t。 |
-| ExtractFP16(const uint16_t &val, uint16_t *s, int16_t*e, uint16_t *m) | 提取fp16_t对象的符号、指数和尾数。 |
-| ReverseMan(bool negative, T *man) | 当符号位为负时，计算尾数的补码。 |
-| MinMan(const int16_t &ea, T *ma, const int16_t &eb, T *mb) | 选择指数小于另一个指数的尾数并将其右移。 |
+| ExtractFP16(const uint16_t &val, uint16_t \*s, int16_t \*e, uint16_t \*m) | 提取fp16_t对象的符号、指数和尾数。 |
+| ReverseMan(bool negative, T \*man) | 当符号位为负时，计算尾数的补码。 |
+| MinMan(const int16_t &ea, T \*ma, const int16_t &eb, T \*mb) | 选择指数小于另一个指数的尾数并将其右移。 |
 | RightShift(T man, int16_t shift) | 尾数右移shift位。 |
 | GetManSum(int16_t ea, const T &ma, int16_t eb, const T &mb) | 获取两个fp16_t数的尾数和，T支持类型：uint16_t/uint32_t/uint64_t。 |
 | ManRoundToNearest(bool bit0, bool bit1, bool bitLeft, T man, uint16_t shift = 0) | 将fp16_t或float的尾数舍入为最接近的值。 |

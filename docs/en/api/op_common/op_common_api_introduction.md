@@ -2,21 +2,20 @@
 
 <!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:52:13.548Z pushedAt=2026-12-01T08:17:17.756Z nl=2 -->
 
-For CANN operator development or calls (whether built-in or custom operators), the process depends on the common capabilities provided by the opbase library, including log retrieval and APIs that operator tiling/InferShape development depends on.
+The op_common module provides common capabilities for developing and calling CANN operators, covering both built-in and custom operator scenarios. These capabilities include log printing, mathematical computation, platform information query, shape derivation, AI Core configuration registration, and executing Aclnn APIs in graph scenarios. The APIs in this chapter are classified by module, in one-to-one correspondence with the op_common header file directory structure.
 
 - **Key API categories**:
 
-  - `log`: macros related to operator log printing
-  - `math`: math APIs
-  - `platform`: APIs related to the operator execution platform
-  - `infershape`: APIs related to operator shape processing
-  - `op_host`: APIs related to registering AI Core configurations for operators.
-  - `op_graph`: general execution API for aclnn API in graph use cases.
+  - `aicpu_common`: common APIs of the AI CPU module.
+  - `log`: common APIs of the log module.
+  - `op_graph`: common APIs of the graph deliverable of operators.
+  - `op_host`: common APIs of the host deliverable of operators.
+  - `op_kernel`: common APIs of the kernel deliverable of AI Core operators.
 
 - **API description**:
 
-  - Positioning: APIs with detailed parameter descriptions are official APIs and support backward compatibility. APIs without detailed parameter descriptions are reserved APIs, which you can ignore for now.
-  - Header file path: When calling the APIs in this section, include the required header files as appropriate. They are generally defined in the `${INSTALL_DIR}/include` directory. \$\{INSTALL\_DIR\} indicates the path after CANN software installation. For example, when installed by user root, the path is `/usr/local/Ascend/cann`.
+  - Positioning: APIs with detailed parameter descriptions are official APIs and remain backward compatible across versions; APIs without detailed parameter descriptions are reserved APIs and require no attention for now.
+  - Header file path: The header files of the APIs in this chapter are generally located in the `${INSTALL_DIR}/include` directory. Include the required header files as appropriate when calling the APIs. \$\{INSTALL\_DIR\} indicates the path after CANN software installation. For example, when installed by user root, the path is `/usr/local/Ascend/cann`.
 
 **Table 1** op\_common APIs
 
@@ -207,111 +206,6 @@ For CANN operator development or calls (whether built-in or custom operators), t
     <td>Records and reports a parameter list size validation error (with reason) and reports the EZ0038 error code.</td>
   </tr>
   <tr>
-    <td rowspan="5">math</td>
-    <td><a href='math/FloorDiv.md'>FloorDiv</a></td>
-    <td>Performs downward rounding division.</td>
-    <td rowspan="5">op_common/op_host/util/math_util.h</td>
-  </tr>
-  <tr>
-    <td><a href='math/FloorAlign.md'>FloorAlign</a></td>
-    <td>Aligns downward with align as the unit.</td>
-  </tr>
-  <tr>
-    <td><a href='math/CeilDiv.md'>CeilDiv</a></td>
-    <td>Performs upward rounding division.</td>
-  </tr>
-  <tr>
-    <td><a href='math/CeilAlign.md'>CeilAlign</a></td>
-    <td>Aligns upward with align as the unit.</td>
-  </tr>
-  <tr>
-    <td><a href='math/IsFloatEqual.md'>IsFloatEqual</a></td>
-    <td>Determines whether two float or double values are equal.</td>
-  </tr>
-  <tr>
-    <td rowspan="11">platform</td>
-    <td><a href='platform/GetAivCoreNum.md'>GetAivCoreNum</a></td>
-    <td>Gets the number of AI Vector cores on the platform.</td>
-    <td rowspan="11">op_common/op_host/util/platform_util.h</td>
-  </tr>
-  <tr>
-    <td><a href='platform/GetAicCoreNum.md'>GetAicCoreNum</a></td>
-    <td>Gets the number of AI Cube cores on the platform.</td>
-  </tr>
-  <tr>
-    <td><a href='platform/GetUbSize.md'>GetUbSize</a></td>
-    <td>Gets the UB (Unified Buffer) space size on the platform, in bytes.</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetUbBlockSize.md'>GetUbBlockSize</a></td>
-    <td>Gets the block unit size of the UB (Unified Buffer) on the platform, in bytes.</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetVRegSize.md'>GetVRegSize</a></td>
-    <td>Gets the size of the vector register on the platform, in bytes.</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetSimtMaxThreadNum.md'>GetSimtMaxThreadNum</a></td>
-    <td>Gets the maximum number of SIMT threads on the platform.</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetSimtMaxDCacheSize.md'>GetSimtMaxDCacheSize</a></td>
-    <td>Gets the maximum SIMT DCache size on the platform, in bytes.</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetCacheLineSize.md'>GetCacheLineSize</a></td>
-    <td>Gets the Cache Line size on the platform, in bytes.</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetSectorCacheLineSize.md'>GetSectorCacheLineSize</a></td>
-    <td>Gets the Sector Cache Line size on the platform, in bytes.</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetNddmaDcacheSize.md'>GetNddmaDcacheSize</a></td>
-    <td>Gets the NDDMA DCache size on the platform, in bytes.</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetWorkspaceSize.md'>GetWorkspaceSize</a></td>
-    <td>Gets the LibApi Workspace size on the platform, in bytes.</td>
-  </tr>
-  <tr>
-    <td rowspan="8">infershape</td>
-    <td><a href='infershape/SetUnknownRank.md'>SetUnknownRank</a></td>
-    <td>Sets the input shape to a dynamic shape with an unknown dimension.</td>
-    <td rowspan="4">op_common/op_host/util/shape_util.h</td>
-  </tr>
-  <tr>
-    <td><a href='infershape/IsUnknownRank.md'>IsUnknownRank</a></td>
-    <td>Checks whether the input shape is a shape with an unknown dimension.</td>
-  </tr>
-  <tr>
-    <td><a href='infershape/SetUnknownShape.md'>SetUnknownShape</a></td>
-    <td>Sets the dimension of the input shape to a known rank, with each axis length set to an unknown value.</td>
-  </tr>
-  <tr>
-    <td><a href='infershape/IsUnknownShape.md'>IsUnknownShape</a></td>
-    <td>Checks whether each axis length of the input shape is an unknown value.</td>
-  </tr>
-  <tr>
-     <td><a href='infershape/InferShape4Broadcast.md'>InferShape4Broadcast</a></td>
-    <td>InferShape method for broadcast operators.</td>
-    <td rowspan="2">op_common/op_host/infershape_broadcast_util.h</td>
-  </tr>
-  <tr>
-     <td><a href='infershape/BroadcastShape.md'>BroadcastShape</a></td>
-    <td>Derives the output shape after broadcast according to the input tensor shape.</td>
-  </tr>
-  <tr>
-     <td><a href='infershape/InferShape4Elewise.md'>InferShape4Elewise</a></td>
-    <td>InferShape method for elewise operators.</td>
-    <td rowspan="1">op_common/op_host/infershape_elewise_util.h</td>
-  </tr>
-  <tr>
-     <td><a href='infershape/InferShape4Reduce.md'>InferShape4Reduce</a></td>
-    <td>InferShape method for reduce operators.</td>
-    <td rowspan="1">op_common/op_host/infershape_reduce_util.h</td>
-  </tr>
-  <tr>
     <td rowspan="2">op_graph</td>
     <td><a href='op_graph/CANN_OPS_OPB_SYN_EXEC_ACLNN.md'>CANN_OPS_OPB_SYN_EXEC_ACLNN</a></td>
     <td>General execution API for aclnn API in graph use cases (synchronous API). Internally calls the two-phase execution serially.</td>
@@ -322,7 +216,109 @@ For CANN operator development or calls (whether built-in or custom operators), t
     <td>General execution API for aclnn API in graph use cases (asynchronous API). Internally calls the first-phase API and registers the second phase with the GE context.</td>
   </tr>
   <tr>
-    <td rowspan="1">op_host</td>
+    <td rowspan="25">op_host</td>
+    <td><a href='op_host/FloorDiv.md'>FloorDiv</a></td>
+    <td>Performs downward rounding division.</td>
+    <td rowspan="5">op_common/op_host/util/math_util.h</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/FloorAlign.md'>FloorAlign</a></td>
+    <td>Aligns downward with align as the unit.</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/CeilDiv.md'>CeilDiv</a></td>
+    <td>Performs upward rounding division.</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/CeilAlign.md'>CeilAlign</a></td>
+    <td>Aligns upward with align as the unit.</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/IsFloatEqual.md'>IsFloatEqual</a></td>
+    <td>Determines whether two float or double values are equal.</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/GetAivCoreNum.md'>GetAivCoreNum</a></td>
+    <td>Gets the number of AI Vector cores on the platform.</td>
+    <td rowspan="11">op_common/op_host/util/platform_util.h</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/GetAicCoreNum.md'>GetAicCoreNum</a></td>
+    <td>Gets the number of AI Cube cores on the platform.</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/GetUbSize.md'>GetUbSize</a></td>
+    <td>Gets the UB (Unified Buffer) space size on the platform, in bytes.</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetUbBlockSize.md'>GetUbBlockSize</a></td>
+    <td>Gets the block unit size of the UB (Unified Buffer) on the platform, in bytes.</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetVRegSize.md'>GetVRegSize</a></td>
+    <td>Gets the size of the vector register on the platform, in bytes.</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetSimtMaxThreadNum.md'>GetSimtMaxThreadNum</a></td>
+    <td>Gets the maximum number of SIMT threads on the platform.</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetSimtMaxDCacheSize.md'>GetSimtMaxDCacheSize</a></td>
+    <td>Gets the maximum SIMT DCache size on the platform, in bytes.</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetCacheLineSize.md'>GetCacheLineSize</a></td>
+    <td>Gets the Cache Line size on the platform, in bytes.</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetSectorCacheLineSize.md'>GetSectorCacheLineSize</a></td>
+    <td>Gets the Sector Cache Line size on the platform, in bytes.</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetNddmaDcacheSize.md'>GetNddmaDcacheSize</a></td>
+    <td>Gets the NDDMA DCache size on the platform, in bytes.</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetWorkspaceSize.md'>GetWorkspaceSize</a></td>
+    <td>Gets the LibApi Workspace size on the platform, in bytes.</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/SetUnknownRank.md'>SetUnknownRank</a></td>
+    <td>Sets the input shape to a dynamic shape with an unknown dimension.</td>
+    <td rowspan="4">op_common/op_host/util/shape_util.h</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/IsUnknownRank.md'>IsUnknownRank</a></td>
+    <td>Checks whether the input shape is a shape with an unknown dimension.</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/SetUnknownShape.md'>SetUnknownShape</a></td>
+    <td>Sets the dimension of the input shape to a known rank, with each axis length set to an unknown value.</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/IsUnknownShape.md'>IsUnknownShape</a></td>
+    <td>Checks whether each axis length of the input shape is an unknown value.</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/InferShape4Broadcast.md'>InferShape4Broadcast</a></td>
+    <td>InferShape method for broadcast operators.</td>
+    <td rowspan="2">op_common/op_host/infershape_broadcast_util.h</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/BroadcastShape.md'>BroadcastShape</a></td>
+    <td>Derives the output shape after broadcast according to the input tensor shape.</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/InferShape4Elewise.md'>InferShape4Elewise</a></td>
+    <td>InferShape method for elewise operators.</td>
+    <td rowspan="1">op_common/op_host/infershape_elewise_util.h</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/InferShape4Reduce.md'>InferShape4Reduce</a></td>
+    <td>InferShape method for reduce operators.</td>
+    <td rowspan="1">op_common/op_host/infershape_reduce_util.h</td>
+  </tr>
+  <tr>
     <td><a href='op_host/AddConfigByArch.md'>AddConfigByArch</a></td>
     <td>Registers AI Core configurations for operators in batches by NPU architecture.</td>
     <td rowspan="1">op_common/op_host/util/op_arch_helper.h</td>

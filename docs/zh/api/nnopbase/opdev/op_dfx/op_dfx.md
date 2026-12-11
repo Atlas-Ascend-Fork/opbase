@@ -7,7 +7,7 @@
 | 接口定义 | 功能说明 |
 | --- | --- |
 | ToString(const std::string &str) | 将std::string转换为ge::AscendString。 |
-| OpDfxGuard(const char *file, int line, OpLevel level, const char*funcName, const char *paramNamesIn, const char *paramNamesOut, const INPUT_TUPLE &&in, const OUTPUT_TUPLE &&out) | DFX统计guard的构造函数。 |
+| OpDfxGuard(const char \*file, int line, OpLevel level, const char \*funcName, const char \*paramNamesIn, const char \*paramNamesOut, const INPUT_TUPLE &&in, const OUTPUT_TUPLE &&out) | DFX统计guard的构造函数。 |
 | OpDfxGuard(const char *file, int line, OpLevel level, const char*funcName) | DFX统计guard的构造函数。 |
 | OpDfxGuard(uint32_t id, const char *file, int line, OpLevel level, const char*funcName, const char *paramNames, const std::tuple<Args...> &t) | DFX统计guard的构造函数。 |
 | OpDfxGuard(uint64_t id, DfxProfilingType type) | DFX统计guard的构造函数。 |

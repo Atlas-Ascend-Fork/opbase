@@ -2,9 +2,9 @@
 
 <!-- md-trans-meta sourceCommit=unknown translatedAt=2026-11-24T07:43:44.629Z pushedAt=2026-12-01T08:17:17.545Z nl=2 -->
 
-Both CANN built-in operators and custom operators (for example, Transformer and NN operators) can call underlying operators through the aclnn APIs (also known as the [L2 APIs](#l2)).
+Both CANN built-in operators and custom operators (for example, Transformer and NN operators) can call underlying operators through the aclnn APIs (also known as the [L2 APIs](#level-2)).
 
-**For implementing aclnn APIs**, this section provides the dependent underlying **framework capability APIs** and **basic tensor operation APIs** (also known as the L0 APIs).
+**For implementing aclnn APIs**, this section provides the dependent underlying **framework capability APIs** and **basic tensor operation APIs** (also known as the [L0 APIs](#level-0)).
 
 - **Framework capability APIs**:
 
@@ -152,7 +152,7 @@ Both CANN built-in operators and custom operators (for example, Transformer and 
 
 ## Basic Concepts
 
-- **Level-0 APIs** <a id="l0"></a>
+- **Level-0 APIs** <a id="level-0"></a>
 
     Abbreviated as the L0 APIs. They represent the host-side APIs that call single kernels. They provide fine-grained APIs (single-kernel dispatch), the basic structures (such as the tensor definition), and public basic capabilities (such as workspace reuse and engine scheduling) for operator API development. Upper-layer applications or L2 APIs can quickly assemble L0 APIs to implement high-performance computation.
 
@@ -170,7 +170,7 @@ Both CANN built-in operators and custom operators (for example, Transformer and 
     l0op::MatMulNzFp162Fp16                   //The MatMul operator input and output are both computed in NZ format, and 2 represents "To", indicating that both input and output are fp16.
     ```
 
-- **Level-2 APIs** <a id="l2"></a>
+- **Level-2 APIs** <a id="level-2"></a>
 
     Abbreviated as the L2 APIs, they are high-level host-side encapsulation of the L0 APIs (internally, they call one or more L0 APIs to implement more flexible functions). This type of APIs provides a direct single-operator call method and hides the internal implementation logic of the operator. You can directly call the L2 APIs to invoke the operators.
 

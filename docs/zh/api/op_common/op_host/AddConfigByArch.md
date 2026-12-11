@@ -2,33 +2,49 @@
 
 ## 功能说明
 
-按NPU架构（NpuArch）批量注册算子的AI Core定义，位于`opbase`命名空间下`ArchConfigHelper`类的静态成员函数。
+本接口按NPU架构（NpuArch）批量注册算子的AI Core定义，为`opbase`命名空间下`ArchConfigHelper`类的静态成员函数。
 
-一次调用即可完成该架构对应的所有SoC版本的注册，无需逐个SoC调用`AddConfig`。接口内部维护架构与SoC版本的映射表（一对多），当前映射关系如下：
+一次调用即可完成该架构对应的所有SoC版本的注册，无需逐个SoC调用`AddConfig`。架构与SoC版本的映射关系（一对多）如下：
 
-| NpuArch常量（Ops::Base命名空间） | 注册的SoC版本 |
-| --- | --- |
-| DAV_1001 | ascend910 |
-| DAV_2002 | ascend310p |
-| DAV_2201 | ascend910b、ascend910_93 |
-| DAV_3002 | ascend310b |
-| DAV_3003 | kirinx90 |
-| DAV_3004 | ascend031 |
-| DAV_3102 | ascend610lite |
-| DAV_3113 | kirin9030 |
-| DAV_3505 | ascend035 |
-| DAV_3510 | ascend950、ascend350 |
-| DAV_5102 | mc62、ascend630 |
-| DAV_5162 | ascend5162 |
-| DAV_9201 | ascend960dt |
-| DAV_9202 | ascend960pr |
+<!-- npu="910" id1 -->
+- DAV_1001：ascend910
+<!-- end id1 -->
+<!-- npu="310p" id2 -->
+- DAV_2002：ascend310p
+<!-- end id2 -->
+<!-- npu="A3,910b" id3 -->
+- DAV_2201：ascend910b、ascend910_93
+<!-- end id3 -->
+<!-- npu="310b" id4 -->
+- DAV_3002：ascend310b
+<!-- end id4 -->
+<!-- npu="x90" id5 -->
+- DAV_3003：kirinx90
+<!-- end id5 -->
+<!-- npu="9030" id6 -->
+- DAV_3113：kirin9030
+<!-- end id6 -->
+<!-- npu="IPV350" id7 -->
+- DAV_3505：ascend035
+<!-- end id7 -->
+<!-- npu="950" id8 -->
+- DAV_3510：ascend950
+<!-- end id8 -->
+<!-- npu="5162A" id9 -->
+- DAV_5162：ascend5162
+<!-- end id9 -->
+<!-- npu="960" id10 -->
+- DAV_9201：ascend960dt
+<!-- end id10 -->
 
 ## 函数原型
 
 ```cpp
-static void AddConfigByArch(ops::OpAICoreDef &aicore, NpuArch arch, ops::OpAICoreConfig &aicoreConfig);
+static void AddConfigByArch(ops::OpAICoreDef &aicore, NpuArch arch, ops::OpAICoreConfig &aicoreConfig)
+```
 
-static void AddConfigByArch(ops::OpAICoreDef &aicore, NpuArch arch);
+```cpp
+static void AddConfigByArch(ops::OpAICoreDef &aicore, NpuArch arch)
 ```
 
 ## 参数说明
