@@ -1,20 +1,19 @@
 # op\_common接口列表
 
-针对CANN算子开发或调用场景（无论是内置还是自定义算子），其开发和调用过程会依赖opbase库提供的公共能力，包括日志获取、算子Tiling/InferShape开发依赖的接口等。
+op_common模块为CANN算子的开发与调用提供公共能力，覆盖内置算子与自定义算子场景，涵盖日志打印、数学计算、平台信息查询、shape推导、AI Core配置注册，以及图场景下执行Aclnn接口等。本章接口按模块进行分类，与op_common头文件目录结构一一对应。
 
 - **关键接口分类**：
 
-  - log：算子日志打印相关宏。
-  - math：数学计算相关接口。
-  - platform：算子执行平台信息相关接口。
-  - infershape：算子shape处理相关接口。
-  - op_host：算子注册AI Core配置相关接口。
-  - op_graph：Aclnn接口在图场景的通用执行接口。
+  - aicpu_common：AI CPU模块的公共接口。
+  - log：日志模块的公共接口。
+  - op_graph：算子的图交付件的公共接口。
+  - op_host：算子的host交付件的公共接口。
+  - op_kernel：AI Core算子的kernel交付件的公共接口。
 
 - **接口说明**：
 
-  - 接口定位：提供详细参数说明的接口为正式接口，支持版本向后兼容；未提供详细参数说明的接口为预留接口，您可以暂时不关注。
-  - 头文件路径：调用本章接口时，请按实际情况include依赖的头文件，一般定义在`${INSTALL_DIR}/include`目录。其中\$\{INSTALL\_DIR\}表示为CANN软件安装后的路径，以root安装为例，安装后路径为`/usr/local/Ascend/cann`。
+  - 接口定位：提供详细参数说明的接口为正式接口，版本间保持向后兼容；未提供详细参数说明的接口为预留接口，暂无需关注。
+  - 头文件路径：本章接口的头文件一般位于`${INSTALL_DIR}/include`目录下，调用时请按实际情况include依赖的头文件。其中\$\{INSTALL\_DIR\}表示CANN软件安装后的路径，以root用户安装为例，安装后路径为`/usr/local/Ascend/cann`。
 
 **表 1** op\_common接口列表
 
@@ -205,111 +204,6 @@
     <td>记录并上报参数列表大小校验错误（带原因），上报EZ0038错误码。</td>
   </tr>
   <tr>
-    <td rowspan="5">math</td>
-    <td><a href='math/FloorDiv.md'>FloorDiv</a></td>
-    <td>向下取整的除法。</td>
-    <td rowspan="5">op_common/op_host/util/math_util.h</td>
-  </tr>
-  <tr>
-    <td><a href='math/FloorAlign.md'>FloorAlign</a></td>
-    <td>以align为单元，向下对齐。</td>
-  </tr>
-  <tr>
-    <td><a href='math/CeilDiv.md'>CeilDiv</a></td>
-    <td>向上取整的除法。</td>
-  </tr>
-  <tr>
-    <td><a href='math/CeilAlign.md'>CeilAlign</a></td>
-    <td>以align为单元，向上对齐。</td>
-  </tr>
-  <tr>
-    <td><a href='math/IsFloatEqual.md'>IsFloatEqual</a></td>
-    <td>判断两个float类型或double类型的数值是否相等。</td>
-  </tr>
-  <tr>
-    <td rowspan="11">platform</td>
-    <td><a href='platform/GetAivCoreNum.md'>GetAivCoreNum</a></td>
-    <td>获取平台AI Vector的核数。</td>
-    <td rowspan="11">op_common/op_host/util/platform_util.h</td>
-  </tr>
-  <tr>
-    <td><a href='platform/GetAicCoreNum.md'>GetAicCoreNum</a></td>
-    <td>获取平台AI Cube的核数。</td>
-  </tr>
-  <tr>
-    <td><a href='platform/GetUbSize.md'>GetUbSize</a></td>
-    <td>获取平台UB（Unified Buffer）空间大小，单位Byte。</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetUbBlockSize.md'>GetUbBlockSize</a></td>
-    <td>获取平台UB（Unified Buffer）的block单元大小，单位Byte。</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetVRegSize.md'>GetVRegSize</a></td>
-    <td>获取平台向量寄存器（Vector Register）的大小，单位Byte。</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetSimtMaxThreadNum.md'>GetSimtMaxThreadNum</a></td>
-    <td>获取平台SIMT最大线程数。</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetSimtMaxDCacheSize.md'>GetSimtMaxDCacheSize</a></td>
-    <td>获取平台SIMT最大DCache大小，单位Byte。</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetCacheLineSize.md'>GetCacheLineSize</a></td>
-    <td>获取平台Cache Line的大小，单位Byte。</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetSectorCacheLineSize.md'>GetSectorCacheLineSize</a></td>
-    <td>获取平台Sector Cache Line的大小，单位Byte。</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetNddmaDcacheSize.md'>GetNddmaDcacheSize</a></td>
-    <td>获取平台NDDMA DCache的大小，单位Byte。</td>
-  </tr>
-  <tr>
-     <td><a href='platform/GetWorkspaceSize.md'>GetWorkspaceSize</a></td>
-    <td>获取平台LibApi Workspace的大小，单位Byte。</td>
-  </tr>
-  <tr>
-    <td rowspan="8">infershape</td>
-    <td><a href='infershape/SetUnknownRank.md'>SetUnknownRank</a></td>
-    <td>设置输入shape为维度不确定的动态shape。</td>
-    <td rowspan="4">op_common/op_host/util/shape_util.h</td>
-  </tr>
-  <tr>
-    <td><a href='infershape/IsUnknownRank.md'>IsUnknownRank</a></td>
-    <td>检查输入shape是否为维度不确定的shape。</td>
-  </tr>
-  <tr>
-    <td><a href='infershape/SetUnknownShape.md'>SetUnknownShape</a></td>
-    <td>设置输入shape的维度为rank，且每根轴长度都为不确定值。</td>
-  </tr>
-  <tr>
-    <td><a href='infershape/IsUnknownShape.md'>IsUnknownShape</a></td>
-    <td>检查输入shape的每一根轴长度是否都为不确定值。</td>
-  </tr>
-  <tr>
-     <td><a href='infershape/InferShape4Broadcast.md'>InferShape4Broadcast</a></td>
-    <td>broadcast类算子的InferShape方法。</td>
-    <td rowspan="2">op_common/op_host/infershape_broadcast_util.h</td>
-  </tr>
-  <tr>
-     <td><a href='infershape/BroadcastShape.md'>BroadcastShape</a></td>
-    <td>根据输入张量的shape推导broadcast后的输出shape。</td>
-  </tr>
-  <tr>
-     <td><a href='infershape/InferShape4Elewise.md'>InferShape4Elewise</a></td>
-    <td>elewise类算子的InferShape方法。</td>
-    <td rowspan="1">op_common/op_host/infershape_elewise_util.h</td>
-  </tr>
-  <tr>
-     <td><a href='infershape/InferShape4Reduce.md'>InferShape4Reduce</a></td>
-    <td>reduce类算子的InferShape方法。</td>
-    <td rowspan="1">op_common/op_host/infershape_reduce_util.h</td>
-  </tr>
-  <tr>
     <td rowspan="2">op_graph</td>
     <td><a href='op_graph/CANN_OPS_OPB_SYN_EXEC_ACLNN.md'>CANN_OPS_OPB_SYN_EXEC_ACLNN</a></td>
     <td>Aclnn接口在图场景的通用执行接口（同步接口），内部串行调用两阶段执行。</td>
@@ -320,7 +214,109 @@
     <td>Aclnn接口在图场景的通用执行接口（异步接口），内部调用了一阶段接口，并把二阶段注册给了GE的context。</td>
   </tr>
   <tr>
-    <td rowspan="1">op_host</td>
+    <td rowspan="25">op_host</td>
+    <td><a href='op_host/FloorDiv.md'>FloorDiv</a></td>
+    <td>向下取整的除法。</td>
+    <td rowspan="5">op_common/op_host/util/math_util.h</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/FloorAlign.md'>FloorAlign</a></td>
+    <td>以align为单元，向下对齐。</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/CeilDiv.md'>CeilDiv</a></td>
+    <td>向上取整的除法。</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/CeilAlign.md'>CeilAlign</a></td>
+    <td>以align为单元，向上对齐。</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/IsFloatEqual.md'>IsFloatEqual</a></td>
+    <td>判断两个float类型或double类型的数值是否相等。</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/GetAivCoreNum.md'>GetAivCoreNum</a></td>
+    <td>获取平台AI Vector的核数。</td>
+    <td rowspan="11">op_common/op_host/util/platform_util.h</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/GetAicCoreNum.md'>GetAicCoreNum</a></td>
+    <td>获取平台AI Cube的核数。</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/GetUbSize.md'>GetUbSize</a></td>
+    <td>获取平台UB（Unified Buffer）空间大小，单位Byte。</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetUbBlockSize.md'>GetUbBlockSize</a></td>
+    <td>获取平台UB（Unified Buffer）的block单元大小，单位Byte。</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetVRegSize.md'>GetVRegSize</a></td>
+    <td>获取平台向量寄存器（Vector Register）的大小，单位Byte。</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetSimtMaxThreadNum.md'>GetSimtMaxThreadNum</a></td>
+    <td>获取平台SIMT最大线程数。</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetSimtMaxDCacheSize.md'>GetSimtMaxDCacheSize</a></td>
+    <td>获取平台SIMT最大DCache大小，单位Byte。</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetCacheLineSize.md'>GetCacheLineSize</a></td>
+    <td>获取平台Cache Line的大小，单位Byte。</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetSectorCacheLineSize.md'>GetSectorCacheLineSize</a></td>
+    <td>获取平台Sector Cache Line的大小，单位Byte。</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetNddmaDcacheSize.md'>GetNddmaDcacheSize</a></td>
+    <td>获取平台NDDMA DCache的大小，单位Byte。</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/GetWorkspaceSize.md'>GetWorkspaceSize</a></td>
+    <td>获取平台LibApi Workspace的大小，单位Byte。</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/SetUnknownRank.md'>SetUnknownRank</a></td>
+    <td>设置输入shape为维度不确定的动态shape。</td>
+    <td rowspan="4">op_common/op_host/util/shape_util.h</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/IsUnknownRank.md'>IsUnknownRank</a></td>
+    <td>检查输入shape是否为维度不确定的shape。</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/SetUnknownShape.md'>SetUnknownShape</a></td>
+    <td>设置输入shape的维度为rank，且每根轴长度都为不确定值。</td>
+  </tr>
+  <tr>
+    <td><a href='op_host/IsUnknownShape.md'>IsUnknownShape</a></td>
+    <td>检查输入shape的每一根轴长度是否都为不确定值。</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/InferShape4Broadcast.md'>InferShape4Broadcast</a></td>
+    <td>broadcast类算子的InferShape方法。</td>
+    <td rowspan="2">op_common/op_host/infershape_broadcast_util.h</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/BroadcastShape.md'>BroadcastShape</a></td>
+    <td>根据输入张量的shape推导broadcast后的输出shape。</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/InferShape4Elewise.md'>InferShape4Elewise</a></td>
+    <td>elewise类算子的InferShape方法。</td>
+    <td rowspan="1">op_common/op_host/infershape_elewise_util.h</td>
+  </tr>
+  <tr>
+     <td><a href='op_host/InferShape4Reduce.md'>InferShape4Reduce</a></td>
+    <td>reduce类算子的InferShape方法。</td>
+    <td rowspan="1">op_common/op_host/infershape_reduce_util.h</td>
+  </tr>
+  <tr>
     <td><a href='op_host/AddConfigByArch.md'>AddConfigByArch</a></td>
     <td>按NPU架构批量注册算子的AI Core配置。</td>
     <td rowspan="1">op_common/op_host/util/op_arch_helper.h</td>

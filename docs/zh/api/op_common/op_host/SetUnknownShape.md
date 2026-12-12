@@ -36,6 +36,6 @@ auto out_shape = context->GetOutputShape(0);
 OP_CHECK_NULL_WITH_CONTEXT(context, out_shape);
 
 if (Ops::Base::IsUnknownShape(*in_shape)) {
-    Ops::Base::SetUnknownShape(0, *out_shape);
+    Ops::Base::SetUnknownShape(in_shape->GetDimNum(), *out_shape);
 }
 ```
