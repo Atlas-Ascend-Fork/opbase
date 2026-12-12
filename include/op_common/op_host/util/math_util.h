@@ -25,6 +25,7 @@
 namespace Ops {
 namespace Base {
 /**
+ * x and y must be non-negative; negative inputs truncate toward zero.
  * if y is 0, return x
  */
 template <typename T>
@@ -34,6 +35,7 @@ auto FloorDiv(T x, T y) -> typename std::enable_if<std::is_integral<T>::value, T
 }
 
 /**
+ * x and align must be non-negative; negative inputs truncate toward zero.
  * if align is 0, return 0
  */
 template <typename T>

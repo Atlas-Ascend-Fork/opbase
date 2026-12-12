@@ -17,8 +17,8 @@ auto FloorAlign(T x, T align) -> typename std::enable_if<std::is_integral<T>::va
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| x | Input | Value to be aligned downward. |
-| align | Input | Alignment unit. |
+| x | Input | Value to be aligned downward, must be a non-negative integer. |
+| align | Input | Alignment unit, must be a non-negative integer. |
 
 ## Return Values
 
@@ -27,6 +27,7 @@ T: Returns the value aligned down with *align* as the unit. If *align* is **0**,
 ## Constraints
 
 The value to be aligned down and the alignment unit are of the same integral type (excluding the bool type).
+For negative inputs, the result is truncated toward zero as in C++ integer division, and the downward alignment semantics is not guaranteed.
 
 ## Examples
 

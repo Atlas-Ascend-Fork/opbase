@@ -17,8 +17,8 @@ auto FloorDiv(T x, T y) -> typename std::enable_if<std::is_integral<T>::value, T
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| x | Input | Dividend. |
-| y | Input | Divisor. |
+| x | Input | Dividend, must be a non-negative integer. |
+| y | Input | Divisor, must be a non-negative integer. |
 
 ## Return Values
 
@@ -27,6 +27,7 @@ T: Returns the floor division result. If the divisor is **0**, the dividend is r
 ## Constraints
 
 The divisor and dividend must be integers of the same type (excluding the `bool` type).
+For negative inputs, the result is truncated toward zero as in C++ integer division, and the floor semantics is not guaranteed.
 
 ## Examples
 
