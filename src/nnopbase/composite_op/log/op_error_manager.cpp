@@ -32,6 +32,17 @@ static const std::string g_errorInfoJson = R"(
     },
     {
         "errClass": "AclNN Errors",
+        "errTitle": "AclNN_Inner_Error",
+        "ErrCode": "EZ9001",
+        "ErrMessage": "%s",
+        "Arglist": "message",
+        "suggestion": {
+            "Possible Cause": "N/A",
+            "Solution": "1. Check whether the CANN package is correct.\n2. Check whether the environment variable is correct."
+        }
+    },
+    {
+        "errClass": "AclNN Errors",
         "errTitle": "AclNN_Parameter_Error",
         "ErrCode": "EZ1001",
         "ErrMessage": "%s",
