@@ -273,7 +273,18 @@ public:
             SyncAll();
             groupOp.Process(args...);
         } else if constexpr (isContiguous && batchInvariant) {
-            groupTiling.ubFactorA = tiling_->resultBlock / sizeof(DataType);
+            // stage2 copies the whole groupR x A tile from workspace into one pre buffer.
+            // Cap ubFactorA so groupR * ubFactorA * sizeof(DataType) fits in basicBlock,
+            // and keep the A tile 32B aligned.
+            constexpr uint64_t ALIGN_ELEMS = UB_BLOCK / sizeof(DataType);
+            uint64_t maxAByBasicBlock = tiling_->basicBlock / (sizeof(DataType) * tiling_->groupR);
+            uint64_t ubFactorAByBlock = tiling_->resultBlock / sizeof(DataType);
+            if (ubFactorAByBlock > maxAByBasicBlock) {
+                ubFactorAByBlock = maxAByBasicBlock;
+            }
+            ubFactorAByBlock = Ops::Base::FloorAlign(ubFactorAByBlock, ALIGN_ELEMS);
+            groupTiling.ubFactorA = ubFactorAByBlock;
+            groupTiling.factorATotalCnt = Ops::Base::CeilDiv(groupTiling.shape[1], groupTiling.ubFactorA);
             groupTiling.factorACntPerCore = Ops::Base::CeilDiv(groupTiling.factorATotalCnt,
                                                                static_cast<uint64_t>(tiling_->realCoreNum));
             using SchTypeR = ReduceSchAuxBatchInvariant<&SchLoopInfo, std::remove_reference_t<decltype(*this)>, true,
