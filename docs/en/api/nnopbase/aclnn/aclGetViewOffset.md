@@ -66,13 +66,15 @@ ret = aclGetFormat(xTensor, &format);
 int64_t *storageDims = nullptr;
 uint64_t storageDimsNum = 0;
 ret = aclGetStorageShape(xTensor, &storageDims, &storageDimsNum);
-// Device-side address.
-void *deviceAddr;
+// Replace nullptr with a valid 32-byte-aligned device address before use.
+void *deviceAddr = nullptr;
 
 // 3. Create a tensor based on the attributes of xTensor.
 aclTensor *yTensor = aclCreateTensor(viewDims, viewDimsNum, dataType, stridesValue, offset, format, storageDims, storageDimsNum, deviceAddr);
 
-// 4. Manually release the memory.
+// 4. Destroy both tensor descriptors and release the arrays.
+ret = aclDestroyTensor(yTensor);
+ret = aclDestroyTensor(xTensor);
 delete[] viewDims;
 delete[] stridesValue;
 delete[] storageDims;
