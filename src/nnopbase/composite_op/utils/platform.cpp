@@ -369,7 +369,7 @@ const PlatformInfo& PlatformThreadLocalCtx::GetPlatformInfo()
         PlatformInfo* info = new PlatformInfo(platformInfoList_.size());
         platformInfoList_.push_back(info);
     }
-    OP_LOGI("GetCurrentPlatformInfo, get current device is: %d, tPlatformInfoList.size(): %lu", deviceId,
+    OP_LOGD("GetCurrentPlatformInfo, get current device is: %d, tPlatformInfoList.size(): %lu", deviceId,
             platformInfoList_.size());
     if (!platformInfoList_[deviceId]->Valid()) {
         fe::PlatFormInfos* platformOriginInfo = new fe::PlatFormInfos();
