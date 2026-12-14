@@ -764,7 +764,7 @@ bool AddOpExecCache(OpExecCache* exec) { return g_opExecCacheManager.AddOpExecCa
 
 void* GetOpExecCacheManager()
 {
-    OP_LOGI("Get op exec cache manager.");
+    OP_LOGD("Get op exec cache manager.");
     g_opExecCacheManager.IncreaseUseCount();
     return PtrCastTo<void>(&g_opExecCacheManager);
 }
@@ -775,7 +775,7 @@ void ReleaseOpExecCacheManager(void* ptr)
         OP_LOGI("Release op exec cache manager, but get nullptr.");
         return;
     }
-    OP_LOGI("Release op exec cache manager.");
+    OP_LOGD("Release op exec cache manager.");
     OpExecCacheManager* manager = PtrCastTo<OpExecCacheManager>(ptr);
     manager->DecreaseUseCount();
 }
@@ -1480,7 +1480,7 @@ OpExecCacheWrap::OpExecCacheWrap(OpExecCache* cache) : opExecCache_(cache)
     opLogInfo_ = tlsData->threadLocalContext.logInfo_;
     hugeMemPoolIndex_ = tlsData->threadLocalContext.poolIndex_;
     opExecCacheManager_ = GetOpExecCacheManager();
-    OP_LOGI("Op exec cache get device ptr list: %s. Hugemem trace: huge mem pool index: %d", ReportAddr().c_str(),
+    OP_LOGD("Op exec cache get device ptr list: %s. Hugemem trace: huge mem pool index: %d", ReportAddr().c_str(),
             hugeMemPoolIndex_);
 }
 
@@ -1490,7 +1490,7 @@ OpExecCacheWrap::~OpExecCacheWrap()
     tlsData->threadLocalContext.Init();
     tlsData->threadLocalContext.poolIndex_ = hugeMemPoolIndex_;
     ReleaseOpExecCacheManager(opExecCacheManager_);
-    OP_LOGI("Hugemem trace: huge mem pool index: %d", hugeMemPoolIndex_);
+    OP_LOGD("Hugemem trace: huge mem pool index: %d", hugeMemPoolIndex_);
 }
 
 aclnnStatus OpExecCacheWrap::Run(void* workspaceAddr, const aclrtStream stream)

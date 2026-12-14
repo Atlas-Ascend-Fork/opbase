@@ -26,21 +26,21 @@ bool IsExceptionDumpEnable()
 #else
     static bool isExceptionEnable = Adx::AdumpGetDumpSwitch(Adx::DumpType::EXCEPTION);
 #endif
-    OP_LOGI("Exception dump = %d", isExceptionEnable);
+    OP_LOGD("Exception dump = %d", isExceptionEnable);
     return isExceptionEnable;
 }
 
 bool IsArgExceptionDumpEnable()
 {
     static bool isArgExceptionEnable = Adx::AdumpGetDumpSwitch(Adx::DumpType::ARGS_EXCEPTION);
-    OP_LOGI("Arg exception dump = %d", isArgExceptionEnable);
+    OP_LOGD("Arg exception dump = %d", isArgExceptionEnable);
     return isArgExceptionEnable;
 }
 
 bool IsOverflowDumpEnable()
 {
     static bool isOverflowEnable = Adx::AdumpGetDumpSwitch(Adx::DumpType::OP_OVERFLOW);
-    OP_LOGI("Overflow dump = %d", isOverflowEnable);
+    OP_LOGD("Overflow dump = %d", isOverflowEnable);
     return isOverflowEnable;
 }
 
@@ -49,7 +49,7 @@ bool IsNeedL0ExceptionDump()
     static NpuArch npuArch = GetCurrentPlatformInfo().GetCurNpuArch();
     static bool isNeed = ((npuArch == Ops::Base::DAV_1001 || npuArch == Ops::Base::DAV_3002) &&
                           IsArgExceptionDumpEnable());
-    OP_LOGI("NPU arch: %u, L0 exception dump needed: %d.", npuArch, isNeed);
+    OP_LOGD("NPU arch: %u, L0 exception dump needed: %d.", npuArch, isNeed);
     return isNeed;
 }
 
