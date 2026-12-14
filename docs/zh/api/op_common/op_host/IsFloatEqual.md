@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-判断两个float类型或double类型的数值是否相等。
+判断两个float类型或double类型的数值是否近似相等。
 
 ## 函数原型
 
@@ -20,7 +20,7 @@ auto IsFloatEqual(T a, T b) -> typename std::enable_if<std::is_floating_point<T>
 
 ## 返回值说明
 
-返回bool类型。true表示两个float或double类型数值相等;false表示两个float或double类型数值不相等。
+对于两个有限数，当绝对差小于或等于`std::numeric_limits<T>::epsilon()`时返回true，否则返回false。任一输入为NaN时返回false。
 
 ## 约束说明
 

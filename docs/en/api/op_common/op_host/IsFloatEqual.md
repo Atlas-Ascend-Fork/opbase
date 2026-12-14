@@ -4,7 +4,7 @@
 
 ## Function
 
-Checks if two `float` or `double` values are equal.
+Checks if two `float` or `double` values are approximately equal.
 
 ## Prototype
 
@@ -22,7 +22,7 @@ auto IsFloatEqual(T a, T b) -> typename std::enable_if<std::is_floating_point<T>
 
 ## Return Values
 
-`bool` value. **true** indicates that the two `float` or `double` values are equal, and **false** indicates that they are not equal.
+For two finite values, returns **true** if their absolute difference is less than or equal to `std::numeric_limits<T>::epsilon()` and **false** otherwise. If either input is NaN, returns **false**.
 
 ## Constraints
 
