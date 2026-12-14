@@ -21,7 +21,13 @@ bool CanCast(const ge::DataType from, const ge::DataType to)
 
 ## Return Values
 
-`true`: cast successfully; `false`: otherwise.
+This function checks the types without converting any data. It returns `false` for the following conversions and `true` otherwise.
+
+- From a complex type to a non-complex type.
+- From a floating-point type to an integer type.
+- From a non-Boolean type to a Boolean type.
+
+For example, converting `DT_INT32` to `DT_INT8` returns `true` even if the source value is outside the range of the destination type.
 
 ## Constraints
 

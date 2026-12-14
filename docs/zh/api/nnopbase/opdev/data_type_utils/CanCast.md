@@ -19,7 +19,13 @@ bool CanCast(const ge::DataType from, const ge::DataType to)
 
 ## 返回值说明
 
-若成功cast返回true，否则返回false。
+该接口只判断类型转换规则，不执行数据转换。以下情况返回false，其他情况返回true。
+
+- 从复数类型转为非复数类型。
+- 从浮点类型转为整数类型。
+- 从非布尔类型转为布尔类型。
+
+例如，`DT_INT32`转为`DT_INT8`时返回true，但这不保证源数值在目标类型的表示范围内。
 
 ## 约束说明
 
