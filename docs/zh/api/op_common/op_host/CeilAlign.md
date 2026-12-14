@@ -20,7 +20,7 @@ auto CeilAlign(T x, T align) -> typename std::enable_if<std::is_integral<T>::val
 
 ## 返回值说明
 
-T：返回以align为单元，向上对齐的结果，当align为0时，返回0。
+T：返回以align为单元，向上对齐的结果，当align为0时，返回0。当x非负且align为正时，如果向上对齐的结果超过类型T的最大值，则返回`std::numeric_limits<T>::max()`，该值不一定是align的整数倍。例如，`CeilAlign<uint8_t>(253, 8)`返回255。
 
 ## 约束说明
 

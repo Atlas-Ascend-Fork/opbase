@@ -22,7 +22,7 @@ auto CeilAlign(T x, T align) -> typename std::enable_if<std::is_integral<T>::val
 
 ## Return Values
 
-`T`: Returns the value aligned upward to the nearest multiple of *align*. If *align* is **0**, **0** is returned.
+`T`: Returns the value aligned upward to the nearest multiple of *align*. If *align* is **0**, **0** is returned. For nonnegative *x* and positive *align*, if the aligned result exceeds the maximum value of type `T`, the function returns `std::numeric_limits<T>::max()`. This value may not be a multiple of *align*. For example, `CeilAlign<uint8_t>(253, 8)` returns **255**.
 
 ## Constraints
 
