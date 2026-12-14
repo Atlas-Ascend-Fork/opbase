@@ -323,3 +323,88 @@ TEST_F(TestFp16, BoolConversionMatchesFloatForEveryEncoding)
         EXPECT_EQ(static_cast<bool>(value), static_cast<bool>(static_cast<float>(value))) << "bits=" << bits;
     }
 }
+
+// int32_t 赋值的溢出边界：fp16 最大有限值为 65504，超出范围的整数应转换为带符号的无穷。
+// INT32_MIN 必须单独看护：它的相反数超出 int32_t 范围，取负路径在 -ftrapv 下会直接中止进程。
+TEST_F(TestFp16, AssignInt32OverflowBoundary)
+{
+    constexpr uint16_t positiveInfinity = 0x7C00U;
+    constexpr uint16_t negativeInfinity = 0xFC00U;
+
+    // INT32_MIN：转换过程不得中止，结果为负无穷
+    fp16_t int32Min = INT32_MIN;
+    EXPECT_EQ(int32Min.val, negativeInfinity);
+
+    // INT32_MIN 的邻近值与 INT32_MAX：同样超出 fp16 范围
+    fp16_t int32MinPlusOne = INT32_MIN + 1;
+    EXPECT_EQ(int32MinPlusOne.val, negativeInfinity);
+    fp16_t int32Max = INT32_MAX;
+    EXPECT_EQ(int32Max.val, positiveInfinity);
+    fp16_t int32MaxMinusOne = INT32_MAX - 1;
+    EXPECT_EQ(int32MaxMinusOne.val, positiveInfinity);
+
+    // 溢出边界两侧：65504 为最大有限值，65520 起向上舍入为无穷
+    fp16_t maxFinite = 65504;
+    EXPECT_EQ(maxFinite.val, 0x7BFFU);
+    fp16_t lastFiniteBeforeOverflow = 65519;
+    EXPECT_EQ(lastFiniteBeforeOverflow.val, 0x7BFFU);
+    fp16_t firstOverflow = 65520;
+    EXPECT_EQ(firstOverflow.val, positiveInfinity);
+    fp16_t negativeMaxFinite = -65504;
+    EXPECT_EQ(negativeMaxFinite.val, 0xFBFFU);
+    fp16_t negativeFirstOverflow = -65520;
+    EXPECT_EQ(negativeFirstOverflow.val, negativeInfinity);
+}
+
+// 修复不应改变范围内的转换结果：对照值由 fp16 的编码规则推导（符号位 + 偏置指数 + 尾数）
+TEST_F(TestFp16, AssignInt32InRangeUnchanged)
+{
+    fp16_t zero = 0;
+    EXPECT_EQ(zero.val, 0x0000U);
+    fp16_t one = 1;
+    EXPECT_EQ(one.val, 0x3C00U); // 1.0 = 2^0，指数 15
+    fp16_t negativeOne = -1;
+    EXPECT_EQ(negativeOne.val, 0xBC00U);
+    fp16_t eleven = 11;
+    EXPECT_EQ(eleven.val, 0x4980U); // 11 = 1.375 * 2^3，指数 18，尾数 0.375 * 1024 = 384
+    fp16_t negativeEleven = -11;
+    EXPECT_EQ(negativeEleven.val, 0xC980U);
+    fp16_t exactPowerOfTwo = 2048;
+    EXPECT_EQ(exactPowerOfTwo.val, 0x6800U); // 2048 = 2^11，指数 26
+    fp16_t negativePowerOfTwo = -2048;
+    EXPECT_EQ(negativePowerOfTwo.val, 0xE800U);
+    fp16_t oneUlpAbovePowerOfTwo = 2050; // 2048 至 4095 区间内相邻 fp16 值间隔为 2，2050 可精确表示
+    EXPECT_EQ(oneUlpAbovePowerOfTwo.val, 0x6801U);
+    fp16_t roundedDownToPowerOfTwo = 2049; // 2049 位于 2048 与 2050 的中点，向偶数舍入到 2048
+    EXPECT_EQ(roundedDownToPowerOfTwo.val, 0x6800U);
+    fp16_t roundedUpAbovePowerOfTwo = 2051;           // 2051 位于 2050 与 2052 的中点，向偶数舍入到 2052
+    EXPECT_EQ(roundedUpAbovePowerOfTwo.val, 0x6802U); // 2052 = 1.00390625 * 2^11
+}
+
+// int64_t 赋值的范围判断：等于 INT32_MIN 的值也必须直接返回负无穷，不能回落到 int32_t 赋值
+TEST_F(TestFp16, AssignInt64OverflowBoundary)
+{
+    constexpr uint16_t positiveInfinity = 0x7C00U;
+    constexpr uint16_t negativeInfinity = 0xFC00U;
+
+    fp16_t int64Min = static_cast<int64_t>(INT64_MIN);
+    EXPECT_EQ(int64Min.val, negativeInfinity);
+    fp16_t belowInt32Min = static_cast<int64_t>(INT32_MIN) - 1;
+    EXPECT_EQ(belowInt32Min.val, negativeInfinity);
+    fp16_t exactlyInt32Min = static_cast<int64_t>(INT32_MIN);
+    EXPECT_EQ(exactlyInt32Min.val, negativeInfinity);
+    fp16_t int32MinPlusOne = static_cast<int64_t>(INT32_MIN) + 1;
+    EXPECT_EQ(int32MinPlusOne.val, negativeInfinity);
+    fp16_t exactlyInt32Max = static_cast<int64_t>(INT32_MAX);
+    EXPECT_EQ(exactlyInt32Max.val, positiveInfinity);
+    fp16_t aboveInt32Max = static_cast<int64_t>(INT32_MAX) + 1;
+    EXPECT_EQ(aboveInt32Max.val, positiveInfinity);
+    fp16_t int64Max = static_cast<int64_t>(INT64_MAX);
+    EXPECT_EQ(int64Max.val, positiveInfinity);
+
+    // int64_t 入口的范围内结果与 int32_t 入口一致
+    fp16_t inRange = static_cast<int64_t>(-1024);
+    EXPECT_EQ(inRange.val, static_cast<fp16_t>(-1024).val);
+    fp16_t inRangePositive = static_cast<int64_t>(1024);
+    EXPECT_EQ(inRangePositive.val, static_cast<fp16_t>(1024).val);
+}

@@ -1135,6 +1135,9 @@ fp16_t& fp16_t::operator=(const int32_t& iVal)
 {
     if (iVal == 0) {
         val = 0;
+    } else if (iVal == INT32_MIN) {
+        // INT32_MIN 的相反数超出 int32_t 范围，不能走下方取负路径；其绝对值也超出 fp16 最大有限值，直接返回负无穷
+        val = FP16_CONSTRUCTOR(1u, FP16_MAX_EXP, 0);
     } else {
         uint32_t uiVal = *(reinterpret_cast<const uint32_t*>(&iVal));
         uint16_t sRet = (uint16_t)(uiVal >> BitShift_31);
@@ -1304,7 +1307,8 @@ fp16_t& fp16_t::operator=(const double& dVal)
 
 tagFp16& fp16_t::operator=(const int64_t& iVal)
 {
-    if (iVal < INT32_MIN) {
+    // 等于 INT32_MIN 时也直接返回负无穷，避免回落到 int32_t 赋值后对其取负
+    if (iVal <= INT32_MIN) {
         uint16_t eRet = FP16_MAX_EXP;
         uint16_t mRet = 0;
         val = FP16_CONSTRUCTOR(1u, eRet, mRet);
