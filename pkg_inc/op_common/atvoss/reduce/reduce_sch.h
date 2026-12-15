@@ -275,8 +275,11 @@ public:
         } else if constexpr (isContiguous && batchInvariant) {
             // stage2 copies the whole groupR x A tile from workspace into one pre buffer.
             // Cap ubFactorA so groupR * ubFactorA * sizeof(DataType) fits in basicBlock,
-            // and keep the A tile 32B aligned.
-            constexpr uint64_t ALIGN_ELEMS = UB_BLOCK / sizeof(DataType);
+            // and keep the A tile 32B aligned. The alignment unit must match the stage2
+            // copy-in view (CalculateViewRAMode: UB_BLOCK / MIN_DTYPE_BYTES), not the
+            // promoted DataType: the view pads the A tile by MIN_DTYPE_BYTES elements,
+            // so aligning by the promoted DataType can overrun basicBlock after padding.
+            constexpr uint64_t ALIGN_ELEMS = UB_BLOCK / OpDag::MinDtypeBytes;
             uint64_t maxAByBasicBlock = tiling_->basicBlock / (sizeof(DataType) * tiling_->groupR);
             uint64_t ubFactorAByBlock = tiling_->resultBlock / sizeof(DataType);
             if (ubFactorAByBlock > maxAByBasicBlock) {
