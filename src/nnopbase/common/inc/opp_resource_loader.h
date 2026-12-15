@@ -16,8 +16,6 @@
 
 namespace op {
 namespace opploader {
-aclnnStatus LoadOppResource();
-void ReleaseOppResource();
 void LoadAllOppPackage();
 } // namespace opploader
 } // namespace op

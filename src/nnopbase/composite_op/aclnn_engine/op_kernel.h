@@ -1707,14 +1707,15 @@ private:
 
         /* 2. Generate key for inputs. */
         auto ret = GenKeyByArgs(integralKey, inputInfos_, inputs);
-        if (ret != ACLNN_SUCCESS) {
-            return ret;
-        }
+        OP_CHECK(ret == ACLNN_SUCCESS, OP_LOGW("Failed to generate the key for inputs."), return ret);
         /* 3. Generate key for outputs. */
+        // 当前不校验返回值、仅打印告警：该逻辑已在现网使用，校验后提前返回的影响无法评估；
+        // 本仓UT中多余的空输出参数也会走到此失败分支，提前返回将导致匹配不到bin
         ret = GenKeyByArgs(integralKey, outputInfos_, outputs);
         if (ret != ACLNN_SUCCESS) {
-            OP_LOGW("genKeyByArgs failed to generate the key for outputs.");
+            OP_LOGW("Failed to generate the key for outputs.");
         }
+
         len.ctxAndtensorLen = integralKey - originalKey;
         OP_LOGD("ctxAndtensorLen: %zu, addr[%p, %p]: [%s].", len.ctxAndtensorLen, integralKey, originalKey,
                 GetReadableKey(std::string(originalKey, len.ctxAndtensorLen), len).c_str());
