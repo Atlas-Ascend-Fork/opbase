@@ -9,6 +9,7 @@
  */
 #include "indv_hash.h"
 #include "opdev/op_dfx.h"
+#include "securec.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -21,15 +22,30 @@ size_t NnopbaseHashBinary(const NnopbaseUChar* const addr, const size_t len)
     size_t rem = len % sizeof(uint64_t);
     size_t i = 0U;
     size_t seed = 0U;
-    const uint64_t* ptr = op::internal::PtrCastTo<const uint64_t>(addr);
+    const NnopbaseUChar* ptr = addr;
 
-    while (i < size) {
-        seed ^= hasher(*ptr) + NNOPBASE_HASH_SEED + (seed << 6U) + (seed >> 2U);
-        ptr++;
-        i++;
+    if ((reinterpret_cast<uintptr_t>(ptr) % sizeof(uint64_t)) == 0U) {
+        const uint64_t* ptr64 = op::internal::PtrCastTo<const uint64_t>(ptr);
+        while (i < size) {
+            seed ^= hasher(*ptr64) + NNOPBASE_HASH_SEED + (seed << 6U) + (seed >> 2U);
+            ptr64++;
+            i++;
+        }
+        ptr = op::internal::PtrCastTo<const NnopbaseUChar>(ptr64);
+    } else {
+        while (i < size) {
+            uint64_t value = 0U;
+            if (memcpy_s(&value, sizeof(value), ptr, sizeof(value)) != EOK) {
+                OP_LOGW("Failed to read hash input block with memcpy_s.");
+                return seed;
+            }
+            seed ^= hasher(value) + NNOPBASE_HASH_SEED + (seed << 6U) + (seed >> 2U);
+            ptr += sizeof(value);
+            i++;
+        }
     }
     if (rem != 0) {
-        const NnopbaseUChar* p = op::internal::PtrCastTo<const NnopbaseUChar>(ptr);
+        const NnopbaseUChar* p = ptr;
         uint64_t val = 0U;
         for (size_t j = 0U; j < rem; ++j) {
             val |= (*p);
