@@ -12,6 +12,7 @@
 #include "securec.h"
 #include "utils/indv_debug_assert.h"
 #include "runtime/runtime/rt_model.h"
+#include "version_gate.h"
 #include <cstdlib>
 #include <memory>
 
@@ -206,6 +207,7 @@ aclnnStatus IndvHcclWrapper::IndvHcclWrapperInit(const char* loadSoPath, const b
     hcclThreadAcquireWithStreamHandle = nullptr;
     hcommThreadNotifyRecordOnThreadHandle = nullptr;
     hcommThreadNotifyWaitOnThreadHandle = nullptr;
+    hcclThreadAcquireWithConfigHandle = nullptr;
     hcclDedicatedThreadAcquireHandle = nullptr;
     hcclEngineCtxCreateHandle = nullptr;
     hcclGetNotifyNumInThreadHandle = nullptr;
@@ -429,13 +431,13 @@ aclnnStatus IndvHcclWrapper::HcclGetUnfoldThread(HcclComm comm, uint64_t* thread
                 "notifyRet = %d.",
                 comm, unfoldCtxTag, *threadHandle, notifyNum, notifyRet);
         // notify数查询成功且大于等于A5同步所需的notify槽位数，说明展开流线程可直接复用
-        if (notifyRet == HCCL_SUCCESS && notifyNum >= UNFOLD_THREAD_NOTIFY_NUM) {
+        if (notifyRet == HCCL_SUCCESS && notifyNum >= mc2::UNFOLD_THREAD_NOTIFY_NUM) {
             return OK;
         }
         OP_LOGI("Unfold thread has no usable notify (notifyNum = %u, notifyRet = %d), supplement notify on the "
                 "original thread, comm = %p, unfoldCtxTag = %s, threadHandle = %lu.",
                 notifyNum, notifyRet, comm, unfoldCtxTag, *threadHandle);
-        NNOPBASE_ASSERT_OK_RETVAL(HcclAcquireUnfoldThread(comm, UNFOLD_THREAD_NOTIFY_NUM, threadHandle));
+        NNOPBASE_ASSERT_OK_RETVAL(HcclAcquireUnfoldThread(comm, mc2::UNFOLD_THREAD_NOTIFY_NUM, threadHandle));
         *(static_cast<uint64_t*>(ctx)) = *threadHandle;
         OP_LOGI("HcclGetUnfoldThread supplement notify success, comm = %p, unfoldCtxTag = %s, threadHandle = %lu.",
                 comm, unfoldCtxTag, *threadHandle);
@@ -445,7 +447,7 @@ aclnnStatus IndvHcclWrapper::HcclGetUnfoldThread(HcclComm comm, uint64_t* thread
     // 当前上下文中尚无展开流线程，参考hccl侧HcclGetAicpuThread申请一个并落盘到通信引擎上下文
     OP_LOGI("Unfold thread not found in ctx, acquire a new one, comm = %p, unfoldCtxTag = %s, ret = %u, ctx = %p.",
             comm, unfoldCtxTag, ret, ctx);
-    NNOPBASE_ASSERT_OK_RETVAL(HcclAcquireUnfoldThread(comm, UNFOLD_THREAD_NOTIFY_NUM, threadHandle));
+    NNOPBASE_ASSERT_OK_RETVAL(HcclAcquireUnfoldThread(comm, mc2::UNFOLD_THREAD_NOTIFY_NUM, threadHandle));
     NNOPBASE_ASSERT_OK_RETVAL(HcclSaveUnfoldThread(comm, unfoldCtxTag, *threadHandle));
     OP_LOGI("HcclGetUnfoldThread acquire success, comm = %p, unfoldCtxTag = %s, threadHandle = %lu.", comm,
             unfoldCtxTag, *threadHandle);
@@ -455,13 +457,34 @@ aclnnStatus IndvHcclWrapper::HcclGetUnfoldThread(HcclComm comm, uint64_t* thread
 aclnnStatus IndvHcclWrapper::HcclAcquireUnfoldThread(HcclComm comm, uint32_t notifyNum, uint64_t* threadHandle)
 {
     NNOPBASE_ASSERT_NOTNULL_RETVAL(threadHandle);
-    NNOPBASE_ASSERT_NOTNULL_RETVAL(hcclDedicatedThreadAcquireHandle);
 
-    HcclResult ret = hcclDedicatedThreadAcquireHandle(comm, NNOPBASE_DED_THREAD_TYPE_AICPU_LAUNCH, notifyNum,
-                                                      threadHandle);
+    // 优先使用新接口HcclDedicatedThreadAcquire，老版本hccl无此符号时回退到HcclThreadAcquireWithConfig
+    if (hcclDedicatedThreadAcquireHandle != nullptr) {
+        HcclResult ret = hcclDedicatedThreadAcquireHandle(comm, mc2::DED_THREAD_TYPE_AICPU_LAUNCH, notifyNum,
+                                                          threadHandle);
+        if (ret != HCCL_SUCCESS) {
+            OP_LOGE(ACLNN_ERR_INNER,
+                    "Failed to invoke the HcclDedicatedThreadAcquire "
+                    "function of the hccl module, ret = %d, comm = %p.",
+                    ret, comm);
+            return ACLNN_ERR_INNER;
+        }
+        return OK;
+    }
+
+    NNOPBASE_ASSERT_NOTNULL_RETVAL(hcclThreadAcquireWithConfigHandle);
+
+    // 与hccl侧CommEngine::COMM_ENGINE_CPU保持一致
+    constexpr int32_t COMM_ENGINE_CPU = 0;
+    constexpr uint32_t UNFOLD_THREAD_NUM = 1;
+
+    mc2::ThreadConfig unfoldThreadConfig{};
+    unfoldThreadConfig.notifyNumPerThread = static_cast<uint16_t>(notifyNum);
+    HcclResult ret = hcclThreadAcquireWithConfigHandle(comm, COMM_ENGINE_CPU, UNFOLD_THREAD_NUM,
+                                                       mc2::THREAD_TYPE_TS, &unfoldThreadConfig, threadHandle);
     if (ret != HCCL_SUCCESS) {
         OP_LOGE(ACLNN_ERR_INNER,
-                "Failed to invoke the HcclDedicatedThreadAcquire "
+                "Failed to invoke the HcclThreadAcquireWithConfig "
                 "function of the hccl module, ret = %d, comm = %p.",
                 ret, comm);
         return ACLNN_ERR_INNER;
@@ -629,6 +652,7 @@ IndvHcclWrapper::~IndvHcclWrapper()
     hcclThreadAcquireWithStreamHandle = nullptr;
     hcommThreadNotifyRecordOnThreadHandle = nullptr;
     hcommThreadNotifyWaitOnThreadHandle = nullptr;
+    hcclThreadAcquireWithConfigHandle = nullptr;
     hcclDedicatedThreadAcquireHandle = nullptr;
     hcclEngineCtxCreateHandle = nullptr;
     hcclGetNotifyNumInThreadHandle = nullptr;
@@ -683,9 +707,22 @@ aclnnStatus IndvHcclWrapper::LoadDavidHcclFunctions()
     hcommThreadNotifyWaitOnThreadHandle = LoadFunction<HcommThreadNotifyWaitOnThreadFunc>(
         "HcommThreadNotifyWaitOnThread");
     NNOPBASE_ASSERT_NOTNULL_RETVAL(hcommThreadNotifyWaitOnThreadHandle);
-    // A5融合下发场景，当前无展开流线程时用于申请AICPU_LAUNCH专用线程并保存到通信引擎上下文
-    hcclDedicatedThreadAcquireHandle = LoadFunction<HcclDedicatedThreadAcquireFunc>("HcclDedicatedThreadAcquire");
-    NNOPBASE_ASSERT_NOTNULL_RETVAL(hcclDedicatedThreadAcquireHandle);
+    // A5融合下发场景，当前无展开流线程时用于申请专用线程并保存到通信引擎上下文
+    // hcomm>=9.3.0才提供HcclDedicatedThreadAcquire，低版本回退到HcclThreadAcquireWithConfig
+    const bool useDedicatedThreadAcquire =
+        op::internal::CheckVersion("hccl_dedicated_thread",
+                                   {op::internal::HcommAtLeast(NNOPBASE_HCOMM_DEDICATED_THREAD_MIN_VERSION)}) ==
+        op::internal::FeatureState::SUPPORTED;
+    if (useDedicatedThreadAcquire) {
+        hcclDedicatedThreadAcquireHandle = TryLoadFunction<HcclDedicatedThreadAcquireFunc>(
+            "HcclDedicatedThreadAcquire");
+    }
+    if (hcclDedicatedThreadAcquireHandle == nullptr) {
+        OP_LOGW("HcclDedicatedThreadAcquire is unavailable, fallback to HcclThreadAcquireWithConfig.");
+        hcclThreadAcquireWithConfigHandle = LoadFunction<HcclThreadAcquireWithConfigFunc>(
+            "HcclThreadAcquireWithConfig");
+        NNOPBASE_ASSERT_NOTNULL_RETVAL(hcclThreadAcquireWithConfigHandle);
+    }
     hcclEngineCtxCreateHandle = LoadFunction<HcclEngineCtxCreateFunc>("HcclEngineCtxCreate");
     NNOPBASE_ASSERT_NOTNULL_RETVAL(hcclEngineCtxCreateHandle);
     hcclGetNotifyNumInThreadHandle = LoadFunction<HcclGetNotifyNumInThreadFunc>("HcclGetNotifyNumInThread");

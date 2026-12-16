@@ -47,6 +47,22 @@ public:
         return function;
     }
 
+    template <typename T>
+    T TryLoadFunction(const char* const functionName)
+    {
+        OP_LOGI("Start loading function %s in %s.", functionName, soPath_.c_str());
+        T function = reinterpret_cast<T>(mmDlsym(soHandle_, functionName));
+        if (function == nullptr) {
+            OP_LOGW("Failed to load function %s in %s. "
+                    "dlsym error:%s.",
+                    functionName, soPath_.c_str(), mmDlerror());
+            return nullptr;
+        }
+        OP_LOGI("Load function %s in %s successfully.", functionName, soPath_.c_str());
+
+        return function;
+    }
+
     // 待子类实现加载所需的符号表
     virtual aclnnStatus LoadFunctions() = 0;
 
@@ -105,6 +121,30 @@ private:
     CcuGetLaunchThreadsFunc ccuGetLaunchThreadsHandle = nullptr;
 };
 
+// MC2 A5融合下发申请展开流线程用到的hcomm ABI定义，与NNOPBASE组件本身无关，单独归档到mc2场景命名空间
+namespace mc2 {
+// 与hcomm侧hcomm_res_defs.h的ThreadType::THREAD_TYPE_TS保持一致
+constexpr int32_t THREAD_TYPE_TS = 0;
+// 与hcomm侧hcomm_res_defs.h的CommAbiHeader/ThreadConfig二进制布局保持一致
+constexpr uint32_t THREAD_CONFIG_MAGIC_WORD = 0x0f0f0f2f;
+constexpr uint32_t THREAD_CONFIG_VERSION = 1U;
+struct CommAbiHeader {
+    uint32_t version = THREAD_CONFIG_VERSION;
+    uint32_t magicWord = THREAD_CONFIG_MAGIC_WORD;
+    uint32_t size = 0U;
+    uint32_t reserved = 0U;
+};
+struct ThreadConfig {
+    CommAbiHeader header{THREAD_CONFIG_VERSION, THREAD_CONFIG_MAGIC_WORD, sizeof(ThreadConfig), 0U};
+    uint16_t notifyNumPerThread = 0U;
+    uint8_t reserved[14] = {};
+};
+// 与hccl侧hccl_res.h的HcclDedicatedThreadType::HCCL_DED_THREAD_TYPE_AICPU_LAUNCH保持一致
+constexpr int32_t DED_THREAD_TYPE_AICPU_LAUNCH = 0;
+// A5融合下发场景，展开流线程所需的notify数量
+constexpr uint32_t UNFOLD_THREAD_NOTIFY_NUM = 3U;
+} // namespace mc2
+
 class IndvHcclWrapper : public NnopBaseLoadSo {
 public:
     static IndvHcclWrapper& GetInstance(void);
@@ -151,10 +191,8 @@ private:
     using HcclThreadAcquireWithStreamFunc = HcclResult (*)(HcclComm, int32_t, aclrtStream, uint32_t, uint64_t*);
     using HcommThreadNotifyRecordOnThreadFunc = int32_t (*)(uint64_t, uint64_t, uint32_t);
     using HcommThreadNotifyWaitOnThreadFunc = int32_t (*)(uint64_t, uint32_t, uint32_t);
-    // 与hccl侧hccl_res.h的HcclDedicatedThreadType::HCCL_DED_THREAD_TYPE_AICPU_LAUNCH保持一致
-    static constexpr int32_t NNOPBASE_DED_THREAD_TYPE_AICPU_LAUNCH = 0;
-    // A5融合下发场景，展开流线程所需的notify数量
-    static constexpr uint32_t UNFOLD_THREAD_NOTIFY_NUM = 3U;
+    using HcclThreadAcquireWithConfigFunc = HcclResult (*)(HcclComm, int32_t, uint32_t, int32_t,
+                                                           const mc2::ThreadConfig*, uint64_t*);
     using HcclDedicatedThreadAcquireFunc = HcclResult (*)(HcclComm, int32_t, uint32_t, uint64_t*);
     using HcclEngineCtxCreateFunc = HcclResult (*)(HcclComm, const char*, int32_t, uint64_t, void**);
     using HcclGetNotifyNumInThreadFunc = HcclResult (*)(HcclComm, uint64_t, int32_t, uint32_t*);
@@ -183,6 +221,7 @@ private:
     HcclThreadAcquireWithStreamFunc hcclThreadAcquireWithStreamHandle = nullptr;
     HcommThreadNotifyRecordOnThreadFunc hcommThreadNotifyRecordOnThreadHandle = nullptr;
     HcommThreadNotifyWaitOnThreadFunc hcommThreadNotifyWaitOnThreadHandle = nullptr;
+    HcclThreadAcquireWithConfigFunc hcclThreadAcquireWithConfigHandle = nullptr;
     HcclDedicatedThreadAcquireFunc hcclDedicatedThreadAcquireHandle = nullptr;
     HcclEngineCtxCreateFunc hcclEngineCtxCreateHandle = nullptr;
     HcclGetNotifyNumInThreadFunc hcclGetNotifyNumInThreadHandle = nullptr;

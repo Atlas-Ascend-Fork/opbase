@@ -44,6 +44,11 @@ extern aclnnStatus NnopbaseInit();
 #ifdef __cplusplus
 }
 #endif
+
+namespace op::internal {
+void ResetVersionQueryCacheForTest();
+}
+
 constexpr const char* ASCEND_MILAN_SOC_VERSION = "1";
 constexpr const char* ASCEND_DAVID_SOC_VERSION = "2";
 constexpr const char* ASCEND_DC_SOC_VERSION = "3";
@@ -3470,6 +3475,8 @@ TEST_F(NnopbaseExtUnitTest, NnopBaseRunSuccessWithUnContiguousTensor)
     op::internal::opProfilingSwitch.recordOpArgFlag = true;
 }
 
+static uint64_t g_hcclUnfoldThreadHandle = 1U;
+
 class NnopbaseLibWrapperUnitTest : public testing::Test {
 protected:
     void SetUp() { setenv("ASCEND_C", "1", 1); }
@@ -3478,6 +3485,9 @@ protected:
         unsetenv("ASCEND_C");
         nnopbase::IndvSoc::GetInstance().Reset();
         Adx::MmpaStub::GetInstance()->UnInstall();
+        g_aclsysVersionNum = MOCK_CANN_VERSION_9_2_0;
+        op::internal::ResetVersionQueryCacheForTest();
+        g_hcclUnfoldThreadHandle = 1U;
     }
 };
 
@@ -3549,6 +3559,12 @@ HcclResult HcclDedicatedThreadAcquireException(HcclComm comm, int32_t useType, u
     return HCCL_E_PARA;
 }
 
+HcclResult HcclThreadAcquireWithConfigException(HcclComm comm, int32_t engine, uint32_t threadNum, int32_t type,
+                                                const void* config, uint64_t* thread)
+{
+    return HCCL_E_PARA;
+}
+
 HcclResult HcclEngineCtxCreateException(HcclComm comm, const char* ctxTag, int32_t engine, uint64_t size, void** ctx)
 {
     return HCCL_E_PARA;
@@ -3614,8 +3630,6 @@ HcclResult HcclGetCommNameNormal(HcclComm comm, char* commName)
     return HCCL_SUCCESS;
 }
 
-static uint64_t g_hcclUnfoldThreadHandle = 1U;
-
 HcclResult HcclEngineCtxGetNormal(HcclComm comm, const char* ctxTag, int32_t engine, void** ctx, uint64_t* size)
 {
     // 返回一个非空ctx，命中HcclGetUnfoldThread中"展开流线程已存在"的快速路径
@@ -3646,6 +3660,27 @@ HcclResult HcclDedicatedThreadAcquireNormal(HcclComm comm, int32_t useType, uint
     return HCCL_SUCCESS;
 }
 
+HcclResult HcclThreadAcquireWithConfigNormal(HcclComm comm, int32_t engine, uint32_t threadNum, int32_t type,
+                                             const void* config, uint64_t* thread)
+{
+    return HCCL_SUCCESS;
+}
+
+// 记录新接口HcclDedicatedThreadAcquire的调用参数，与老接口记录一起用于区分两条路径
+static bool g_dedicatedCalled = false;
+static uint32_t g_dedicatedNotifyNum = 0U;
+
+HcclResult HcclDedicatedThreadAcquireRecord(HcclComm comm, int32_t useType, uint32_t notifyNumPerThread,
+                                            uint64_t* thread)
+{
+    g_dedicatedCalled = true;
+    g_dedicatedNotifyNum = notifyNumPerThread;
+    if (thread != nullptr) {
+        *thread = 0x5678U;
+    }
+    return HCCL_SUCCESS;
+}
+
 HcclResult HcclEngineCtxCreateNormal(HcclComm comm, const char* ctxTag, int32_t engine, uint64_t size, void** ctx)
 {
     return HCCL_SUCCESS;
@@ -3654,6 +3689,58 @@ HcclResult HcclEngineCtxCreateNormal(HcclComm comm, const char* ctxTag, int32_t 
 HcclResult HcclGetNotifyNumInThreadNormal(HcclComm comm, uint64_t thread, int32_t engine, uint32_t* notifyNum)
 {
     return HCCL_SUCCESS;
+}
+
+// 记录回退分支对老接口HcclThreadAcquireWithConfig的调用参数，用于校验回退路径按约定申请线程
+static bool g_withConfigCalled = false;
+static int32_t g_withConfigEngine = -1;
+static uint32_t g_withConfigThreadNum = 0U;
+static int32_t g_withConfigType = -1;
+static uint32_t g_withConfigMagicWord = 0U;
+static uint32_t g_withConfigVersion = 0U;
+static uint32_t g_withConfigSize = 0U;
+static uint16_t g_withConfigNotifyNum = 0U;
+
+HcclResult HcclThreadAcquireWithConfigFallback(HcclComm comm, int32_t engine, uint32_t threadNum, int32_t type,
+                                               const void* config, uint64_t* thread)
+{
+    // 与opbase侧mc2::ThreadConfig二进制布局保持一致：header(4*uint32) + notifyNumPerThread
+    struct UtThreadConfig {
+        uint32_t version;
+        uint32_t magicWord;
+        uint32_t size;
+        uint32_t reserved;
+        uint16_t notifyNumPerThread;
+    };
+    g_withConfigCalled = true;
+    g_withConfigEngine = engine;
+    g_withConfigThreadNum = threadNum;
+    g_withConfigType = type;
+    if (config != nullptr) {
+        const UtThreadConfig* cfg = static_cast<const UtThreadConfig*>(config);
+        g_withConfigVersion = cfg->version;
+        g_withConfigMagicWord = cfg->magicWord;
+        g_withConfigSize = cfg->size;
+        g_withConfigNotifyNum = cfg->notifyNumPerThread;
+    }
+    if (thread != nullptr) {
+        *thread = 0x1234U;
+    }
+    return HCCL_SUCCESS;
+}
+
+static void ResetThreadAcquireRecord()
+{
+    g_withConfigCalled = false;
+    g_withConfigEngine = -1;
+    g_withConfigThreadNum = 0U;
+    g_withConfigType = -1;
+    g_withConfigMagicWord = 0U;
+    g_withConfigVersion = 0U;
+    g_withConfigSize = 0U;
+    g_withConfigNotifyNum = 0U;
+    g_dedicatedCalled = false;
+    g_dedicatedNotifyNum = 0U;
 }
 
 class MmpaExceptionStub : public Adx::MmpaStub {
@@ -3694,6 +3781,8 @@ public:
             return (void*)HcclThreadAcquireWithStreamException;
         } else if (strncmp(funcName, "HcclDedicatedThreadAcquire", strlen("HcclDedicatedThreadAcquire")) == 0) {
             return (void*)HcclDedicatedThreadAcquireException;
+        } else if (strncmp(funcName, "HcclThreadAcquireWithConfig", strlen("HcclThreadAcquireWithConfig")) == 0) {
+            return (void*)HcclThreadAcquireWithConfigException;
         } else if (strncmp(funcName, "HcommThreadNotifyRecordOnThread", strlen("HcommThreadNotifyRecordOnThread")) ==
                    0) {
             return (void*)HcommThreadNotifyRecordOnThreadException;
@@ -3750,6 +3839,8 @@ public:
             return (void*)HcclThreadAcquireWithStreamNormal;
         } else if (strncmp(funcName, "HcclDedicatedThreadAcquire", strlen("HcclDedicatedThreadAcquire")) == 0) {
             return (void*)HcclDedicatedThreadAcquireNormal;
+        } else if (strncmp(funcName, "HcclThreadAcquireWithConfig", strlen("HcclThreadAcquireWithConfig")) == 0) {
+            return (void*)HcclThreadAcquireWithConfigNormal;
         } else if (strncmp(funcName, "HcommThreadNotifyRecordOnThread", strlen("HcommThreadNotifyRecordOnThread")) ==
                    0) {
             return (void*)HcommThreadNotifyRecordOnThreadNormal;
@@ -3764,6 +3855,36 @@ public:
 };
 
 MmpaNormalStub mmpaNormallStub;
+
+// 模拟老版本hccl：不导出HcclDedicatedThreadAcquire，仅导出HcclThreadAcquireWithConfig
+class MmpaFallbackConfigStub : public MmpaNormalStub {
+public:
+    void* mmDlsym(void* handle, const char* funcName) override
+    {
+        if (strncmp(funcName, "HcclDedicatedThreadAcquire", strlen("HcclDedicatedThreadAcquire")) == 0) {
+            return nullptr;
+        }
+        if (strncmp(funcName, "HcclThreadAcquireWithConfig", strlen("HcclThreadAcquireWithConfig")) == 0) {
+            return (void*)HcclThreadAcquireWithConfigFallback;
+        }
+        return MmpaNormalStub::mmDlsym(handle, funcName);
+    }
+};
+
+// 同时导出新老两个接口并分别记录调用，用于验证按hcomm版本选择接口
+class MmpaVersionGateStub : public MmpaNormalStub {
+public:
+    void* mmDlsym(void* handle, const char* funcName) override
+    {
+        if (strncmp(funcName, "HcclDedicatedThreadAcquire", strlen("HcclDedicatedThreadAcquire")) == 0) {
+            return (void*)HcclDedicatedThreadAcquireRecord;
+        }
+        if (strncmp(funcName, "HcclThreadAcquireWithConfig", strlen("HcclThreadAcquireWithConfig")) == 0) {
+            return (void*)HcclThreadAcquireWithConfigFallback;
+        }
+        return MmpaNormalStub::mmDlsym(handle, funcName);
+    }
+};
 
 uint32_t CcuKernelLaunchNormal(HcclComm comm, void* opResCtx) { return 0U; }
 
@@ -3895,6 +4016,85 @@ TEST_F(NnopbaseLibWrapperUnitTest, NnopbaseHcclLibSuccess)
     ASSERT_EQ(nnopbase::IndvHcclWrapper::GetInstance().HcomGetCommHandleByGroup(nullptr, &commHandle), OK);
     ASSERT_EQ(nnopbase::IndvHcclWrapper::GetInstance().HcclGetRankId(nullptr, nullptr), OK);
     ASSERT_EQ(nnopbase::IndvHcclWrapper::GetInstance().HcclGetCcuTaskInfo(nullptr, nullptr, nullptr), OK);
+
+    Adx::MmpaStub::GetInstance()->UnInstall();
+}
+
+TEST_F(NnopbaseLibWrapperUnitTest, NnopbaseHcclUseConfigThreadAcquireBeforeHcomm93)
+{
+    // hcomm<9.3.0时即使新老接口都存在，也应使用老接口HcclThreadAcquireWithConfig
+    MmpaVersionGateStub gateStub;
+    Adx::MmpaStub::GetInstance()->Install(&gateStub);
+    g_aclsysVersionNum = MOCK_CANN_VERSION_9_2_0;
+    op::internal::ResetVersionQueryCacheForTest();
+    ResetThreadAcquireRecord();
+
+    auto& wrapper = nnopbase::IndvHcclWrapper::GetInstance();
+    ASSERT_EQ(wrapper.IndvHcclWrapperInit("libhccl.so", true), OK);
+
+    uint64_t threadHandle = 0U;
+    ASSERT_EQ(wrapper.HcclGetUnfoldThread(nullptr, &threadHandle), OK);
+
+    EXPECT_FALSE(g_dedicatedCalled);
+    ASSERT_TRUE(g_withConfigCalled);
+    EXPECT_EQ(g_withConfigEngine, 0);
+    EXPECT_EQ(g_withConfigType, 0);
+    EXPECT_EQ(g_withConfigThreadNum, 1U);
+    EXPECT_EQ(g_withConfigNotifyNum, 3U);
+    EXPECT_EQ(g_withConfigMagicWord, 0x0f0f0f2fU);
+    EXPECT_EQ(g_withConfigVersion, 1U);
+    EXPECT_EQ(g_withConfigSize, static_cast<uint32_t>(sizeof(nnopbase::mc2::ThreadConfig)));
+    EXPECT_EQ(threadHandle, 0x1234U);
+
+    Adx::MmpaStub::GetInstance()->UnInstall();
+}
+
+TEST_F(NnopbaseLibWrapperUnitTest, NnopbaseHcclUseDedicatedThreadAcquireFromHcomm93)
+{
+    // hcomm>=9.3.0时使用新接口HcclDedicatedThreadAcquire
+    MmpaVersionGateStub gateStub;
+    Adx::MmpaStub::GetInstance()->Install(&gateStub);
+    g_aclsysVersionNum = MOCK_CANN_VERSION_9_3_0;
+    op::internal::ResetVersionQueryCacheForTest();
+    ResetThreadAcquireRecord();
+
+    auto& wrapper = nnopbase::IndvHcclWrapper::GetInstance();
+    ASSERT_EQ(wrapper.IndvHcclWrapperInit("libhccl.so", true), OK);
+
+    uint64_t threadHandle = 0U;
+    ASSERT_EQ(wrapper.HcclGetUnfoldThread(nullptr, &threadHandle), OK);
+
+    ASSERT_TRUE(g_dedicatedCalled);
+    EXPECT_EQ(g_dedicatedNotifyNum, 3U);
+    EXPECT_FALSE(g_withConfigCalled);
+    EXPECT_EQ(threadHandle, 0x5678U);
+
+    Adx::MmpaStub::GetInstance()->UnInstall();
+}
+
+TEST_F(NnopbaseLibWrapperUnitTest, NnopbaseHcclFallbackToThreadAcquireWithConfigWhenDedicatedMissing)
+{
+    // hcomm>=9.3.0但新接口符号缺失时，回退到HcclThreadAcquireWithConfig
+    MmpaFallbackConfigStub fallbackStub;
+    Adx::MmpaStub::GetInstance()->Install(&fallbackStub);
+    g_aclsysVersionNum = MOCK_CANN_VERSION_9_3_0;
+    op::internal::ResetVersionQueryCacheForTest();
+    ResetThreadAcquireRecord();
+
+    auto& wrapper = nnopbase::IndvHcclWrapper::GetInstance();
+    ASSERT_EQ(wrapper.IndvHcclWrapperInit("libhccl.so", true), OK);
+
+    uint64_t threadHandle = 0U;
+    ASSERT_EQ(wrapper.HcclGetUnfoldThread(nullptr, &threadHandle), OK);
+
+    EXPECT_FALSE(g_dedicatedCalled);
+    ASSERT_TRUE(g_withConfigCalled);
+    EXPECT_EQ(g_withConfigEngine, 0);
+    EXPECT_EQ(g_withConfigType, 0);
+    EXPECT_EQ(g_withConfigThreadNum, 1U);
+    EXPECT_EQ(g_withConfigNotifyNum, 3U);
+    EXPECT_EQ(g_withConfigMagicWord, 0x0f0f0f2fU);
+    EXPECT_EQ(threadHandle, 0x1234U);
 
     Adx::MmpaStub::GetInstance()->UnInstall();
 }

@@ -11,8 +11,7 @@
 #include "gtest/gtest.h"
 
 #include "version_gate.h"
-
-extern int32_t g_aclsysVersionNum;
+#include "depends/acl/aclrt_stub.h"
 
 #ifdef NNOPBASE_UT
 namespace op::internal {
@@ -27,7 +26,7 @@ class VersionGateTest : public testing::Test {
 protected:
     void SetUp() override
     {
-        g_aclsysVersionNum = 90200000;
+        g_aclsysVersionNum = MOCK_CANN_VERSION_9_2_0;
         (void)CheckVersion("ut_prime_runtime", {RuntimeAtLeast(1)});
         (void)CheckVersion("ut_prime_metadef", {MetaDefAtLeast(1)});
         ResetVersionQueryCacheForTest();
@@ -37,7 +36,7 @@ protected:
     void TearDown() override
     {
         ResetVersionQueryCacheForTest();
-        g_aclsysVersionNum = 90200000;
+        g_aclsysVersionNum = MOCK_CANN_VERSION_9_2_0;
     }
 };
 
@@ -52,10 +51,15 @@ TEST_F(VersionGateTest, CheckRuntimeAndMetaDefVersions)
 
 TEST_F(VersionGateTest, ResetVersionQueryCacheRequeriesChangedVersion)
 {
-    g_aclsysVersionNum = 90200000;
+    g_aclsysVersionNum = MOCK_CANN_VERSION_9_2_0;
     ResetVersionQueryCacheForTest();
-    EXPECT_EQ(CheckVersion("ut_runtime_after_reset", {RuntimeAtLeast(90200000)}), FeatureState::SUPPORTED);
-    EXPECT_EQ(CheckVersion("ut_metadef_after_reset", {MetaDefAtLeast(90200000)}), FeatureState::SUPPORTED);
+    EXPECT_EQ(CheckVersion("ut_runtime_after_reset", {RuntimeAtLeast(MOCK_CANN_VERSION_9_2_0)}),
+              FeatureState::SUPPORTED);
+    EXPECT_EQ(CheckVersion("ut_metadef_after_reset", {MetaDefAtLeast(MOCK_CANN_VERSION_9_2_0)}),
+              FeatureState::SUPPORTED);
+    EXPECT_EQ(CheckVersion("ut_hcomm_low", {HcommAtLeast(NNOPBASE_HCOMM_DEDICATED_THREAD_MIN_VERSION)}),
+              FeatureState::RUNTIME_UNSUPPORTED);
+    EXPECT_EQ(CheckVersion("ut_hcomm_at_92", {HcommAtLeast(MOCK_CANN_VERSION_9_2_0)}), FeatureState::SUPPORTED);
 
     g_aclsysVersionNum = 0;
     ResetVersionQueryCacheForTest();

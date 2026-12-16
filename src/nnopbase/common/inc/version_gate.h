@@ -22,7 +22,7 @@
 namespace op {
 namespace internal {
 
-enum class Pkg : uint8_t { RUNTIME, METADEF };
+enum class Pkg : uint8_t { RUNTIME, METADEF, HCOMM };
 
 struct VersionGate {
     Pkg pkg;
@@ -32,6 +32,8 @@ struct VersionGate {
 constexpr VersionGate RuntimeAtLeast(const int32_t minVersion) { return VersionGate{Pkg::RUNTIME, minVersion}; }
 
 constexpr VersionGate MetaDefAtLeast(const int32_t minVersion) { return VersionGate{Pkg::METADEF, minVersion}; }
+
+constexpr VersionGate HcommAtLeast(const int32_t minVersion) { return VersionGate{Pkg::HCOMM, minVersion}; }
 
 enum class FeatureState : uint8_t { SUPPORTED, DEVICE_BUILD, RUNTIME_UNSUPPORTED, QUERY_FAILED };
 
@@ -66,5 +68,6 @@ FeatureState CheckVersion(const char* featureName, std::initializer_list<Version
 #define NNOPBASE_STREAM_NO_BLOCKING_MIN_RUNTIME_VERSION 90200000
 #define NNOPBASE_PCIE_THROUGH_MIN_RUNTIME_VERSION 90200000
 #define NNOPBASE_OP_PROFILING_MIN_RUNTIME_VERSION 90200000
+#define NNOPBASE_HCOMM_DEDICATED_THREAD_MIN_VERSION 90300000
 
 #endif // NNOPBASE_COMMON_INC_VERSION_GATE_H_
