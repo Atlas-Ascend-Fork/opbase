@@ -18,24 +18,9 @@
 <!-- npu="310b" id4 -->
 - DAV_3002：ascend310b
 <!-- end id4 -->
-<!-- npu="x90" id5 -->
-- DAV_3003：kirinx90
-<!-- end id5 -->
-<!-- npu="9030" id6 -->
-- DAV_3113：kirin9030
-<!-- end id6 -->
-<!-- npu="IPV350" id7 -->
-- DAV_3505：ascend035
-<!-- end id7 -->
 <!-- npu="950" id8 -->
 - DAV_3510：ascend950
 <!-- end id8 -->
-<!-- npu="5162A" id9 -->
-- DAV_5162：ascend5162
-<!-- end id9 -->
-<!-- npu="960" id10 -->
-- DAV_9201：ascend960dt
-<!-- end id10 -->
 
 ## 函数原型
 
