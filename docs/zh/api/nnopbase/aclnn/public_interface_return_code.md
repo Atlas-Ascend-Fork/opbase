@@ -1,6 +1,6 @@
 # 公共接口返回码
 
-常见返回码如下表所示，异常信息可通过《Runtime运行时API》中aclGetRecentErrMsg接口获取，您可以根据报错提示排查问题或联系技术支持。
+常见返回码如下表所示，可以通过[aclGetRecentErrMsg接口](https://hiascend.com/document/redirect/CannCommunityruntimeapiaclGetRecentErrMsg)获取异常信息，您可以根据报错提示排查问题或者提交[issue](https://gitcode.com/cann/opbase/issues)。
 
 **表 1** 返回状态码
 
