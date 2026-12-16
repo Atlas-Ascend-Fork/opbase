@@ -113,8 +113,10 @@ bool NodeDefImpl::AddAttrs(const std::string& name, const AttrValue* attr)
     auto attrs = nodedef_->mutable_attrs();
     KERNEL_CHECK_NULLPTR(attrs, false, "Protobuf mutable attrs is null")
     auto impl = CpuKernelUtils::GetImpl(attr);
-    auto pair = attrs->insert(
-        google::protobuf::Map<std::string, aicpuops::AttrValue>::value_type(name, *(impl->GetProto())));
+    KERNEL_CHECK_NULLPTR(impl, false, "Attr value impl is null.")
+    const auto* proto = impl->GetProto();
+    KERNEL_CHECK_NULLPTR(proto, false, "Attr value proto is null.")
+    auto pair = attrs->insert(google::protobuf::Map<std::string, aicpuops::AttrValue>::value_type(name, *proto));
     if (!pair.second) {
         KERNEL_LOG_ERROR("Nodedef insert attr %s to nodeDef failed.", name.c_str());
         return false;
