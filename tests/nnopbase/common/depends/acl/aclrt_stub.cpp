@@ -26,7 +26,7 @@ thread_local AclrtStub* AclrtStub::fakeAclrtInstance_;
 #endif
 char aclSocVersion[100];
 // 生产代码用static缓存版本查询结果，进程内首次调用即定值，故直接给到支持不阻塞属性的版本
-int32_t g_aclsysVersionNum = 90200000;
+int32_t g_aclsysVersionNum = MOCK_CANN_VERSION_9_2_0;
 EXTERN_C
 aclError aclrtSetDevice(int32_t deviceId) { return ACL_SUCCESS; }
 

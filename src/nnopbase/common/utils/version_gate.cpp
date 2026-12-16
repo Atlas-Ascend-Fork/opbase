@@ -22,8 +22,23 @@ struct QueryResult {
 
 QueryResult QueryOnce(const Pkg pkg)
 {
+    // switch 而非数组下标，避免非法/新增枚举值造成越界读；-Wswitch 会在漏配枚举时告警
+    const char* pkgName = nullptr;
+    switch (pkg) {
+        case Pkg::RUNTIME:
+            pkgName = "runtime";
+            break;
+        case Pkg::METADEF:
+            pkgName = "metadef";
+            break;
+        case Pkg::HCOMM:
+            pkgName = "hcomm";
+            break;
+        default:
+            pkgName = "unknown";
+            break;
+    }
     int32_t version = -1;
-    const char* pkgName = (pkg == Pkg::RUNTIME) ? "runtime" : "metadef";
     const aclError ret = aclsysGetVersionNum(const_cast<char*>(pkgName), &version);
     return QueryResult{ret, version};
 }
@@ -36,6 +51,7 @@ struct QueryCache {
 
 QueryCache gRuntimeQueryCache{};
 QueryCache gMetaDefQueryCache{};
+QueryCache gHcommQueryCache{};
 #endif
 
 const QueryResult& GetRuntimeQueryResult()
@@ -66,19 +82,35 @@ const QueryResult& GetMetaDefQueryResult()
 #endif
 }
 
+const QueryResult& GetHcommQueryResult()
+{
+#if defined(NNOPBASE_UT) || defined(NNOPBASE_ST)
+    if (!gHcommQueryCache.initialized) {
+        gHcommQueryCache.result = QueryOnce(Pkg::HCOMM);
+        gHcommQueryCache.initialized = true;
+    }
+    return gHcommQueryCache.result;
+#else
+    static const QueryResult result = QueryOnce(Pkg::HCOMM);
+    return result;
+#endif
+}
+
 #if defined(NNOPBASE_UT) || defined(NNOPBASE_ST)
 void ResetVersionQueryCacheForTest()
 {
     gRuntimeQueryCache = QueryCache{};
     gMetaDefQueryCache = QueryCache{};
+    gHcommQueryCache = QueryCache{};
 }
 #endif
 
 FeatureState CheckVersionOnce(const char* featureName, std::initializer_list<VersionGate> requirements)
 {
     for (const VersionGate& requirement : requirements) {
-        const QueryResult& queryResult = (requirement.pkg == Pkg::RUNTIME) ? GetRuntimeQueryResult() :
-                                                                             GetMetaDefQueryResult();
+        const QueryResult& queryResult = (requirement.pkg == Pkg::RUNTIME)  ? GetRuntimeQueryResult() :
+                                         (requirement.pkg == Pkg::METADEF) ? GetMetaDefQueryResult() :
+                                                                             GetHcommQueryResult();
         if (queryResult.ret != ACL_SUCCESS) {
             OP_LOGE(ACLNN_ERR_INNER, "Feature %s is unsupported: query version failed, ret is %d.", featureName,
                     static_cast<int32_t>(queryResult.ret));

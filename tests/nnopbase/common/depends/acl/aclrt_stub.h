@@ -22,6 +22,10 @@
 
 extern int32_t g_aclsysVersionNum;
 
+// 模拟的CANN包版本号（编码规则：major*10000000 + minor*100000 + patch*1000）
+constexpr int32_t MOCK_CANN_VERSION_9_2_0 = 90200000;
+constexpr int32_t MOCK_CANN_VERSION_9_3_0 = 90300000;
+
 class AclrtStub {
 public:
     virtual ~AclrtStub() = default;
