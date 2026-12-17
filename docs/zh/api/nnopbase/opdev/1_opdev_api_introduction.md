@@ -2,7 +2,7 @@
 
 无论是CANN内置算子或自定义算子（例如Transformer、NN类），均可通过aclnn API（也称为[Level2层接口](#level-2)）实现底层算子调用。
 
-**针对开发aclnn API场景**，本章提供开发过程中依赖的底层**框架能力接口**和**基础张量操作接口**（也称为[Level0层接口](#level-0)）。
+**针对开发aclnn API场景**，以下章节提供开发过程中依赖的底层**框架能力接口**和**基础张量操作接口**（也称为[Level0层接口](#level-0)）。
 
 - **框架能力接口**：
 
@@ -58,7 +58,7 @@
 | [aicpu_task](aicpu_related_interface/aicpu_task.md) | 提供了AI CPU任务设置、下发等逻辑，例如设置调用哪个AI CPU算子，设置算子输入、输出等接口。 | aclnn/opdev/aicpu/aicpu_task.h |
 | [aicpu_utils](aicpu_related_interface/aicpu_utils.md) | AI CPU任务需要的一些公共接口。 | aclnn/opdev/aicpu/aicpu_utils.h |
 
-**表 2** 常用宏表  <a id="table2"></a>
+**表 2** 常用宏表 <a id="table2"></a>
 
 | 宏名称 | 说明 | 所属头文件 |
 | --- | --- | --- |
@@ -81,9 +81,9 @@
 | [ADD_TO_LAUNCHER_LIST_AICORE](common_macros_and_classes/ADD_TO_LAUNCHER_LIST_AICORE.md) | 创建某个AI Core算子的执行任务，并置入aclOpExecutor的执行队列，在二阶段时执行。 | aclnn/opdev/make_op_executor.h |
 | [OP_ATTR_NAMES](common_macros_and_classes/OP_ATTR_NAMES.md) | String类型的vector，打包AI CPU算子的字符类型属性。 | aclnn/opdev/aicpu/aicpu_task.h |
 | [ADD_TO_LAUNCHER_LIST_AICPU](common_macros_and_classes/ADD_TO_LAUNCHER_LIST_AICPU.md) | 创建某个AI CPU算子的执行任务，并置入aclOpExecutor的执行队列，在二阶段时执行。 | aclnn/opdev/aicpu/aicpu_task.h |
-| [REGISTER_AICPU_WORKSPACE_TILING](common_macros_and_classes/REGISTER_AICPU_WORKSPACE_TILING.md) | 注册AICPU算子的Tiling函数，提前计算kernel中间计算所需的workspace大小，供框架规划并传递预分配的workspace。 | aclnn/opdev/aicpu/aicpu_task.h |
+| [REGISTER_AICPU_WORKSPACE_TILING](common_macros_and_classes/REGISTER_AICPU_WORKSPACE_TILING.md) | 注册AI CPU算子的Tiling函数，提前计算kernel中间计算所需的workspace大小，供框架规划并传递预分配的workspace。 | aclnn/opdev/aicpu/aicpu_task.h |
 
-**表 3** 常用class和struct表  <a id="table3"></a>
+**表 3** 常用class和struct表 <a id="table3"></a>
 
 | class/struct名称 | 说明 | 所属头文件 |
 | --- | --- | --- |
@@ -152,7 +152,7 @@
 
 - **Level0层接口** <a id="level-0"></a>
 
-    简称L0层接口，表示调用单Kernel的Host侧API，提供了细颗粒API（单Kernel下发）和算子API开发的基础结构体（如Tensor定义等）和公共基础能力（如workspace复用、引擎调度等），上层应用或者L2层接口可通过L0接口的快速组装实现高性能计算。
+    简称L0层接口，表示调用单Kernel的Host侧API，提供了细粒度API（单Kernel下发）和算子API开发的基础结构体（如Tensor定义等）和公共基础能力（如workspace复用、引擎调度等），上层应用或者L2层接口可通过L0接口的快速组装实现高性能计算。
 
     L0接口返回值类型是Tensor的类型结构，如aclTensor\*、std::tuple<aclTensor\*, aclTensor\*\>、aclTensorList\*，最后一个参数固定为aclOpExecutor \*executor，类型与名称均不可变，示例如下：
 
@@ -182,7 +182,7 @@
   - aclnnXxxGetWorkspaceSize最后两个参数固定为\(uint64\_t \*workspaceSize, aclOpExecutor \*\*executor\)，名称和类型均不可变。
   - aclnnXxx接口参数固定为\(void \*workspace, uint64\_t workspaceSize, aclOpExecutor \*executor, aclrtStream stream\)。
 
-    其中aclnnXxxGetWorkspaceSize为第一段接口，主要用于计算本次API调用过程中需要多少workspace内存，获取到本次计算所需的workspaceSize后，按照workspaceSize申请NPU内存，然后调用第二段接口aclnnXxx执行计算。“Xxx”表示对应的算子类型，如Add算子。
+    其中aclnnXxxGetWorkspaceSize为一阶段接口，主要用于计算本次API调用过程中需要多少workspace内存，获取到本次计算所需的workspaceSize后，按照workspaceSize申请NPU内存，然后调用二阶段接口aclnnXxx执行计算。“Xxx”表示对应的算子类型，如Add算子。
 
     > **说明：**
     > - workspace是指除输入/输出外，API在AI处理器上完成计算所需要的临时内存，workspaceSize是指workspace内存大小。

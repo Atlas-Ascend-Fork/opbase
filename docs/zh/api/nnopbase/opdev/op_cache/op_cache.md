@@ -48,7 +48,7 @@
 | AddLaunchData(size_t dataLen) | 在aclnn cache所在的内存上，申请一块指定大小的空间，用于填写cache内容。 |
 | SetCacheBuf(void *buf) | 设置aclnn cache所用的临时内存。 |
 | UpdateTensorAddr(void *workspaceAddr, const std::vector<void*> &tensors) | 在使用aclnn cache时，首先将当前host侧API的实际输入地址刷新到cache中。 |
-| SetBlockDim(uint32_t blockDim) | 在生成aclnn cache的过程中，记录cache对象使用的核数。（即将废弃，请使用SetNumBlocks(uint32_t numBlocks)）。 |
+| SetBlockDim(uint32_t blockDim) | 在生成aclnn cache的过程中，记录cache对象使用的核数。（即将废弃，请使用SetNumBlocks(uint32_t numBlocks)。） |
 | SetNumBlocks(uint32_t numBlocks) | 在生成aclnn cache的过程中，记录cache对象使用的核数。 |
 | SetCacheTensorInfo(void *infoLists) | 为了使aclnn cache支持profiling上报，收集aclTensor的属性信息。 |
 | GetCacheTensorInfo(int index) | 为了使aclnn cache支持profiling上报，获取aclTensor的属性信息。 |

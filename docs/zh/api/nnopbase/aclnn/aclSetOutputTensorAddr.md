@@ -28,7 +28,7 @@ aclnnStatus aclSetOutputTensorAddr(aclOpExecutor *executor, const size_t index, 
 - 返回561103：executor或tensor是空指针。
 - 返回161002：
   - index取值越界。
-  - 第一次执行一阶段接口aclxxXxxGetWorkspaceSize时传入的aclTensor是nullptr，不再支持刷新地址。
+  - 第一次执行第一阶段接口aclxxXxxGetWorkspaceSize时传入的aclTensor是nullptr，不再支持刷新地址。
   <!-- npu="950" id1 -->
   - Ascend 950PR&950DT系列产品：在该产品型号下若开启PCIe through功能，新Device存储地址与原Device存储地址分属不同地址空间时（PCIe地址与非PCIe地址互相刷新），刷新会被拦截。
   <!-- end id1 -->

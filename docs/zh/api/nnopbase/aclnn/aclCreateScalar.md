@@ -16,8 +16,8 @@ aclScalar *aclCreateScalar(void *value, aclDataType dataType)
 
 | 参数名 | 输入/输出 | 说明 |
 | --- | --- | --- |
-| value | 输入 | Host侧的scalar类型的指针，其指向的值会作为scalar。 |
-| dataType | 输入 | scalar的数据类型。 |
+| value | 输入 | Host侧的Scalar类型的指针，其指向的值会作为Scalar。 |
+| dataType | 输入 | Scalar的数据类型。 |
 
 ## 返回值说明
 

@@ -57,7 +57,7 @@ protected:
 | opType_ | const std::string | "" | Task对应的AI CPU算子名。 |
 | unknownType_ | const ge::UnknowShapeOpType | 无（构造函数传入） | 算子的动态形状处理类别，取值见ge::UnknowShapeOpType枚举。 |
 | argsHandle_ | std::unique_ptr\<AicpuArgsHandler\> | null | 管理task封装参数的对象。 |
-| extInfoHandle_ | std::unique_ptr\<AicpuExtInfoHandler\> | null | 管理task封装拓展参数的对象。 |
+| extInfoHandle_ | std::unique_ptr\<AicpuExtInfoHandler\> | null | 管理task封装扩展参数的对象。 |
 | launchId_ | uint64_t | 0 | 用于profiling采集的任务下发id。 |
 | summaryItemId_ | uint64_t | 0 | 用于统计条目的id。 |
 | space_ | void* | null | 记录task属于哪个task管理集合。 |

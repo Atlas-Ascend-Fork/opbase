@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-校验两个shape间是否满足broadcast关系（广播规则介绍参考[NumPy](https://numpy.org/doc/stable/user/basics.broadcasting.html)官网）。例如\[2, 1\]与\[2, 10\]满足broadcast关系，\[2, 2\]与\[2, 10\]不满足broadcast关系。
+校验两个shape间是否满足Broadcast关系（广播规则介绍参考[NumPy](https://numpy.org/doc/stable/user/basics.broadcasting.html)官网）。例如\[2, 1\]与\[2, 10\]满足Broadcast关系，\[2, 2\]与\[2, 10\]不满足Broadcast关系。
 
 ## 函数原型
 
@@ -19,7 +19,7 @@ bool CheckBroadcastShape(const op::Shape &self, const op::Shape &other)
 
 ## 返回值说明
 
-当self与other满足broadcast关系时，返回true，否则返回false。
+当self与other满足Broadcast关系时，返回true，否则返回false。
 
 ## 约束说明
 
@@ -28,7 +28,7 @@ bool CheckBroadcastShape(const op::Shape &self, const op::Shape &other)
 ## 调用示例
 
 ```cpp
-// 生成shape为[2， 1]和[2, 10]的两个Shape对象，校验两个shape是否满足broadcast关系。
+// 生成shape为[2, 1]和[2, 10]的两个Shape对象，校验两个shape是否满足Broadcast关系。
 void Func() {
     op::Shape shapeA;
     shapeA.AppendDim(2);

@@ -45,7 +45,7 @@ const aclTensor *ConvertToTensor(const T *value, uint64_t size, DataType dataTyp
 
 ## 返回值说明
 
-返回转换后的host侧aclTensor。
+返回转换后的Host侧aclTensor。
 
 ## 约束说明
 
@@ -106,7 +106,7 @@ const aclTensor *ConvertToTensor(const T *value, uint64_t size, DataType dataTyp
 ## 调用示例
 
 ```cpp
-// 分别将一个aclScalar和int64_t转为host侧tensor
+// 分别将一个aclScalar和int64_t转为Host侧tensor
 void Func(aclOpExecutor *executor) {
     int64_t val = 5;
     aclScalar *scalar = executor->AllocScalar(val);

@@ -45,7 +45,7 @@
 | GetConstIntToShape\<ContextType\>(const ContextType \*context, int64_t inputIdx, gert::Shape \&shape) | 从InferShapeContext或TilingContext中获取指定输入的常量整数并写入Shape。 |
 | IsRegbaseSocVersion(const gert::TilingParseContext\* context) | 判断当前平台是否为Regbase SoC版本。 |
 | IsRegbaseSocVersion(const gert::TilingContext\* context) | 判断当前平台是否为Regbase SoC版本。 |
-| EnsureNotScalar(const gert::Shape\& inShape) | 确保Shape不是标量（scalar），若为标量则返回一维Shape。 |
+| EnsureNotScalar(const gert::Shape\& inShape) | 确保Shape不是标量（Scalar），若为标量则返回一维Shape。 |
 | AiCoreParams | AI Core参数结构体，包含ubSize、numBlocks、aicNum、l1Size、l0aSize、l0bSize、l0cSize。 |
 | CompileInfoCommon | 编译信息公共结构体，包含aivNum、aicNum、ubSize、l1Size等平台信息。 |
 | TilingBaseClass(gert::TilingContext\* context) | Tiling基类构造函数，接收TilingContext。 |
@@ -79,11 +79,11 @@
 | LoadUnAlignOneTensor\<T\>(\_\_local_mem\_\_ T \*&input, MicroAPI::RegTensor\<float\> \&dst, MicroAPI::UnalignReg \&uSrc, MicroAPI::MaskReg \&preg, uint32_t postUpdateStride) | 从UB加载一个非对齐的Tensor到float32寄存器中。 |
 | StoreUnAlignOneTensor\<T\>(\_\_local_mem\_\_ T \*&output, MicroAPI::RegTensor\<float\> \&src, MicroAPI::UnalignReg \&uValue, MicroAPI::MaskReg \&preg, uint32_t postUpdateStride) | 将float32寄存器数据非对齐存储到UB中。 |
 | CeilDiv\<T\>(T a, T b) | Kernel侧向上取整除法。 |
-| FloorDiv\<T\>(T a, T b) | kernel侧向下取整除法。 |
-| CeilAlign\<T\>(T a, T b) | kernel侧向上对齐。 |
-| FloorAlign\<T\>(T a, T b) | kernel侧向下对齐。 |
-| GetUbBlockSize() | kernel侧获取UB block单元大小（32bytes）。 |
-| GetVRegSize() | kernel侧获取向量寄存器大小。 |
+| FloorDiv\<T\>(T a, T b) | Kernel侧向下取整除法。 |
+| CeilAlign\<T\>(T a, T b) | Kernel侧向上对齐。 |
+| FloorAlign\<T\>(T a, T b) | Kernel侧向下对齐。 |
+| GetUbBlockSize() | Kernel侧获取UB block单元大小（32字节）。 |
+| GetVRegSize() | Kernel侧获取向量寄存器大小。 |
 | aclOpExecutor | acl算子执行器结构体类型。 |
 | aclTensor | acl张量结构体类型。 |
 | aclScalar | acl标量结构体类型。 |
@@ -112,8 +112,8 @@
 | GetAclnnAddrByApiName(const char \*apiName) | 遍历opapi领域库查找函数地址。 |
 | GetOpApiFuncAddr(const char \*apiName) | 依次从cust\_opapi库、opapi库、领域库中查找函数地址。 |
 | GetConvertType(const gert::Tensor \*ge\_tensor) | 将GE数据类型转换为acl数据类型。 |
-| ConvertType(const gert::Tensor \*ge\_tensor) | 将ge Tensor转换为acl Tensor。 |
-| ConvertType(std::vector\<const gert::Tensor \*\>\& ge\_tensorList) | 将ge Tensor列表转换为acl TensorList。 |
+| ConvertType(const gert::Tensor \*ge\_tensor) | 将GE Tensor转换为acl Tensor。 |
+| ConvertType(std::vector\<const gert::Tensor \*\>\& ge\_tensorList) | 将GE Tensor列表转换为acl TensorList。 |
 | ConvertType(T value) | 通用类型转换模板，非Tensor类型原样返回。 |
 | ConvertScalarType(T value) | 将标量转换为acl Scalar。 |
 | Release(aclTensor \*p) | 释放acl Tensor。 |
@@ -122,7 +122,7 @@
 | Release(T value) | 通用类型释放模板，非acl类型不做处理。 |
 | CallRelease(Tuple t, index\_sequence) | 展开tuple并逐个调用Release释放资源。 |
 | ReleaseConvertTypes(Tuple \&t) | 释放tuple中所有转换结果。 |
-| ConvertTypes(Ts\&... args) | 将多个ge类型参数转换为acl类型并打包为tuple。 |
+| ConvertTypes(Ts\&... args) | 将多个GE类型参数转换为acl类型并打包为tuple。 |
 | call(Function f, Tuple t, index\_sequence) | 展开tuple参数并调用目标函数。 |
 | call(Function f, Tuple t) | 展开tuple参数并调用目标函数。 |
 | ConvertToOpApiFunc(params, opApiAddr, index\_sequence) | 将函数地址转换为与参数类型匹配的函数指针。 |

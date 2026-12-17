@@ -44,4 +44,4 @@
 
 - **[op_common相关接口（废弃）](op_common_related_interface/op_common_related_interface.md)**
 
-- **[aicpu相关接口](aicpu_related_interface/aicpu_related_interface.md)**
+- **[AI CPU相关接口](aicpu_related_interface/aicpu_related_interface.md)**

@@ -299,12 +299,12 @@ op_common模块为CANN算子的开发与调用提供公共能力，覆盖内置�
   </tr>
   <tr>
      <td><a href='op_host/InferShape4Broadcast.md'>InferShape4Broadcast</a></td>
-    <td>broadcast类算子的InferShape方法。</td>
+    <td>Broadcast类算子的InferShape方法。</td>
     <td rowspan="2">op_common/op_host/infershape_broadcast_util.h</td>
   </tr>
   <tr>
      <td><a href='op_host/BroadcastShape.md'>BroadcastShape</a></td>
-    <td>根据输入张量的shape推导broadcast后的输出shape。</td>
+    <td>根据输入张量的shape推导Broadcast后的输出shape。</td>
   </tr>
   <tr>
      <td><a href='op_host/InferShape4Elewise.md'>InferShape4Elewise</a></td>

@@ -18,7 +18,7 @@ OP_OUTSHAPE(x...)
 
 ## 约束说明
 
-只支持存放一个输出Tensor shape的aclTensor(outShapeTensor)，其对应shape为(9\*需要刷新的Tensor个数,)。每个输出Tensor的shape占9位，其中第一位表示维数，剩下8位表示每个维度的具体值。
+只支持存放一个输出Tensor shape的aclTensor(outShapeTensor)，其对应shape为(9\*需要刷新的Tensor个数)。每个输出Tensor的shape占9位，其中第一位表示维数，剩下8位表示每个维度的具体值。
 
 ## 调用示例
 
@@ -26,7 +26,7 @@ OP_OUTSHAPE(x...)
 // 表示算子将输出tensor的shape存放到outShapeTensor中，并且用来更新idx=0的输出tensor的shape
 OP_OUTSHAPE({outShapeTensor, 0});
 
-// 刷新多个输出tensor的shape的时候，可以参考如下示例,本例中需要更新idx=0,3,4三个输出tensor的shape
+// 刷新多个输出tensor的shape的时候，可以参考如下示例，本例中需要更新idx=0,3,4三个输出tensor的shape
 // host侧
 Shape outShapeShape{27};
 auto outShapeTensor = executor->AllocTensor(outShapeShape, DataType::DT_INT64, Format::FORMAT_ND);

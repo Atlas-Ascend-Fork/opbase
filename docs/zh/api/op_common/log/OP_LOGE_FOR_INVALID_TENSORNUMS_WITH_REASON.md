@@ -16,7 +16,7 @@ OP_LOGE_FOR_INVALID_TENSORNUMS_WITH_REASON(entityName, paramNames, incorrectNums
 | --- | --- | --- |
 | entityName | 输入 | 算子名称或aclnn接口名称，支持const char*或std::string类型。 |
 | paramNames | 输入 | 参数名称列表，支持const char*或std::string类型。 |
-| incorrectNums | 输入 | 实际张量数量列表，支持const char*或std::string类型。多个数量值拼接入单个字符串，与paramNames中的名称个数相同且按序一一对应。 |
+| incorrectNums | 输入 | 实际张量数量列表，支持const char*或std::string类型。多个数量值拼接为单个字符串，与paramNames中的名称个数相同且按序一一对应。 |
 | reason | 输入 | 错误原因描述，支持const char*或std::string类型。 |
 
 ## 返回值说明

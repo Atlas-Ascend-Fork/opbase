@@ -23,7 +23,7 @@ uint32_t GetAivCoreNum(const T *context)
 
 ## 约束说明
 
-无
+无。
 
 ## 调用示例
 

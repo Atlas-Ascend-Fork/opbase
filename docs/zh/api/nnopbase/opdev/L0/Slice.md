@@ -55,7 +55,7 @@ const aclTensor *Slice(const aclTensor *x, const aclIntArray *offsets, const acl
 
 ## 返回值说明
 
-返回类型和输入tensor一样、shape为size的tensor。
+返回类型和输入tensor一样、形状为size的tensor。
 
 ## 约束说明
 

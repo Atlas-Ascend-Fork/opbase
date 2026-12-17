@@ -42,14 +42,14 @@ aclTensor *aclCreateTensor(const int64_t *viewDims, uint64_t viewDimsNum, aclDat
 
 - 本接口需与[aclDestroyTensor](aclDestroyTensor.md)接口配套使用，分别完成aclTensor的创建与销毁。
 - 如需创建多个aclTensor对象，可调用[aclCreateTensorList](aclCreateTensorList.md)接口来存储张量列表。
-- 调用[aclGetDataType](aclGetDataType.md)接口可以获取aclTensor的DataType。
+- 调用[aclGetDataType](aclGetDataType.md)接口可以获取aclTensor的dataType。
 - 调用[aclGetFormat](aclGetFormat.md)接口可以获取aclTensor的format。
 - 调用[aclGetStorageShape](aclGetStorageShape.md)接口可以获取aclTensor的StorageShape。
 - 调用[aclGetViewOffset](aclGetViewOffset.md)接口可以获取aclTensor的ViewOffset，即ViewShape对应的offset。
 - 调用[aclGetViewShape](aclGetViewShape.md)接口可以获取aclTensor的ViewShape。
 - 调用[aclGetViewStrides](aclGetViewStrides.md)接口可以获取aclTensor的ViewStrides，即ViewShape对应的stride。
 - 调用[aclInitTensor](aclInitTensor.md)接口初始化给定tensor的参数。
-- 调用如下接口可刷新或获取不同场景下aclTensor中记录的Device内存地址。
+- 调用如下接口可刷新或获取不同场景下aclTensor中记录的Device内存地址：
   - [aclSetInputTensorAddr](aclSetInputTensorAddr.md)
   - [aclSetOutputTensorAddr](aclSetOutputTensorAddr.md)
   - [aclSetTensorAddr](aclSetTensorAddr.md)

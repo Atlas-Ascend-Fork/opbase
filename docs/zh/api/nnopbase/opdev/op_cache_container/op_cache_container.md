@@ -7,7 +7,7 @@
 | 接口定义 | 功能说明 |
 | --- | --- |
 | ListHead() | 双向链表的构造函数，用于初始化双向链表。 |
-| Add(ListHead *head) | 将head插入当前链表的表头。 |
+| Add(ListHead *head) | 将head插入当前链表的链表头。 |
 | Del() | 将当前链表节点从链表中删除。 |
 | Empty() | 判断链表是否为空。 |
 | HlistNode() | hash表节点的构造函数，用于初始化hash表节点。 |

@@ -13,7 +13,7 @@
 | ToOpType(const std::string &opName) | 用opName从OpTypeDict中查找算子的id。 |
 | ToString(uint32_t opType) | 用算子的id从OpTypeDict中查找算子名。 |
 | GetAllOpTypeSize() | 获取OpTypeDict中注册算子的个数。 |
-| ToOpTypeByConfigJson(const std::string &op_config_json) | 用算子json文件名查找算子的id。 |
+| ToOpTypeByConfigJson(const std::string &op_config_json) | 用算子JSON文件名查找算子的id。 |
 | UpdateConfigJsonPath(uint32_t opType, const std::string &opFile) | 用给定的算子的id更新算子的json文件名。 |
 | ReadFile2String(const char *filename, std::string &content) | 读取filename到content中。 |
 | ReadDirBySuffix(const std::string &dir, const std::string &suffix, std::vector\<std::string\> &paths) | 获取dir目录下所有后缀为suffix的文件。 |

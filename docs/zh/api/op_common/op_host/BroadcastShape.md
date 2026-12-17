@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-根据输入张量的shape推导broadcast后的输出shape。支持双输入和多输入两种重载。
+根据输入张量的shape推导Broadcast后的输出shape。支持双输入和多输入两种重载。
 
 ## 函数原型
 
@@ -27,8 +27,8 @@ bool BroadcastShape(const std::vector<const gert::Shape*>& inShapes, gert::Shape
 
 bool类型:
 
-- true:broadcast推导成功。
-- false:broadcast推导失败，输入shape无法进行broadcast。
+- true:Broadcast推导成功。
+- false:Broadcast推导失败，输入shape无法进行Broadcast。
 
 ## 约束说明
 

@@ -6,7 +6,7 @@
 
 ## 函数原型
 
-```Cpp
+```cpp
 template <typename T>
 auto CeilAlign(T x, T align) -> typename std::enable_if<std::is_integral<T>::value, T>::type
 ```
@@ -30,6 +30,6 @@ T：返回以align为单元，向上对齐的结果，当align为0时，返回0�
 
 关键代码示例如下，仅供参考，不支持直接拷贝运行。
 
-```Cpp
+```cpp
 CeilAlign<int32_t>(1000, 64)
 ```

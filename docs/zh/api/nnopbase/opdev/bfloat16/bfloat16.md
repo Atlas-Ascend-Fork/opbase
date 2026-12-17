@@ -6,8 +6,8 @@
 
 | 接口定义 | 功能说明 |
 | --- | --- |
-| from_bits() | 空结构体，暂时没用。 |
-| from_bits_t() | 空结构体，暂时没用。 |
+| from_bits() | 空结构体，暂时未使用。 |
+| from_bits_t() | 空结构体，暂时未使用。 |
 | bfloat16(uint16_t bits, [[maybe_unused]] from_bits_t fromBits) | struct bfloat16的构造函数。 |
 | bfloat16() | struct bfloat16的构造函数。 |
 | bfloat16(float v) | struct bfloat16的构造函数。 |
@@ -27,7 +27,7 @@
 | round_to_bfloat16(float v) | 将浮点数转换为bfloat16，舍入方法为round-nearest-to-even。 |
 | highest() | bfloat16数据类型的最大值。 |
 | lowest() | bfloat16数据类型的最小值。 |
-| min_positive_normal() | bfloat16数据类型最小的正数正常值。 |
+| min_positive_normal() | bfloat16数据类型最小的正规格化值。 |
 | IsZero() | 判断当前bfloat16数值是不是0。 |
 | float_isnan(const float &x) | 判断float类型数值x是不是非数（NaN）。 |
 | isinf(const bfloat16 &a) | 判断给定的bfloat16数值a是不是无穷大。 |
@@ -46,7 +46,7 @@
 | ceil(const bfloat16 &a) | 返回不小于bfloat16数值a的最小整数值。 |
 | min() | 返回bfloat16数据类型的最小值。 |
 | max() | 返回bfloat16数据类型的最大值。 |
-| round_error() | 最大舍入误差的量。 |
+| round_error() | 最大舍入误差。 |
 | infinity() | 返回bfloat16数据类型的无穷大值。 |
 | quiet_NaN() | 返回bfloat16数据类型的quiet(non-signaling) NaN值。 |
 | signaling_NaN() | 返回bfloat16数据类型的signaling NaN值。 |

@@ -67,8 +67,8 @@ aclnnAddCustomGetWorkspaceSize(tensor1, tensor2, tensorList, &workspaceSize, &ex
 aclSetAclOpExecutorRepeatable(executor);
 // 示例中复用同一变量占位，实际使用需为每个tensor分别传入其Device内存地址（32字节对齐）
 void *addr = nullptr;
-aclSetDynamicOutputTensorAddr(executor, 0, 0, tensorList, addr); // 刷新输出tensorlist中第1个aclTensor的device地址
-aclSetDynamicOutputTensorAddr(executor, 0, 1, tensorList, addr); // 刷新输出tensorlist中第2个aclTensor的device地址
+aclSetDynamicOutputTensorAddr(executor, 0, 0, tensorList, addr); // 刷新输出tensorList中第1个aclTensor的device地址
+aclSetDynamicOutputTensorAddr(executor, 0, 1, tensorList, addr); // 刷新输出tensorList中第2个aclTensor的device地址
 ...
  // 调用第2段接口（workspace需按workspaceSize申请Device内存，stream由调用方提供）
 aclnnAddCustom(workspace, workspaceSize, executor, stream);

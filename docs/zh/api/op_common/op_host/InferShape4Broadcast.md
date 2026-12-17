@@ -2,7 +2,7 @@
 
 ## 功能说明
 
-图模式场景下，broadcast类算子的InferShape方法（用于推导输出张量的形状）。不带inputNum的重载固定使用前两个输入；另一重载使用inputNum指定输入个数。
+图模式场景下，Broadcast类算子的InferShape方法（用于推导输出张量的形状）。不带inputNum的重载固定使用前两个输入；另一重载使用inputNum指定输入个数。
 
 ## 函数原型
 
@@ -19,7 +19,7 @@ ge::graphStatus InferShape4Broadcast(gert::InferShapeContext* context, size_t in
 | 参数名 | 输入/输出 | 说明 |
 | --- | --- | --- |
 | context | 输入 | GE传入的InferShape上下文。 |
-| inputNum | 输入 | 参与broadcast的输入个数，需大于等于1。 |
+| inputNum | 输入 | 参与Broadcast的输入个数，需大于等于1。 |
 
 ## 返回值说明
 
@@ -44,7 +44,7 @@ ge::graphStatus InferShape4Add(gert::InferShapeContext* context)
 }
 IMPL_OP_INFERSHAPE(Add).InferShape(InferShape4Add);
 
-// 多输入场景：多输入broadcast类算子
+// 多输入场景：多输入Broadcast类算子
 ge::graphStatus InferShape4MyOp(gert::InferShapeContext* context)
 {
     return Ops::Base::InferShape4Broadcast(context, 3); // 3个输入

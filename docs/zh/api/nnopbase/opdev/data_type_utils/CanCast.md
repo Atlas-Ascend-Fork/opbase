@@ -25,7 +25,7 @@ bool CanCast(const ge::DataType from, const ge::DataType to)
 - 从浮点类型转为整数类型。
 - 从非布尔类型转为布尔类型。
 
-例如，`DT_INT32`转为`DT_INT8`时返回true，但这不保证源数值在目标类型的表示范围内。
+例如，`DT_INT32`转为`DT_INT8`时返回true，但这不保证源数值在目的数据类型的表示范围内。
 
 ## 约束说明
 

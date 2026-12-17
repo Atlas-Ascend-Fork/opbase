@@ -14,30 +14,30 @@
 | args_({}) | 与Runtime运行时交互的参数对象，用于计算任务下发。 |
 | GetIoAddr() | 获取args内存中存放input/output地址的内存指针。 |
 | get() | 获取智能指针管理的内存的首地址。 |
-| GetExtInfoAddr() | 获取args中存放拓展参数的内存指针。 |
+| GetExtInfoAddr() | 获取args中存放扩展信息的内存指针。 |
 | GetArgs() | 获取指向args内存的指针。 |
 | GetArgsEx() | 获取与Runtime运行时交互的对象的指针。 |
 | GetNodeName() | 获取节点名称，当前为算子名。 |
 | GetIoNum() | 获取算子的输入和输出个数之和。 |
 | GetHostInputSize() | 获取host侧输入的内存大小。 |
 | GetInputAddrAlignBytes() | 获取指定的地址分配字节对齐参数。 |
-| SetSpace(void *space) | 记录此Args handle归属于哪个算子空间。 |
+| SetSpace(void *space) | 记录此Args handle归属于哪个任务空间。 |
 | MallocMem() | 申请args的内存。 |
 | ResetHostInputInfo() | 重置host侧输入的统计信息。 |
 | AddHostInput(const size_t idx, void *data, const size_t srcSize, const size_t alignSize) | 记录host侧输入信息。 |
 | UpdateIoAddr(const FVector<const aclTensor *> &inputs, const FVector<aclTensor*> &outputs, const aclrtStream stream, aclOpExecutor *executor, const uint64_t deviceExtMemSize, const uint64_t deviceCacheOffset) | 更新args中的input、output的地址信息。 |
 | AicpuArgsHandler() | AI CPU框架用于构造AI CPU opTask时的辅助类。 |
-| UpdateDeviceExtInfoAddr(void *deviceExtInfoAddr) | 更新device侧存储拓展参数的地址。 |
+| UpdateDeviceExtInfoAddr(void *deviceExtInfoAddr) | 更新device侧存储扩展信息的地址。 |
 | SetLaunchArgs(const size_t argSize) | 设置args中参数大小。 |
 | GetDeviceCacheAddr(void \*&deviceAddr, aclOpExecutor \*executor, const uint64_t deviceCacheOffset) | 获取预留的device侧内存地址。 |
 | AicpuCCArgsHandler(const std::string &opType, const std::string &nodeName, const uint32_t ioNum, const bool needDeviceExt) | AI CPU CANN算子框架参数管理类。 |
-| GenCCArgs(const FVector<const aclTensor *> &inputs, const FVector<aclTensor*> &outputs, const AicpuAttrs &attrs, std::string &taskInfo) | 生成CANN算子args中的AicpuParamHead、IO 地址及nodedef信息。 |
+| GenCCArgs(const FVector<const aclTensor *> &inputs, const FVector<aclTensor*> &outputs, const AicpuAttrs &attrs, std::string &taskInfo) | 生成CANN算子args中的AicpuParamHead、I/O 地址及nodedef信息。 |
 | BuildCCArgs(const std::string &argData, const std::string &kernelName, const std::string &soName, const size_t extInfoSize) | 封装CANN算子args中参数。 |
 | SetHostArgs(const std::string &argData, const size_t extInfoSize) | 设置args中内存的地址和长度信息。 |
 | SetOffsetArgs() | 设置args中偏移值。 |
 | AicpuTfArgsHandler(const std::string &opType, const std::string &nodeName, const uint32_t ioNum, const bool needDeviceExt) | AI CPU TensorFlow算子框架参数管理类。 |
 | GenTfArgs(const FVector<const aclTensor *> &inputs, const FVector<aclTensor*> &outputs, const AicpuAttrs &attrs, STR_FWK_OP_KERNEL &fwkOpKernel, std::string &taskInfo) | 生成TensorFlow算子args中的KernelRunParam及nodedef信息，并填充STR_FWK_OP_KERNEL。 |
-| BuildTfArgs(STR_FWK_OP_KERNEL &fwkOpKernel, const std::string &taskInfo, const size_t extInfoSize) | 封装Tensorflow算子args中参数。 |
+| BuildTfArgs(STR_FWK_OP_KERNEL &fwkOpKernel, const std::string &taskInfo, const size_t extInfoSize) | 封装TensorFlow算子args中参数。 |
 | GenNodeDef(const FVector<const aclTensor *> &inputs, const AicpuAttrs &attrs, ge::Buffer &nodeDefBytes) | 生成算子的描述符信息，包含输入、输出shape及属性等信息。 |
 | UpdateKernelId() | 更新args中的Kernel字段，用于匹配device侧的Kernel Cache。 |
 
@@ -96,7 +96,7 @@
 | `GenCCArgs/GenTfArgs.attrs` | `const AicpuAttrs &` | 必填 | 符合算子定义的属性映射，可为空 | 无 | 输入属性映射，无属性时为空映射。 |
 | `GenCCArgs/GenTfArgs.taskInfo` | `std::string &` | 必填 | 可追加二进制任务参数的字符串 | 无 | 输入输出参数，追加生成的二进制任务参数；当前构建路径传入空字符串，方法不先清空已有内容。 |
 | `GenTfArgs.fwkOpKernel` | `STR_FWK_OP_KERNEL &` | 必填 | 可写的 TensorFlow 框架下发结构 | 无 | 输入输出参数，填写框架下发结构，供 `BuildTfArgs` 继续使用。 |
-| `BuildCCArgs/SetHostArgs.argData` | `const std::string &` | 必填 | 由 CANN 生成路径产生的二进制参数 | 无 | 输入参数，参数头中的 IO 数量应与 `ioNum_` 一致。 |
+| `BuildCCArgs/SetHostArgs.argData` | `const std::string &` | 必填 | 由 CANN 生成路径产生的二进制参数 | 无 | 输入参数，参数头中的 I/O 数量应与 `ioNum_` 一致。 |
 | `BuildCCArgs.kernelName` | `const std::string &` | 必填 | 算子加载、注册流程提供的函数名称 | 无 | 输入待下发的 kernel 函数名称。 |
 | `BuildCCArgs.soName` | `const std::string &` | 必填 | 算子加载流程提供的共享库名称 | 无 | 输入共享库名称，实现对自定义算子库保留特殊处理。 |
 | `BuildCCArgs/SetHostArgs/BuildTfArgs.extInfoSize` | `const size_t` | 必填 | 实际扩展信息的序列化长度 | 字节 | 输入参数，须与实际扩展信息长度一致。 |

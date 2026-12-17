@@ -17,7 +17,7 @@ aclnnStatus aclnnInit(const char *configPath)
 
 | 参数名 | 输入/输出 | 说明 |
 | --- | --- | --- |
-| configPath | 输入 | aclnn的初始化配置文件所在路径（包含文件名），开发者可通过此配置开启aclnn接口的debug调试能力。默认为NULL。<br>配置文件需要为json格式，例如configPath的取值为“/home/acl.json”。 |
+| configPath | 输入 | aclnn的初始化配置文件所在路径（包含文件名），开发者可通过此配置开启aclnn接口的debug调试能力。默认为NULL。<br>配置文件需要为JSON格式，例如configPath的取值为“/home/acl.json”。 |
 
 acl.json的配置示例如下：
 

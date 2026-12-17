@@ -19,7 +19,7 @@ uint32_t GetNddmaDcacheSize([[maybe_unused]] const T *context)
 
 ## 返回值说明
 
-uint32\_t：返回平台NDDMA DCache大小（当前为8192bytes）。
+uint32\_t：返回平台NDDMA DCache大小（当前为8192字节）。
 
 ## 约束说明
 

@@ -6,7 +6,7 @@
 
 | 接口定义 | 功能说明 |
 | --- | --- |
-| GetTid() | 获取线程id。 |
+| GetTid() | 获取线程ID。 |
 | CheckLogLevelInner(int32_t moduleId, int32_t level) | 检查日志等级。 |
 | DlogRecordInner(int32_t moduleId, int32_t level, const char *fmt, ...) | 打印日志。 |
 | ReportErrorMessageInner(const std::string &code, const char *fmt, ...) | 报告内部错误消息。 |

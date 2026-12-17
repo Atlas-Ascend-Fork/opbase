@@ -39,4 +39,4 @@
 | GetManSum(int16_t ea, const T &ma, int16_t eb, const T &mb) | 获取两个fp16_t数的尾数和，T支持类型：uint16_t/uint32_t/uint64_t。 |
 | ManRoundToNearest(bool bit0, bool bit1, bool bitLeft, T man, uint16_t shift = 0) | 将fp16_t或float的尾数舍入为最接近的值。 |
 | GetManBitLength(T man) | 获取浮点数尾数的位长度。 |
-| isnan(op::fp16_t value) | 判断数值是不是非数值(Not a Number)。 |
+| isnan(op::fp16_t value) | 判断数值是不是非数值（Not a Number）。 |

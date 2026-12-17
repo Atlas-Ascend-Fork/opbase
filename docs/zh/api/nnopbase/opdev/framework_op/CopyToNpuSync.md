@@ -14,7 +14,7 @@ const aclTensor *CopyToNpuSync(const aclTensor *src, aclOpExecutor *executor)
 
 | 参数 | 输入/输出 | 说明 |
 | --- | --- | --- |
-| src | 输入 | 需要拷贝到device侧的host侧数据。 |
+| src | 输入 | 需要拷贝到Device侧的Host侧数据。 |
 | executor | 输入 | L2接口中一阶段接口声明的算子执行器对象。 |
 
 ## 返回值说明

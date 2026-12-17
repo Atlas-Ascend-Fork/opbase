@@ -52,7 +52,7 @@
 | resize(const size_type count) | 调整SmallVector容器大小为count。如果count小于当前容器大小，则取前count个元素，否则在容器后面使用默认构造函数增加相应的元素。 |
 | resize(const size_type count, const T &value) | 调整SmallVector容器大小为count。如果count小于当前容器大小，则取前count个元素，否则将value复制到增加的元素中。 |
 | swap(SmallVector &other) | 将SmallVector容器的内容与other SmallVector容器的内容交换。 |
-| GetPointer(const size_type idx = 0UL) | 返回指定位置的地址。 |
+| GetPointer(const size_type idx = 0UL) | 返回指向指定位置元素的指针。 |
 | InitStorage(const size_type size) | 初始化整个容器内存，若size小于当前容量，初始化当前容量大小的内存，若size大于当前容量，resize容器到size大小，再初始化内存。 |
 | CopyRange(T *iter, InputIt first, const InputIt last) | 拷贝[first, last)范围内存到迭代器iter位置。 |
 | MoveFrom(SmallVector &other) | 从other容器移动内存到当前容器。 |
