@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Technologies Co., Ltd.
  * This program is free software, you can redistribute it and/or modify it under the terms and conditions of
  * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
@@ -19,6 +19,7 @@
 
 #include "graph/ascend_string.h"
 #include "opdev/op_arg_def.h"
+#include "opdev/op_log.h"
 #include "opdev/format_utils.h"
 
 namespace l0op {
@@ -206,8 +207,10 @@ public:
           profilingType_(DfxProfilingDefault)
     {
         OP_DFX_LOGI(file, line, funcName_, "Entering function %s.", funcName);
-        OP_LOGI("Entering function in params end. %d", BuildParamStringWithBrackets(paramNamesIn, in));
-        OP_LOGI("Entering function out params end. %d", BuildParamStringWithBrackets(paramNamesOut, out));
+        if (CheckLogLevelInner(OP_ID, OP_LOG_INFO) == 1) {
+            (void)BuildParamStringWithBrackets(paramNamesIn, in);
+            (void)BuildParamStringWithBrackets(paramNamesOut, out);
+        }
 
         if (op::internal::opProfilingSwitch.reportFlag) {
             opDfxProfiler_ = CreateDfxProfiler(funcName);
@@ -234,7 +237,9 @@ public:
           profilingType_(DfxProfilingDefault)
     {
         OP_DFX_LOGI(file, line, funcName_, "Entering function %s.", funcName);
-        OP_LOGI("Entering function end. %d", BuildParamString(paramNames, t));
+        if (CheckLogLevelInner(OP_ID, OP_LOG_INFO) == 1) {
+            (void)BuildParamString(paramNames, t);
+        }
 
         if (op::internal::opProfilingSwitch.reportFlag && (id != kInvalidProfilingId)) {
             opDfxProfiler_ = CreateDfxProfiler(id);
