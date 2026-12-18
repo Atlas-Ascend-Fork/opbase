@@ -35,7 +35,7 @@
 | AddAicpuAttr(const V &value, const std::string &attrName, AicpuAttrs &attrs) | 向AI CPU属性map中加入简单数据类型属性。 |
 | GetTid() | 获取当前工作的线程ID。 |
 | aclnnAicpuFinalize() | AI CPU模块去初始化函数。 |
-| CreateAicpuKernelLauncher(uint32_t opType, op::internal::AicpuTaskSpace &space, aclOpExecutor *executor, const FVector\<std::string\> &attrNames, op::OpArgContext*args) | 创建AI CPU task下发对象。 |
+| CreatAicpuKernelLauncher(uint32_t opType, op::internal::AicpuTaskSpace &space, aclOpExecutor *executor, const FVector\<std::string\> &attrNames, op::OpArgContext*args) | 创建AI CPU task下发对象。 |
 | AicpuTask() | AicpuTask类默认的构造函数。 |
 | AicpuTask(const std::string &opType, const ge::UnknowShapeOpType unknownType) | AicpuTask类的构造函数（带入参）。 |
 | AicpuTfTask(const std::string &opType, const ge::UnknowShapeOpType unknownType) | AI CPU TensorFlow算子框架task构造函数。 |

@@ -37,7 +37,7 @@ The APIs described in this section are reserved and may be changed or deprecated
 | AddAicpuAttr(const V &value, const std::string &attrName, AicpuAttrs &attrs) | Adds a simple data type attribute into the AI CPU attribute map. |
 | GetTid() | Obtains the ID of the current working thread. |
 | aclnnAicpuFinalize() | Deinitializes the AI CPU module. |
-| CreateAicpuKernelLauncher(uint32_t opType, op::internal::AicpuTaskSpace &space, aclOpExecutor *executor, const FVector\<std::string\> &attrNames, op::OpArgContext*args) | Creates an AI CPU task delivery object. |
+| CreatAicpuKernelLauncher(uint32_t opType, op::internal::AicpuTaskSpace &space, aclOpExecutor *executor, const FVector\<std::string\> &attrNames, op::OpArgContext*args) | Creates an AI CPU task delivery object. |
 | AicpuTask() | Constructs a default instance of the `AicpuTask` class. |
 | AicpuTask(const std::string &opType, const ge::UnknowShapeOpType unknownType) | Constructor of the AicpuTask class (with parameters). |
 | AicpuTfTask(const std::string &opType, const ge::UnknowShapeOpType unknownType) | Constructor of the AI CPU TensorFlow operator framework task. |
