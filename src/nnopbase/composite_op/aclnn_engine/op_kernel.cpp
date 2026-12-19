@@ -577,7 +577,12 @@ aclnnStatus OpKernelBin::InitTilingParseCtx()
             ret = ACLNN_ERR_RUNTIME_ERROR;
             return;
         }
-        tilingParseCtxHolder_[key] = std::move(p);
+        {
+            // Insert under the same lock used by GetTilingParseCtxHolder: callbacks for different
+            // ThreadCoreNum keys run concurrently, and concurrent insert/rehash races with lookups.
+            const std::lock_guard<std::mutex> lock(mapMutex_);
+            tilingParseCtxHolder_[key] = std::move(p);
+        }
         ret = ACLNN_SUCCESS;
         return;
     };
