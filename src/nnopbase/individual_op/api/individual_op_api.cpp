@@ -570,6 +570,62 @@ aclnnStatus NnopbaseAddParamName(void* executor, const uint32_t index, const cha
     return OK;
 }
 
+static bool NnopbaseHasNonContiguousTensor(const aclTensor* tensor, const aclTensorList* tensorList)
+{
+    if (tensor != nullptr) {
+        return !IsContiguousShape(tensor);
+    }
+    if (tensorList == nullptr) {
+        return false;
+    }
+    for (uint64_t i = 0U; i < tensorList->Size(); ++i) {
+        if (((*tensorList)[i] != nullptr) && (!IsContiguousShape((*tensorList)[i]))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+aclnnStatus NnopbaseSetNonContiguousBehavior(void* executor, const uint32_t index, const char* name, const bool isInput,
+                                             const uint32_t policy)
+{
+    NNOPBASE_ASSERT_NOTNULL_RETVAL(executor);
+    NNOPBASE_ASSERT_NOTNULL_RETVAL(name);
+    constexpr uint32_t nnopbaseNonContiguousPolicyMax = 2U;
+    if (policy > nnopbaseNonContiguousPolicyMax) {
+        const std::string value = std::to_string(policy);
+        OP_LOGE_FOR_INVALID_ARGUMENT_WITHOUT_SOLUTION(value.c_str(), "policy",
+                                                      "SetNonContiguousBehavior policy is invalid");
+        return ACLNN_ERR_PARAM_INVALID;
+    }
+
+    NnopbaseExecutor* nnopExecutor = PtrCastTo<NnopbaseExecutor>(executor);
+    NnopbaseTensors* tensors = isInput ? &nnopExecutor->ownArgs.inputs : &nnopExecutor->ownArgs.outputs;
+    NNOPBASE_ASSERT_INDEX_OUT_OF_RANGE(index, "index", tensors->paramDescs.count);
+    NNOPBASE_ASSERT_INDEX_OUT_OF_RANGE(index, "index", tensors->paramDescs.instances.size());
+    constexpr uint32_t nnopbaseNonContiguousReject = 0U;
+    auto& instance = tensors->paramDescs.instances[index];
+    if ((policy == nnopbaseNonContiguousReject) &&
+        NnopbaseHasNonContiguousTensor(instance.tensor, instance.tensorList)) {
+        std::string reason = "Parameter ";
+        reason += name;
+        const bool isTensorList = instance.tensorList != nullptr;
+        reason += (isTensorList && (instance.tensorList->Size() > 1U)) ?
+                      " of the operator are non-contiguous tensors. " :
+                      " of the operator is a non-contiguous tensor. ";
+        reason += "A processing policy must be configured through the NonContiguousBehavior() API "
+                  "of the OpDef class. To configure an ";
+        reason += isInput ? "input, call NonContiguousBehavior(NonContiguousBehaviorType::AUTO_CONTIGUOUS) "
+                            "or NonContiguousBehavior(NonContiguousBehaviorType::PASSTHROUGH)" :
+                            "output, call NonContiguousBehavior(NonContiguousBehaviorType::PASSTHROUGH)";
+        OP_LOGE_FOR_EXECUTION_ERROR_WITHOUT_SOLUTION(reason.c_str());
+        return ACLNN_ERR_PARAM_INVALID;
+    }
+    OP_LOGI("[DFX] SetNonContiguousBehavior[%u] name=%s isInput=%d policy=%u.", index, name,
+            static_cast<int32_t>(isInput), policy);
+    return OK;
+}
+
 aclnnStatus NnopbaseAddAttr(void* executor, void* attrAddr, const size_t attrLen, const size_t index)
 {
     NNOPBASE_ASSERT_NOTNULL_RETVAL(executor);

@@ -1883,6 +1883,130 @@ TEST_F(NnopbaseExtUnitTest, aclnnBninferenceDKernelRef)
     ASSERT_EQ(RunOp(aclnnBninferenceDKernelRef, unContTensor, contTensor, contTensor), OK);
 }
 
+static void GetNonContiguousBehaviorExecutor(void*& executorSpace, void*& executor,
+                                             const bool withOptionalInput = false)
+{
+    NnopbaseSetStubFiles(OP_API_COMMON_UT_SRC_DIR);
+    executorSpace = nullptr;
+    ASSERT_EQ(NnopbaseCreateExecutorSpace(&executorSpace), OK);
+    char inputDesc[] = {1, 0};
+    char outputDesc[] = {1};
+    char attrDesc[] = {};
+    const uint32_t inputNum = withOptionalInput ? sizeof(inputDesc) : 1U;
+    executor = NnopbaseGetExecutor(executorSpace, "bninference_d_kernel", inputDesc, inputNum, outputDesc,
+                                   sizeof(outputDesc), attrDesc, sizeof(attrDesc));
+    ASSERT_NE(executor, nullptr);
+    NnopbaseSetMatchArgsFlag(executor);
+}
+
+static void DestroyNonContiguousBehaviorExecutor(void* executorSpace)
+{
+    NnopbaseExecutorGcSpace(executorSpace);
+    NnopbaseUnsetEnvAndClearFolder();
+}
+
+TEST_F(NnopbaseExtUnitTest, SetNonContiguousBehaviorRejectsNonContiguousInputAndOutput)
+{
+    void* executorSpace = nullptr;
+    void* executor = nullptr;
+    GetNonContiguousBehaviorExecutor(executorSpace, executor);
+    constexpr uint32_t rejectPolicy = 0U;
+    auto* input = CreateAclTensor({2, 3}, {4, 1}, 0, {2, 4});
+    auto* output = CreateAclTensor({2, 3}, {4, 1}, 0, {2, 4});
+    ASSERT_NE(input, nullptr);
+    ASSERT_NE(output, nullptr);
+    ASSERT_EQ(NnopbaseAddInput(executor, input, 0), OK);
+    ASSERT_EQ(NnopbaseAddOutput(executor, output, 0), OK);
+    ASSERT_EQ(NnopbaseSetNonContiguousBehavior(executor, 0, "x", true, rejectPolicy), ACLNN_ERR_PARAM_INVALID);
+    ASSERT_EQ(NnopbaseSetNonContiguousBehavior(executor, 0, "y", false, rejectPolicy), ACLNN_ERR_PARAM_INVALID);
+    DestroyNonContiguousBehaviorExecutor(executorSpace);
+    aclDestroyTensor(input);
+    aclDestroyTensor(output);
+}
+
+TEST_F(NnopbaseExtUnitTest, SetNonContiguousBehaviorRejectsNonContiguousDynamicInput)
+{
+    void* executorSpace = nullptr;
+    void* executor = nullptr;
+    NnopbaseSetStubFiles(OP_API_COMMON_UT_SRC_DIR);
+    executorSpace = nullptr;
+    ASSERT_EQ(NnopbaseCreateExecutorSpace(&executorSpace), OK);
+    char inputDesc[] = {2};
+    char outputDesc[] = {1};
+    char attrDesc[] = {};
+    executor = NnopbaseGetExecutor(executorSpace, "bninference_d_kernel", inputDesc, sizeof(inputDesc), outputDesc,
+                                   sizeof(outputDesc), attrDesc, sizeof(attrDesc));
+    ASSERT_NE(executor, nullptr);
+    NnopbaseSetMatchArgsFlag(executor);
+    auto* contiguous = CreateAclTensor({2, 3}, {3, 1}, 0, {2, 3});
+    auto* nonContiguous = CreateAclTensor({2, 3}, {4, 1}, 0, {2, 4});
+    ASSERT_NE(contiguous, nullptr);
+    ASSERT_NE(nonContiguous, nullptr);
+    std::vector<const aclTensor*> tensors = {contiguous, nonContiguous};
+    auto* tensorList = aclCreateTensorList(tensors.data(), tensors.size());
+    ASSERT_NE(tensorList, nullptr);
+    ASSERT_EQ(NnopbaseAddDynamicInput(executor, tensorList, 0), OK);
+    ASSERT_EQ(NnopbaseSetNonContiguousBehavior(executor, 0, "x", true, 0U), ACLNN_ERR_PARAM_INVALID);
+    aclDestroyTensorList(tensorList);
+    DestroyNonContiguousBehaviorExecutor(executorSpace);
+}
+
+TEST_F(NnopbaseExtUnitTest, SetNonContiguousBehaviorAcceptsContiguousAndOptionalNullTensors)
+{
+    void* executorSpace = nullptr;
+    void* executor = nullptr;
+    GetNonContiguousBehaviorExecutor(executorSpace, executor, true);
+    auto* tensor = CreateAclTensor({2, 3}, {3, 1}, 0, {2, 3});
+    ASSERT_NE(tensor, nullptr);
+    ASSERT_EQ(NnopbaseAddInput(executor, tensor, 0), OK);
+    ASSERT_EQ(NnopbaseAddInput(executor, nullptr, 1), OK);
+    ASSERT_EQ(NnopbaseAddOutput(executor, tensor, 0), OK);
+    ASSERT_EQ(NnopbaseSetNonContiguousBehavior(executor, 0, "x", true, 0U), OK);
+    ASSERT_EQ(NnopbaseSetNonContiguousBehavior(executor, 1, "optionalX", true, 0U), OK);
+    ASSERT_EQ(NnopbaseSetNonContiguousBehavior(executor, 0, "y", false, 0U), OK);
+    DestroyNonContiguousBehaviorExecutor(executorSpace);
+    aclDestroyTensor(tensor);
+}
+
+TEST_F(NnopbaseExtUnitTest, SetNonContiguousBehaviorKeepsLegacyNonContiguousCollection)
+{
+    void* executorSpace = nullptr;
+    void* executor = nullptr;
+    GetNonContiguousBehaviorExecutor(executorSpace, executor, true);
+    constexpr uint32_t autoContiguousPolicy = 1U;
+    constexpr uint32_t passThroughPolicy = 2U;
+    auto* autoTensor = CreateAclTensor({2, 3}, {4, 1}, 0, {2, 4});
+    auto* passThroughTensor = CreateAclTensor({2, 3}, {4, 1}, 0, {2, 4});
+    ASSERT_NE(autoTensor, nullptr);
+    ASSERT_NE(passThroughTensor, nullptr);
+    ASSERT_EQ(NnopbaseAddInput(executor, autoTensor, 0), OK);
+    ASSERT_EQ(NnopbaseAddIgnoreContinuesInput(executor, passThroughTensor, 1), OK);
+    ASSERT_EQ(NnopbaseSetNonContiguousBehavior(executor, 0, "x", true, autoContiguousPolicy), OK);
+    ASSERT_EQ(NnopbaseSetNonContiguousBehavior(executor, 1, "y", true, passThroughPolicy), OK);
+    auto* opExecutor = static_cast<NnopbaseExecutor*>(executor);
+    ASSERT_EQ(opExecutor->ownArgs.inputs.unContiguousTensors.tensors.size(), 1U);
+    ASSERT_EQ(opExecutor->ownArgs.inputs.unContiguousTensors.tensors[0], autoTensor);
+    DestroyNonContiguousBehaviorExecutor(executorSpace);
+    aclDestroyTensor(autoTensor);
+    aclDestroyTensor(passThroughTensor);
+}
+
+TEST_F(NnopbaseExtUnitTest, SetNonContiguousBehaviorRejectsInvalidArguments)
+{
+    void* executorSpace = nullptr;
+    void* executor = nullptr;
+    GetNonContiguousBehaviorExecutor(executorSpace, executor);
+    auto* tensor = CreateAclTensor({2, 3}, {3, 1}, 0, {2, 3});
+    ASSERT_NE(tensor, nullptr);
+    ASSERT_EQ(NnopbaseAddInput(executor, tensor, 0), OK);
+    ASSERT_EQ(NnopbaseSetNonContiguousBehavior(executor, 0, "x", true, 3U), ACLNN_ERR_PARAM_INVALID);
+    ASSERT_EQ(NnopbaseSetNonContiguousBehavior(executor, 3U, "x", true, 0U), ACLNN_ERR_PARAM_INVALID);
+    ASSERT_EQ(NnopbaseSetNonContiguousBehavior(executor, 0, nullptr, true, 0U), ACLNN_ERR_PARAM_NULLPTR);
+    ASSERT_EQ(NnopbaseSetNonContiguousBehavior(nullptr, 0, "x", true, 0U), ACLNN_ERR_PARAM_NULLPTR);
+    DestroyNonContiguousBehaviorExecutor(executorSpace);
+    aclDestroyTensor(tensor);
+}
+
 TEST_F(NnopbaseExtUnitTest, UpdateAddrRefreshesOomStorageShape)
 {
     NnopbaseSetStubFiles(OP_API_COMMON_UT_SRC_DIR);

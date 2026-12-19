@@ -151,6 +151,8 @@ VISIBILITY_EXPORT aclnnStatus NnopbaseAddScalarListInput(void* executor, const a
                                                          const ge::DataType dtype);
 VISIBILITY_EXPORT aclnnStatus NnopbaseAddParamName(void* executor, const uint32_t index, const char* name,
                                                    const bool isInput);
+VISIBILITY_EXPORT aclnnStatus NnopbaseSetNonContiguousBehavior(void* executor, const uint32_t index, const char* name,
+                                                               const bool isInput, const uint32_t policy);
 
 VISIBILITY_EXPORT void NnopbaseSetMatchArgsFlag(void* executor);
 VISIBILITY_EXPORT bool NnopbaseMatchArgs(void* executor, uint64_t* workspaceLen);
