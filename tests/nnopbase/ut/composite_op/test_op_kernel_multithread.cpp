@@ -2337,6 +2337,36 @@ TEST_F(OpKernelMultiThreadUT, TestReselectStaticKernelWithPath)
 
 extern inline uint32_t AxpyOpTypeId();
 
+// 临时替换共享 registry 后，即使 ASSERT 提前返回也要恢复现场。
+class SpaceRegistryGuard {
+public:
+    SpaceRegistryGuard()
+        : registry_(gert::DefaultOpImplSpaceRegistryV2::GetInstance()), previous_(registry_.GetSpaceRegistry())
+    {}
+    ~SpaceRegistryGuard()
+    {
+        if (previous_ == nullptr) {
+            registry_.ClearSpaceRegistry();
+        } else {
+            registry_.SetSpaceRegistry(previous_);
+        }
+    }
+
+private:
+    gert::DefaultOpImplSpaceRegistryV2& registry_;
+    gert::OpImplSpaceRegistryV2Ptr previous_;
+};
+
+class TilingFuncsGuard {
+public:
+    explicit TilingFuncsGuard(uint32_t opType) : opType_(opType), previous_(OpRunContextMgr::opTilingFuncs_[opType]) {}
+    ~TilingFuncsGuard() { OpRunContextMgr::opTilingFuncs_[opType_] = previous_; }
+
+private:
+    uint32_t opType_;
+    const gert::OpImplKernelRegistry::OpImplFunctions* previous_;
+};
+
 // 回归 issue#810：不同 ThreadCoreNum 的线程并发调用同一 OpKernelBin 时，
 // InitTilingParseCtx 的 once 回调插入 holder 与 holder 查询必须用同一把锁保护，
 // 否则 map 插入/查询/rehash 数据竞争会导致 TilingParseCtxHolder 为空或损坏。
@@ -2362,12 +2392,12 @@ TEST_F(OpKernelMultiThreadUT, ConcurrentInitTilingParseCtxWithDifferentCoreNum)
     OpKernelBin kernelBin(opType, jsonPath, jsonPath, binPath, key, hashKey, BinType::DYNAMIC_BIN, false, false);
 
     // 建立独立的 OpImpl 注册空间（stub 中 Axpy 已注册 tiling/tiling_parse），避免依赖其他用例先初始化
+    SpaceRegistryGuard spaceRegistryGuard;
     auto& registryInstance = gert::DefaultOpImplSpaceRegistryV2::GetInstance();
-    auto previousSpaceRegistry = registryInstance.GetSpaceRegistry();
     registryInstance.SetSpaceRegistry(std::make_shared<gert::OpImplSpaceRegistryV2>());
     OpRunContextMgr::InitOpFunctions(opType);
     // InitOpFunctions 的 call_once 可能已在 registry 为空的其他用例中执行过，这里强制填入，结束时恢复
-    auto previousTilingFuncs = OpRunContextMgr::opTilingFuncs_[opType];
+    TilingFuncsGuard tilingFuncsGuard(opType);
     OpRunContextMgr::opTilingFuncs_[opType] = registryInstance.GetSpaceRegistry()->GetOpImpl("Axpy");
     ASSERT_NE(OpRunContextMgr::opTilingFuncs_[opType], nullptr);
 
@@ -2389,11 +2419,10 @@ TEST_F(OpKernelMultiThreadUT, ConcurrentInitTilingParseCtxWithDifferentCoreNum)
                 pthread_barrier_wait(&barrier);
                 if (kernelBin.InitTilingParseCtx() != ACLNN_SUCCESS) {
                     failCount++;
-                    continue;
-                }
-                if (kernelBin.GetTilingParseCtxHolder() == nullptr) {
+                } else if (kernelBin.GetTilingParseCtxHolder() == nullptr) {
                     failCount++;
                 }
+                // 失败分支也必须到达第二个 barrier，保证用例失败时正常退出。
                 pthread_barrier_wait(&barrier);
             }
         });
@@ -2402,13 +2431,6 @@ TEST_F(OpKernelMultiThreadUT, ConcurrentInitTilingParseCtxWithDifferentCoreNum)
         t.join();
     }
     pthread_barrier_destroy(&barrier);
-    // 恢复共享的 tiling funcs 表与注册空间，避免影响同 opType 的其他用例
-    OpRunContextMgr::opTilingFuncs_[opType] = previousTilingFuncs;
-    if (previousSpaceRegistry == nullptr) {
-        registryInstance.ClearSpaceRegistry();
-    } else {
-        registryInstance.SetSpaceRegistry(previousSpaceRegistry);
-    }
     EXPECT_EQ(failCount.load(), 0U);
 }
 
@@ -2435,14 +2457,14 @@ TEST_F(OpKernelMultiThreadUT, InitTilingParseCtxFailureDoesNotInsertNullHolder)
                p);
     OpKernelBin kernelBin(opType, jsonPath, jsonPath, binPath, key, hashKey, BinType::DYNAMIC_BIN, false, false);
 
+    SpaceRegistryGuard spaceRegistryGuard;
     auto& registryInstance = gert::DefaultOpImplSpaceRegistryV2::GetInstance();
-    auto previousSpaceRegistry = registryInstance.GetSpaceRegistry();
     registryInstance.SetSpaceRegistry(std::make_shared<gert::OpImplSpaceRegistryV2>());
     auto validTilingFuncs = registryInstance.GetSpaceRegistry()->GetOpImpl("Axpy");
     ASSERT_NE(validTilingFuncs, nullptr);
     // 先完成 InitOpFunctions 的全局 once，再强制置空 tiling funcs，保证首次构建必失败
     OpRunContextMgr::InitOpFunctions(opType);
-    auto previousTilingFuncs = OpRunContextMgr::opTilingFuncs_[opType];
+    TilingFuncsGuard tilingFuncsGuard(opType);
     OpRunContextMgr::opTilingFuncs_[opType] = nullptr;
     EXPECT_NE(kernelBin.InitTilingParseCtx(), ACLNN_SUCCESS);
     EXPECT_EQ(kernelBin.GetTilingParseCtxHolder(), nullptr);
@@ -2452,11 +2474,4 @@ TEST_F(OpKernelMultiThreadUT, InitTilingParseCtxFailureDoesNotInsertNullHolder)
     EXPECT_EQ(kernelBin.GetTilingParseCtxHolder(), nullptr);
     ThreadCoreNum coreKey(GetThreadLocalContext().opConfigInfo_.aicNum_, GetThreadLocalContext().opConfigInfo_.aivNum_);
     EXPECT_EQ(kernelBin.tilingParseCtxHolder_.find(coreKey), kernelBin.tilingParseCtxHolder_.end());
-
-    OpRunContextMgr::opTilingFuncs_[opType] = previousTilingFuncs;
-    if (previousSpaceRegistry == nullptr) {
-        registryInstance.ClearSpaceRegistry();
-    } else {
-        registryInstance.SetSpaceRegistry(previousSpaceRegistry);
-    }
 }
