@@ -644,13 +644,8 @@ public:
                     OP_LOGD("Get cached tiling result");
                     res = OpRunContextMgr::GetCachedTilingRes(*tilingCache);
                 } else {
-                    res = OpRunContextMgr::Tiling(
-                        opType_,
-                        tilingParseCtxHolder_[ThreadCoreNum(GetThreadLocalContext().opConfigInfo_.aicNum_,
-                                                            GetThreadLocalContext().opConfigInfo_.aivNum_)]
-                            .get(),
-                        *args->GetOpArg(op::OP_INPUT_ARG), *args->GetOpArg(op::OP_OUTPUT_ARG),
-                        *args->GetOpArg(op::OP_ATTR_ARG));
+                    res = OpRunContextMgr::Tiling(opType_, GetTilingParseCtxHolder(), *args->GetOpArg(op::OP_INPUT_ARG),
+                                                  *args->GetOpArg(op::OP_OUTPUT_ARG), *args->GetOpArg(op::OP_ATTR_ARG));
                     if (GetLauncherCtx().GetLauncherRepeatable()) {
                         GetLauncherCtx().SaveTilingResCache(res);
                     }
@@ -709,11 +704,7 @@ public:
     {
         CHECK_RET_CODE(BinLoad(), "BinLoad failed");
         CHECK_RET_CODE(InitTilingParseCtx(), "InitTilingParseCtx failed");
-        auto res = OpRunContextMgr::Tiling4MemSet(
-            tilingParseCtxHolder_[ThreadCoreNum(GetThreadLocalContext().opConfigInfo_.aicNum_,
-                                                GetThreadLocalContext().opConfigInfo_.aivNum_)]
-                .get(),
-            memsetTensorInfo);
+        auto res = OpRunContextMgr::Tiling4MemSet(GetTilingParseCtxHolder(), memsetTensorInfo);
         CHECK_COND(res != nullptr, ACLNN_ERR_INNER_NULLPTR, "Tiling4MemSet Failed.");
         OP_LOGD("Tiling Key: %lu, len: %lu, numBlocks: %ld", *(res->tilingKey_), res->tilingData_->data_size_,
                 *(res->numBlocks_));
@@ -774,12 +765,8 @@ public:
         {
             OpDfxGuard tilingGuard(opTlsCtx.profilingInfoId_.tilingProfilingId_, DFXProfilingTiling);
             res = OpRunContextMgr::Tiling4MemSetV2(
-                opType_,
-                tilingParseCtxHolder_[ThreadCoreNum(GetThreadLocalContext().opConfigInfo_.aicNum_,
-                                                    GetThreadLocalContext().opConfigInfo_.aivNum_)]
-                    .get(),
-                *memsetV2OpArgCtx->GetOpArg(op::OP_INPUT_ARG), *memsetV2OpArgCtx->GetOpArg(op::OP_OUTPUT_ARG),
-                *memsetV2OpArgCtx->GetOpArg(op::OP_ATTR_ARG));
+                opType_, GetTilingParseCtxHolder(), *memsetV2OpArgCtx->GetOpArg(op::OP_INPUT_ARG),
+                *memsetV2OpArgCtx->GetOpArg(op::OP_OUTPUT_ARG), *memsetV2OpArgCtx->GetOpArg(op::OP_ATTR_ARG));
             CHECK_COND(res != nullptr, ACLNN_ERR_INNER_NULLPTR, "MemSetV2 Tiling Failed.");
             OP_LOGD("Tiling Key: %lu, len: %zu, numBlocks: %ld", *(res->tilingKey_), res->tilingData_->data_size_,
                     *(res->numBlocks_));
@@ -825,12 +812,7 @@ public:
             GetThreadLocalContext().profilingInfoId_.tilingProfilingId_ = CollectProfilingStr(tilingFuncName.c_str());
         }
         OpDfxGuard tilingGuard(GetThreadLocalContext().profilingInfoId_.tilingProfilingId_, DFXProfilingTiling);
-        auto res = OpRunContextMgr::Tiling(
-            opType_,
-            tilingParseCtxHolder_[ThreadCoreNum(GetThreadLocalContext().opConfigInfo_.aicNum_,
-                                                GetThreadLocalContext().opConfigInfo_.aivNum_)]
-                .get(),
-            inputs, outputs, attrs);
+        auto res = OpRunContextMgr::Tiling(opType_, GetTilingParseCtxHolder(), inputs, outputs, attrs);
         if (res == nullptr) {
             OP_LOGE_FOR_EXECUTION_TILING_ERROR("Failed to execute tiling");
             return ACLNN_ERR_INNER_NULLPTR;
@@ -905,6 +887,17 @@ public:
 
 protected:
     aclnnStatus InitTilingParseCtx();
+    // The holder map is inserted by InitTilingParseCtx callbacks running concurrently for different
+    // ThreadCoreNum keys. All accesses must be serialized with mapMutex_ to avoid data races on
+    // insert/lookup/rehash. Holders are never erased, so the returned pointer stays valid after
+    // the lock is released. Returns nullptr when the key has not been initialized successfully.
+    const TilingParseCtxHolder* GetTilingParseCtxHolder()
+    {
+        ThreadCoreNum key(GetThreadLocalContext().opConfigInfo_.aicNum_, GetThreadLocalContext().opConfigInfo_.aivNum_);
+        const std::lock_guard<std::mutex> lock(mapMutex_);
+        auto iter = tilingParseCtxHolder_.find(key);
+        return (iter != tilingParseCtxHolder_.end()) ? iter->second.get() : nullptr;
+    }
     TaskInfo GetTaskInfo(uint64_t tilingkey, OpArgContext* args = nullptr);
     void GetTaskRationForSingleBinMutilKernel(TaskInfo& info, const nlohmann::json& opJson, uint64_t tilingkey,
                                               MsprofGeTaskType taskType);
@@ -1486,6 +1479,7 @@ public:
             for (const auto& element : bins) {
                 OpKernelBin* kernelBin = element.second.get();
                 if (kernelBin) {
+                    const std::lock_guard<std::mutex> lock(kernelBin->mapMutex_);
                     for (auto& [key, value] : kernelBin->tilingParseCtxHolder_) {
                         (void)key;
                         TilingParseCtxHolder* tilingParse = value.get();

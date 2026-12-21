@@ -10,6 +10,7 @@
 
 #include "gtest/gtest.h"
 #include <array>
+#include <atomic>
 #include <iostream>
 #include <memory>
 #include <stdlib.h>
@@ -25,6 +26,7 @@
 
 #include "aclnn/acl_meta.h"
 #include "aclnn/aclnn_base.h"
+#include "base/registry/op_impl_space_registry_v2.h"
 #include "kernel_mgr.h"
 #include "memset_ctx_holder.h"
 #include "kernel_context_holder.h"
@@ -2331,4 +2333,130 @@ TEST_F(OpKernelMultiThreadUT, TestReselectStaticKernelWithPath)
     ret = pthread_barrier_destroy(&barrier2);
     // 还原 debug kernel flag，避免污染同 fixture 其他测试
     op::internal::systemConfig.SetEnableDebugKernelFlag(false);
+}
+
+extern inline uint32_t AxpyOpTypeId();
+
+// 回归 issue#810：不同 ThreadCoreNum 的线程并发调用同一 OpKernelBin 时，
+// InitTilingParseCtx 的 once 回调插入 holder 与 holder 查询必须用同一把锁保护，
+// 否则 map 插入/查询/rehash 数据竞争会导致 TilingParseCtxHolder 为空或损坏。
+TEST_F(OpKernelMultiThreadUT, ConcurrentInitTilingParseCtxWithDifferentCoreNum)
+{
+    AxpyOpTypeId();
+    uint32_t opType = op::OpTypeDict::ToOpType("Axpy");
+    const char* p = std::getenv("ASCEND_OPP_PATH");
+    ASSERT_NE(p, nullptr);
+    KeyAndDetail key;
+    key.key = "hahaha";
+    size_t hashKey = 123;
+    char jsonPath[1024];
+    char binPath[1024];
+    snprintf_s(jsonPath, sizeof(jsonPath), sizeof(jsonPath),
+               "%s/built-in/op_impl/ai_core/tbe/kernel/ascend910/axpy/"
+               "Axpy_233851a3505389e43928a8bba133a74d_high_performance.json",
+               p);
+    snprintf_s(binPath, sizeof(binPath), sizeof(binPath),
+               "%s/built-in/op_impl/ai_core/tbe/kernel/ascend910/axpy/"
+               "Axpy_233851a3505389e43928a8bba133a74d_high_performance.o",
+               p);
+    OpKernelBin kernelBin(opType, jsonPath, jsonPath, binPath, key, hashKey, BinType::DYNAMIC_BIN, false, false);
+
+    // 建立独立的 OpImpl 注册空间（stub 中 Axpy 已注册 tiling/tiling_parse），避免依赖其他用例先初始化
+    auto& registryInstance = gert::DefaultOpImplSpaceRegistryV2::GetInstance();
+    auto previousSpaceRegistry = registryInstance.GetSpaceRegistry();
+    registryInstance.SetSpaceRegistry(std::make_shared<gert::OpImplSpaceRegistryV2>());
+    OpRunContextMgr::InitOpFunctions(opType);
+    // InitOpFunctions 的 call_once 可能已在 registry 为空的其他用例中执行过，这里强制填入，结束时恢复
+    auto previousTilingFuncs = OpRunContextMgr::opTilingFuncs_[opType];
+    OpRunContextMgr::opTilingFuncs_[opType] = registryInstance.GetSpaceRegistry()->GetOpImpl("Axpy");
+    ASSERT_NE(OpRunContextMgr::opTilingFuncs_[opType], nullptr);
+
+    constexpr uint32_t THREAD_NUM = 16;
+    constexpr uint32_t ROUND_NUM = 64;
+    constexpr uint32_t AIC_NUM = 32;
+    constexpr uint32_t AIV_NUM = 56;
+    pthread_barrier_t barrier;
+    ASSERT_EQ(pthread_barrier_init(&barrier, nullptr, THREAD_NUM), 0);
+    std::atomic<uint32_t> failCount{0};
+    vector<std::thread> threadVec;
+    for (uint32_t i = 0; i < THREAD_NUM; i++) {
+        threadVec.emplace_back([&, i]() {
+            for (uint32_t r = 0; r < ROUND_NUM; r++) {
+                uint32_t idx = (r * THREAD_NUM + i) % (AIC_NUM * AIV_NUM);
+                GetThreadLocalContext().opConfigInfo_.aicNum_ = idx / AIV_NUM + 1;
+                GetThreadLocalContext().opConfigInfo_.aivNum_ = idx % AIV_NUM + 1;
+                // 对齐线程，放大不同 key 并发插入与查询的竞争窗口
+                pthread_barrier_wait(&barrier);
+                if (kernelBin.InitTilingParseCtx() != ACLNN_SUCCESS) {
+                    failCount++;
+                    continue;
+                }
+                if (kernelBin.GetTilingParseCtxHolder() == nullptr) {
+                    failCount++;
+                }
+                pthread_barrier_wait(&barrier);
+            }
+        });
+    }
+    for (auto& t : threadVec) {
+        t.join();
+    }
+    pthread_barrier_destroy(&barrier);
+    // 恢复共享的 tiling funcs 表与注册空间，避免影响同 opType 的其他用例
+    OpRunContextMgr::opTilingFuncs_[opType] = previousTilingFuncs;
+    if (previousSpaceRegistry == nullptr) {
+        registryInstance.ClearSpaceRegistry();
+    } else {
+        registryInstance.SetSpaceRegistry(previousSpaceRegistry);
+    }
+    EXPECT_EQ(failCount.load(), 0U);
+}
+
+// 回归 issue#810 评审补充路径：once 回调中 BuildTilingParseCtx 失败后，call_once 仍把 key 标记为完成，
+// 后续同 key 不再重建。读取侧必须查到空（由下游 Tiling 明确报错），且不得因 operator[] 默认插入空 holder。
+TEST_F(OpKernelMultiThreadUT, InitTilingParseCtxFailureDoesNotInsertNullHolder)
+{
+    AxpyOpTypeId();
+    uint32_t opType = op::OpTypeDict::ToOpType("Axpy");
+    const char* p = std::getenv("ASCEND_OPP_PATH");
+    ASSERT_NE(p, nullptr);
+    KeyAndDetail key;
+    key.key = "hahaha";
+    size_t hashKey = 123;
+    char jsonPath[1024];
+    char binPath[1024];
+    snprintf_s(jsonPath, sizeof(jsonPath), sizeof(jsonPath),
+               "%s/built-in/op_impl/ai_core/tbe/kernel/ascend910/axpy/"
+               "Axpy_233851a3505389e43928a8bba133a74d_high_performance.json",
+               p);
+    snprintf_s(binPath, sizeof(binPath), sizeof(binPath),
+               "%s/built-in/op_impl/ai_core/tbe/kernel/ascend910/axpy/"
+               "Axpy_233851a3505389e43928a8bba133a74d_high_performance.o",
+               p);
+    OpKernelBin kernelBin(opType, jsonPath, jsonPath, binPath, key, hashKey, BinType::DYNAMIC_BIN, false, false);
+
+    auto& registryInstance = gert::DefaultOpImplSpaceRegistryV2::GetInstance();
+    auto previousSpaceRegistry = registryInstance.GetSpaceRegistry();
+    registryInstance.SetSpaceRegistry(std::make_shared<gert::OpImplSpaceRegistryV2>());
+    auto validTilingFuncs = registryInstance.GetSpaceRegistry()->GetOpImpl("Axpy");
+    ASSERT_NE(validTilingFuncs, nullptr);
+    // 先完成 InitOpFunctions 的全局 once，再强制置空 tiling funcs，保证首次构建必失败
+    OpRunContextMgr::InitOpFunctions(opType);
+    auto previousTilingFuncs = OpRunContextMgr::opTilingFuncs_[opType];
+    OpRunContextMgr::opTilingFuncs_[opType] = nullptr;
+    EXPECT_NE(kernelBin.InitTilingParseCtx(), ACLNN_SUCCESS);
+    EXPECT_EQ(kernelBin.GetTilingParseCtxHolder(), nullptr);
+    // 恢复有效 tiling funcs 后再次调用：once 已完成不会重建，读取仍须为空，且 map 不得残留默认插入的空 holder
+    OpRunContextMgr::opTilingFuncs_[opType] = validTilingFuncs;
+    (void)kernelBin.InitTilingParseCtx();
+    EXPECT_EQ(kernelBin.GetTilingParseCtxHolder(), nullptr);
+    ThreadCoreNum coreKey(GetThreadLocalContext().opConfigInfo_.aicNum_, GetThreadLocalContext().opConfigInfo_.aivNum_);
+    EXPECT_EQ(kernelBin.tilingParseCtxHolder_.find(coreKey), kernelBin.tilingParseCtxHolder_.end());
+
+    OpRunContextMgr::opTilingFuncs_[opType] = previousTilingFuncs;
+    if (previousSpaceRegistry == nullptr) {
+        registryInstance.ClearSpaceRegistry();
+    } else {
+        registryInstance.SetSpaceRegistry(previousSpaceRegistry);
+    }
 }
