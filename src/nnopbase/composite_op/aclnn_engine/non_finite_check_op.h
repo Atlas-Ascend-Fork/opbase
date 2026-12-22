@@ -124,12 +124,8 @@ public:
                 res = OpRunContextMgr::GetCachedTilingRes(*tilingCache);
             } else {
                 OpArgList dummyArgList;
-                res = OpRunContextMgr::Tiling(
-                    opType_,
-                    tilingParseCtxHolder_[ThreadCoreNum(GetThreadLocalContext().opConfigInfo_.aicNum_,
-                                                        GetThreadLocalContext().opConfigInfo_.aivNum_)]
-                        .get(),
-                    tilingInputArgList, *nonFiniteCheckOpArgs->GetOpArg(op::OP_OUTPUT_ARG), dummyArgList);
+                res = OpRunContextMgr::Tiling(opType_, GetTilingParseCtxHolder(), tilingInputArgList,
+                                              *nonFiniteCheckOpArgs->GetOpArg(op::OP_OUTPUT_ARG), dummyArgList);
             }
             OP_CHECK(res != nullptr, OP_LOGW("Tiling Failed."), return ACLNN_ERR_INNER_NULLPTR);
         }
@@ -233,7 +229,7 @@ struct NonFiniteCheckTensorList {
 
 struct NonFiniteCheckOpContext {
     NonFiniteCheckOpContext(aclOpExecutor* executor, aclrtStream stream, OpArgContext* opArgCtx)
-        : executor_(executor), stream_(stream), opArgCtx_(opArgCtx), bin_(nullptr){};
+        : executor_(executor), stream_(stream), opArgCtx_(opArgCtx), bin_(nullptr) {};
 
     aclOpExecutor* executor_;
     aclrtStream stream_;
