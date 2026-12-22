@@ -32,7 +32,8 @@
             "MatmulReshapeFusionPass": "off",
             "FusedInferAttentionScoreQuantFusionPass":"on",
             "IncreFlashAttentionQuantFusionPass":"on",
-            "PromptFlashAttentionQuantFusionPass":"on"
+            "PromptFlashAttentionQuantFusionPass":"on",
+            "ExtendConv2DPairToFusedMultiConv2DFusionPass": "off"
         },
         "UBFusion":{
             "MatmulToMatMulV3UBFusionPass": "off",
