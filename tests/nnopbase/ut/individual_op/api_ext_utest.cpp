@@ -10,6 +10,7 @@
 #include <gtest/gtest.h>
 #include "mockcpp/mockcpp.hpp"
 #include "executor/indv_executor.h"
+#include "executor/indv_mc2_aicpu.h"
 #include "executor/indv_args_pool.h"
 #include "executor/indv_args.h"
 #include "individual_op_api.h"
@@ -32,6 +33,7 @@
 #include <fstream>
 #include <cstdio>
 #include <cstdlib>
+#include <limits>
 #include <memory>
 #define private public
 #include "register/op_binary_resource_manager.h"
@@ -4265,4 +4267,33 @@ TEST_F(NnopbaseExtUnitTest, Mc2A5CcuAlgNotSupportedStillFallsBack)
         nnopbase::OPS_SUBPATH_ASCEND950, ACLNN_ERR_INNER,
         [](void* executor) { EXPECT_TRUE(((NnopbaseExecutor*)executor)->mc2.fallback); });
     g_hcclAllocComResourceResult = HCCL_SUCCESS;
+}
+
+TEST(NnopbaseMc2TimeoutTest, ComputeAicpuTimeoutParsesHcclExecTimeout)
+{
+    constexpr uint32_t base = 500U;
+    EXPECT_EQ(NnopbaseComputeAicpuTimeout(base, nullptr), base + NNOPBASE_HCCL_DEFAULT_TIME);
+    EXPECT_EQ(NnopbaseComputeAicpuTimeout(base, "0"), base);
+    EXPECT_EQ(NnopbaseComputeAicpuTimeout(base, "10"), base + 10U);
+    EXPECT_EQ(NnopbaseComputeAicpuTimeout(0U, "4294967295"), std::numeric_limits<uint32_t>::max());
+}
+
+TEST(NnopbaseMc2TimeoutTest, ComputeAicpuTimeoutFallsBackOnInvalidHcclExecTimeout)
+{
+    constexpr uint32_t expected = 500U + NNOPBASE_HCCL_DEFAULT_TIME;
+    const char* invalidEnv[] = {"",    "abc", "-1",   "+10",        " 10",
+                                "10 ", "1a",  "10.5", "4294967296", "9999999999999999999999999999999999999999"};
+    for (const char* env : invalidEnv) {
+        EXPECT_EQ(NnopbaseComputeAicpuTimeout(500U, env), expected) << "env=" << env;
+    }
+}
+
+TEST(NnopbaseMc2TimeoutTest, ComputeAicpuTimeoutClampsOnAdditionOverflow)
+{
+    constexpr uint32_t maxTimeout = std::numeric_limits<uint32_t>::max();
+    EXPECT_EQ(NnopbaseComputeAicpuTimeout(maxTimeout, "1"), maxTimeout);
+    EXPECT_EQ(NnopbaseComputeAicpuTimeout(maxTimeout - 10U, "100"), maxTimeout);
+    EXPECT_EQ(NnopbaseComputeAicpuTimeout(maxTimeout - 10U, "10"), maxTimeout);
+    EXPECT_EQ(NnopbaseComputeAicpuTimeout(maxTimeout - 10U, "9"), maxTimeout - 1U);
+    EXPECT_EQ(NnopbaseComputeAicpuTimeout(maxTimeout - 10U, "invalid"), maxTimeout);
 }
