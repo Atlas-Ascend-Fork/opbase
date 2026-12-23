@@ -16,6 +16,7 @@
 #include <list>
 #include <limits>
 #include <memory>
+#include <mutex>
 #include <unordered_map>
 
 #include "opdev/aicpu/aicpu_task.h"
@@ -556,7 +557,8 @@ AicpuTask* AicpuTaskSpace::GetOrCreateTask(aclOpExecutor* executor, const FVecto
 AicpuTask* AicpuTaskSpace::GetOrCreateTaskImpl(aclOpExecutor* executor, const FVector<std::string>& attrNames,
                                                op::OpArgContext* args, bool hasWorkspaceInfo)
 {
-    gAicpuTimeStamp.isEnable = EnableAicpuTimeStamp();
+    static std::once_flag timeStampInitFlag;
+    std::call_once(timeStampInitFlag, []() { gAicpuTimeStamp.isEnable = EnableAicpuTimeStamp(); });
     FVector<const aclTensor*> inputs;
     CreateTensorList(executor, *args->GetOpArg(op::OP_INPUT_ARG), inputs);
     auto task = FindTaskImpl(executor, args, inputs, hasWorkspaceInfo);
