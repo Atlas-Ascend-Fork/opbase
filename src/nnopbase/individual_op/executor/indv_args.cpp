@@ -55,7 +55,8 @@ static bool NnopbaseHasNonContiguousInput(const std::vector<NnopbaseParamInstanc
 }
 
 static aclnnStatus NnopbaseCollectOomStorageShapeRecords(const NnopbaseExecutor* const executor,
-                                                         std::vector<NnopbaseOomStorageShapeRecord>& records)
+                                                         std::vector<NnopbaseOomStorageShapeRecord>& records,
+                                                         bool& hasNonContiguousInput)
 {
     if ((executor == nullptr) || (executor->args == nullptr) || (executor->args->binInfo == nullptr) ||
         (!executor->args->binInfo->oomConfig.storageShapeEnabled)) {
@@ -69,7 +70,8 @@ static aclnnStatus NnopbaseCollectOomStorageShapeRecords(const NnopbaseExecutor*
                "Input instance count[%zu] is less than param count[%u].", instances.size(), instanceCount);
     CHECK_COND(inputInstances.size() >= instanceCount, ACLNN_ERR_PARAM_INVALID,
                "Cached input instance count[%zu] is less than param count[%u].", inputInstances.size(), instanceCount);
-    if (!NnopbaseHasNonContiguousInput(instances, instanceCount)) {
+    hasNonContiguousInput = NnopbaseHasNonContiguousInput(instances, instanceCount);
+    if (!hasNonContiguousInput) {
         return OK;
     }
     for (uint32_t i = 0U; i < instanceCount; ++i) {
@@ -305,33 +307,31 @@ void NnopbaseExecutorPrepareDfxInfo(NnopbaseExecutor* const executor)
     NnopbaseExecutorSetDfxInfo(executor);
 }
 
-// 扩展区排布：2BHeader(magic + version + reserved) + records
+// 扩展区排布：2B全局Header + records；全连续时Header全0且无record
 static aclnnStatus NnopbaseAppendOomStorageShapeExt(NnopbaseExecutor* const executor,
                                                     NnopbaseExecutorArgsAddr* const argsAddr)
 {
     std::vector<NnopbaseOomStorageShapeRecord> records;
-    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseCollectOomStorageShapeRecords(executor, records));
-    if (!records.empty()) {
-        *argsAddr->ptr++ = NNOPBASE_OOM_STORAGE_SHAPE_MAGIC;
-        *argsAddr->ptr++ = static_cast<NnopbaseUChar>(executor->args->binInfo->oomConfig.version & 0x0FU);
-    }
+    bool hasNonContiguousInput = false;
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseCollectOomStorageShapeRecords(executor, records, hasNonContiguousInput));
+    *argsAddr->ptr++ = hasNonContiguousInput ? NNOPBASE_OOM_STORAGE_SHAPE_MAGIC : 0U;
+    *argsAddr->ptr++ = hasNonContiguousInput ?
+                           static_cast<NnopbaseUChar>(executor->args->binInfo->oomConfig.version & 0x0FU) : 0U;
     for (const auto& record : records) {
         OP_LOGI("Oom storage shape record startIndex is %zu, isTensorList is %d, count is %u.", record.startIndex,
                 record.isTensorList, record.count);
         NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAppendOomStorageShapeRecord(executor->args, record, argsAddr));
     }
     // 扩展区尾部按8B对齐补padding，清零防止输出侧注册误消费。
-    if (!records.empty()) {
-        const uintptr_t endAddr = reinterpret_cast<uintptr_t>(argsAddr->ptr);
-        const size_t padding = (~endAddr + 1U) & (NNOPBASE_EIGHT_BYTES - 1U); // (8 - end%8) % 8
-        if (padding != 0U) {
-            const errno_t ret = memset_s(argsAddr->ptr, padding, 0, padding);
-            if (ret != EOK) {
-                OP_LOGW("Failed to memset_s OOM storage shape padding, ret is %d, padding size is %zu.", ret, padding);
-            }
+    const uintptr_t endAddr = reinterpret_cast<uintptr_t>(argsAddr->ptr);
+    const size_t padding = (~endAddr + 1U) & (NNOPBASE_EIGHT_BYTES - 1U); // (8 - end%8) % 8
+    if (padding != 0U) {
+        const errno_t ret = memset_s(argsAddr->ptr, padding, 0, padding);
+        if (ret != EOK) {
+            OP_LOGW("Failed to memset_s OOM storage shape padding, ret is %d, padding size is %zu.", ret, padding);
         }
-        argsAddr->ptr += padding;
     }
+    argsAddr->ptr += padding;
     return OK;
 }
 
@@ -389,7 +389,7 @@ size_t NnopbaseGetOomInfoExtMaxSize(const NnopbaseExecutor* const executor)
         return 0U;
     }
 
-    size_t size = 0U;
+    size_t size = NNOPBASE_OOM_STORAGE_SHAPE_HEADER_SIZE;
     const auto& instances = executor->ownArgs.inputs.paramDescs.instances;
     const uint32_t instanceCount = executor->ownArgs.inputs.paramDescs.count;
     const uint32_t validInstanceCount = static_cast<uint32_t>(
@@ -401,18 +401,16 @@ size_t NnopbaseGetOomInfoExtMaxSize(const NnopbaseExecutor* const executor)
     for (uint32_t i = 0U; i < validInstanceCount; ++i) {
         const auto& instance = instances[i];
         if (instance.tensor != nullptr) {
-            size += NNOPBASE_OOM_STORAGE_SHAPE_TENSOR_SIZE;
+            size += NNOPBASE_OOM_STORAGE_SHAPE_TENSOR_SIZE - NNOPBASE_OOM_STORAGE_SHAPE_HEADER_SIZE;
         } else if (instance.tensorList != nullptr) {
-            size += NNOPBASE_OOM_STORAGE_SHAPE_TENSOR_LIST_HEADER_SIZE +
+            size += NNOPBASE_OOM_STORAGE_SHAPE_TENSOR_LIST_HEADER_SIZE - NNOPBASE_OOM_STORAGE_SHAPE_HEADER_SIZE +
                     static_cast<size_t>(instance.tensorList->Size()) * NNOPBASE_OOM_STORAGE_SHAPE_DESC_SIZE;
         } else {
-            size += NNOPBASE_OOM_STORAGE_SHAPE_TENSOR_SIZE;
+            size += NNOPBASE_OOM_STORAGE_SHAPE_TENSOR_SIZE - NNOPBASE_OOM_STORAGE_SHAPE_HEADER_SIZE;
         }
     }
-    if (size != 0U) {
-        size += NNOPBASE_EIGHT_BYTES - 1U;
-        size = (size / NNOPBASE_EIGHT_BYTES) * NNOPBASE_EIGHT_BYTES;
-    }
+    size += NNOPBASE_EIGHT_BYTES - 1U;
+    size = (size / NNOPBASE_EIGHT_BYTES) * NNOPBASE_EIGHT_BYTES;
     return size;
 }
 

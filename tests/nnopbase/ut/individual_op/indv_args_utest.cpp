@@ -348,7 +348,15 @@ TEST_F(NnopbaseIndvArgsTest, OomStorageShapeMaxSizeReservesAlignmentPadding)
     aclDestroyTensor(tensor);
 }
 
-TEST_F(NnopbaseIndvArgsTest, SkipOomStorageShapeExtWhenAllInputsContiguous)
+TEST_F(NnopbaseIndvArgsTest, OomStorageShapeHeaderOnlyMaxSizeAlignsToEightBytes)
+{
+    binInfo_.oomConfig.flag = true;
+    binInfo_.oomConfig.storageShapeEnabled = true;
+
+    EXPECT_EQ(NnopbaseGetOomInfoExtMaxSize(&executor_), 8U);
+}
+
+TEST_F(NnopbaseIndvArgsTest, WriteZeroOomStorageShapeHeaderWhenAllInputsContiguous)
 {
     const int64_t viewShape[] = {2, 2};
     const int64_t contiguousStrides[] = {2, 1};
@@ -399,11 +407,14 @@ TEST_F(NnopbaseIndvArgsTest, SkipOomStorageShapeExtWhenAllInputsContiguous)
 
     ASSERT_EQ(NnopbaseExecutorArgsGetDfxInfo(&executor_, &argsAddr, 1U, nullptr), OK);
 
-    // 全连续输入不写扩展段：oom信息(2个输入槽+1个workspace=24B)后无magic头、ptr不前进
+    // 全连续输入仍写2B全0全局Header，不追加record，尾部按8B对齐
     const size_t oomSize = 3U * sizeof(void*);
     const size_t exceptionDumpSize = op::internal::IsArgExceptionDumpEnable() ? sizeof(uint64_t) : 0U;
-    EXPECT_EQ(argsAddr.ptr, launchBuf_.data() + oomSize + exceptionDumpSize);
-    EXPECT_NE(launchBuf_.data()[oomSize], 0x4F);
+    const auto* extension = launchBuf_.data() + oomSize + exceptionDumpSize;
+    EXPECT_EQ(extension[0U], 0U);
+    EXPECT_EQ(extension[1U], 0U);
+    const size_t padding = (8U - ((oomSize + exceptionDumpSize + 2U) % 8U)) % 8U;
+    EXPECT_EQ(argsAddr.ptr, extension + 2U + padding);
 
     aclDestroyTensor(contiguousTensor);
     aclDestroyTensorList(tensorList);
