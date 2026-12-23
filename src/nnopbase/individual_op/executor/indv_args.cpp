@@ -431,7 +431,7 @@ static void NnopbaseExecutorGetDynamicTensorSize(NnopbaseTensors& tensors)
                 dynamicSize += shape.GetDimNum() * sizeof(uint64_t);
             }
             tensors.dynamicSize += dynamicSize; // 输入/输出总的内存大小
-            OP_LOGI("Tensors[%u] dynamicSize is %zu bytes", i, dynamicSize);
+            OP_LOGD("Tensors[%u] dynamicSize is %zu bytes", i, dynamicSize);
         }
     }
 }

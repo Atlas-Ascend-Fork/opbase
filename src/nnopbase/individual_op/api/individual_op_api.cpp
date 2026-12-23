@@ -46,12 +46,12 @@ constexpr size_t MAX_PRINT_NUM = 128U;
 static inline void NnopbaseLogTensorInfo(const char* const paramName, const aclTensor* const tensor,
                                          const uint32_t index)
 {
-    NNOPBASE_LOG_GUARD(OP_LOG_INFO);
+    NNOPBASE_LOG_GUARD(OP_LOG_DEBUG);
     if (tensor == nullptr) {
-        OP_LOGI("[DFX] %s[%u] addr=nullptr.", paramName, index);
+        OP_LOGD("[DFX] %s[%u] addr=nullptr.", paramName, index);
         return;
     }
-    OP_LOGI("[DFX] %s[%u] %s.", paramName, index, tensor->ToString().GetString());
+    OP_LOGD("[DFX] %s[%u] %s.", paramName, index, tensor->ToString().GetString());
 }
 
 static inline void NnopbaseUpdatePcieThroughFlag(NnopbaseExecutor* const executor, const aclTensor* const tensor)
@@ -85,85 +85,85 @@ static inline void NnopbaseUpdatePcieThroughFlag(NnopbaseExecutor* const executo
 static inline void NnopbaseLogTensorListInfo(const char* const paramName, const aclTensorList* const tensorList,
                                              const uint32_t index)
 {
-    NNOPBASE_LOG_GUARD(OP_LOG_INFO);
+    NNOPBASE_LOG_GUARD(OP_LOG_DEBUG);
     if (tensorList == nullptr) {
-        OP_LOGI("[DFX] %s[%u] addr=nullptr.", paramName, index);
+        OP_LOGD("[DFX] %s[%u] addr=nullptr.", paramName, index);
         return;
     }
-    OP_LOGI("[DFX] %s[%u] aclTensorList size=%lu.", paramName, index, tensorList->Size());
+    OP_LOGD("[DFX] %s[%u] aclTensorList size=%lu.", paramName, index, tensorList->Size());
     for (uint64_t i = 0U; i < tensorList->Size(); ++i) {
         const aclTensor* const tensor = (*tensorList)[i];
         if (tensor == nullptr) {
-            OP_LOGI("[DFX] %s[%u][%lu] addr=nullptr.", paramName, index, i);
+            OP_LOGD("[DFX] %s[%u][%lu] addr=nullptr.", paramName, index, i);
             continue;
         }
-        OP_LOGI("[DFX] %s[%u][%lu] %s.", paramName, index, i, tensor->ToString().GetString());
+        OP_LOGD("[DFX] %s[%u][%lu] %s.", paramName, index, i, tensor->ToString().GetString());
     }
 }
 
 static inline void NnopbaseLogScalarInfo(const char* const paramName, const aclScalar* const scalar,
                                          const uint32_t index)
 {
-    NNOPBASE_LOG_GUARD(OP_LOG_INFO);
+    NNOPBASE_LOG_GUARD(OP_LOG_DEBUG);
     if (scalar == nullptr) {
-        OP_LOGI("[DFX] %s[%u] addr=nullptr.", paramName, index);
+        OP_LOGD("[DFX] %s[%u] addr=nullptr.", paramName, index);
         return;
     }
-    OP_LOGI("[DFX] %s[%u] %s.", paramName, index, scalar->ToString().GetString());
+    OP_LOGD("[DFX] %s[%u] %s.", paramName, index, scalar->ToString().GetString());
 }
 
 static inline void NnopbaseLogScalarListInfo(const char* const paramName, const aclScalarList* const scalarList,
                                              const uint32_t index)
 {
-    NNOPBASE_LOG_GUARD(OP_LOG_INFO);
+    NNOPBASE_LOG_GUARD(OP_LOG_DEBUG);
     if (scalarList == nullptr) {
-        OP_LOGI("[DFX] %s[%u] addr=nullptr.", paramName, index);
+        OP_LOGD("[DFX] %s[%u] addr=nullptr.", paramName, index);
         return;
     }
-    OP_LOGI("[DFX] %s[%u] aclScalarList[%s].", paramName, index, scalarList->ToString().GetString());
+    OP_LOGD("[DFX] %s[%u] aclScalarList[%s].", paramName, index, scalarList->ToString().GetString());
 }
 
 template <typename T>
 static inline void NnopbaseLogArrayInfo(const char* const typeName, const char* const paramName, const T* const array,
                                         const size_t index)
 {
-    NNOPBASE_LOG_GUARD(OP_LOG_INFO);
+    NNOPBASE_LOG_GUARD(OP_LOG_DEBUG);
     if (array == nullptr) {
-        OP_LOGI("[DFX] %s[%zu] dtype=%s, addr=nullptr.", paramName, index, typeName);
+        OP_LOGD("[DFX] %s[%zu] dtype=%s, addr=nullptr.", paramName, index, typeName);
         return;
     }
-    OP_LOGI("[DFX] %s[%zu] %s%s.", paramName, index, typeName, array->ToString().GetString());
+    OP_LOGD("[DFX] %s[%zu] %s%s.", paramName, index, typeName, array->ToString().GetString());
 }
 
 static inline void NnopbaseLogAttrValueInfo(const NnopbaseAttrDtype dtype, const void* const addr, const size_t attrLen,
                                             const size_t index)
 {
-    NNOPBASE_LOG_GUARD(OP_LOG_INFO);
+    NNOPBASE_LOG_GUARD(OP_LOG_DEBUG);
     const std::string typeNameStr = nnopbase::ToStr(dtype);
     const char* typeName = typeNameStr.c_str();
     if (addr == nullptr) {
-        OP_LOGI("[DFX] AddAttr[%zu] dtype=%s, addr=nullptr.", index, typeName);
+        OP_LOGD("[DFX] AddAttr[%zu] dtype=%s, addr=nullptr.", index, typeName);
         return;
     }
     switch (dtype) {
         case kNnopbaseInt:
-            OP_LOGI("[DFX] AddAttr[%zu] dtype=%s, value=%lld, attrLen=%zu, addr=%p.", index, typeName,
+            OP_LOGD("[DFX] AddAttr[%zu] dtype=%s, value=%lld, attrLen=%zu, addr=%p.", index, typeName,
                     *op::internal::PtrCastTo<const int64_t>(addr), attrLen, addr);
             break;
         case kNnopbaseFloat:
-            OP_LOGI("[DFX] AddAttr[%zu] dtype=%s, value=%f, attrLen=%zu, addr=%p.", index, typeName,
+            OP_LOGD("[DFX] AddAttr[%zu] dtype=%s, value=%f, attrLen=%zu, addr=%p.", index, typeName,
                     *op::internal::PtrCastTo<const float>(addr), attrLen, addr);
             break;
         case kNnopbaseBool:
-            OP_LOGI("[DFX] AddAttr[%zu] dtype=%s, value=%s, attrLen=%zu, addr=%p.", index, typeName,
+            OP_LOGD("[DFX] AddAttr[%zu] dtype=%s, value=%s, attrLen=%zu, addr=%p.", index, typeName,
                     *op::internal::PtrCastTo<const bool>(addr) ? "1" : "0", attrLen, addr);
             break;
         case kNnopbaseString:
-            OP_LOGI("[DFX] AddAttr[%zu] dtype=%s, value=\"%s\", attrLen=%zu, addr=%p.", index, typeName,
+            OP_LOGD("[DFX] AddAttr[%zu] dtype=%s, value=\"%s\", attrLen=%zu, addr=%p.", index, typeName,
                     op::internal::PtrCastTo<const char>(addr), attrLen, addr);
             break;
         default:
-            OP_LOGI("[DFX] AddAttr[%zu] dtype=Unknown(%d), attrLen=%zu, addr=%p.", index, static_cast<int32_t>(dtype),
+            OP_LOGD("[DFX] AddAttr[%zu] dtype=Unknown(%d), attrLen=%zu, addr=%p.", index, static_cast<int32_t>(dtype),
                     attrLen, addr);
             break;
     }
@@ -172,11 +172,11 @@ static inline void NnopbaseLogAttrValueInfo(const NnopbaseAttrDtype dtype, const
 static inline void NnopbaseLogRawArrayAttrInfo(const NnopbaseAttrDtype dtype, const void* const addr, const size_t len,
                                                const size_t index)
 {
-    NNOPBASE_LOG_GUARD(OP_LOG_INFO);
+    NNOPBASE_LOG_GUARD(OP_LOG_DEBUG);
     const std::string typeNameStr = nnopbase::ToStr(dtype) + "Array";
     const char* typeName = typeNameStr.c_str();
     if (addr == nullptr || len == 0U) {
-        OP_LOGI("[DFX] AddAttr[%zu] dtype=%s, len=%zu, addr=%p.", index, typeName, len, addr);
+        OP_LOGD("[DFX] AddAttr[%zu] dtype=%s, len=%zu, addr=%p.", index, typeName, len, addr);
         return;
     }
     std::stringstream ss;
@@ -202,7 +202,7 @@ static inline void NnopbaseLogRawArrayAttrInfo(const NnopbaseAttrDtype dtype, co
     if (len > MAX_PRINT_NUM)
         ss << ",...";
     ss << "]";
-    OP_LOGI("[DFX] AddAttr[%zu] dtype=%s, values=%s, arraySize=%zu, addr=%p.", index, typeName, ss.str().c_str(), len,
+    OP_LOGD("[DFX] AddAttr[%zu] dtype=%s, values=%s, arraySize=%zu, addr=%p.", index, typeName, ss.str().c_str(), len,
             addr);
 }
 } // namespace
@@ -348,7 +348,7 @@ aclnnStatus NnopbaseRunWithWorkspace(void* executor, aclrtStream stream, void* w
     NnopbaseExecutor* nnopExecutor = PtrCastTo<NnopbaseExecutor>(executor);
     RecordNnopbaseTime(nnopExecutor, NnopbaseTimeIdx::kRunWithWsStart);
     op::internal::GetThreadLocalContext().logInfo_.l2ApiName = nnopExecutor->opType;
-    OP_LOGI("Run op %s with workspace len %lu bytes, executor addr %p, executor workspace len %lu bytes.",
+    OP_LOGD("Run op %s with workspace len %lu bytes, executor addr %p, executor workspace len %lu bytes.",
             nnopExecutor->opType, workspaceLen, nnopExecutor, nnopExecutor->workspaces.length);
     if (workspaceLen < nnopExecutor->workspaces.length) {
         std::string workspaceLenStr = std::to_string(workspaceLen);
@@ -529,7 +529,7 @@ aclnnStatus NnopbaseAddOutputShapeDependTensor(void* executor, aclTensor* tensor
     NnopbaseTensors* tensors = &(((NnopbaseExecutor*)executor)->ownArgs.outputs);
     tensors->outPutShapeSize += sizeof(uint64_t) * 9U; // 9 表示1个count和8个dim
     tensors->outPutShapeMap[index] = tensor;           // 覆盖刷新tensor地址
-    OP_LOGI("[DFX] AddShapeDependOutputTensor[%u] %s.", index, tensor->ToString().GetString());
+    OP_LOGD("[DFX] AddShapeDependOutputTensor[%u] %s.", index, tensor->ToString().GetString());
     return NnopbaseAddOutput(executor, tensor, index);
 }
 
@@ -630,7 +630,7 @@ aclnnStatus NnopbaseAddAttr(void* executor, void* attrAddr, const size_t attrLen
 {
     NNOPBASE_ASSERT_NOTNULL_RETVAL(executor);
     NNOPBASE_ASSERT_NOTNULL_RETVAL(attrAddr);
-    OP_LOGI("[DFX] AddAttr[%zu] dtype=Unknown, addr=%p, attrLen=%zu.", index, attrAddr, attrLen);
+    OP_LOGD("[DFX] AddAttr[%zu] dtype=Unknown, addr=%p, attrLen=%zu.", index, attrAddr, attrLen);
     return NnopbaseExecutorAddAttr((NnopbaseExecutor*)executor, attrAddr, attrLen, index, 0U, kNnopbaseAttrEnd);
 }
 
@@ -675,7 +675,7 @@ aclnnStatus NnopbaseAddArrayAttr(void* executor, void* array, const size_t len, 
 {
     NNOPBASE_ASSERT_NOTNULL_RETVAL(array);
     NNOPBASE_ASSERT_NOTNULL_RETVAL(executor);
-    OP_LOGI("[DFX] AddAttr[%zu] dtype=Unknown, len=%zu, elementSize=%zu.", index, len, elementSize);
+    OP_LOGD("[DFX] AddAttr[%zu] dtype=Unknown, len=%zu, elementSize=%zu.", index, len, elementSize);
     return NnopbaseExecutorAddAttr((NnopbaseExecutor*)executor, array, len * elementSize, index, elementSize,
                                    kNnopbaseAttrEnd);
 }

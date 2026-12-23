@@ -145,7 +145,7 @@ void ResizeExecutorArgsBuf(NnopbaseExecutor* executor)
     // 3k包括2k的输入输出、oom、dynamic输入的shape信息和rtHostInputInfo_t结构体
     const size_t argSize = executor->args->inputs.hostInputSize + tilingDataSize + NNOPBASE_HOST_DATA_LEN +
                            NnopbaseGetOomInfoExtMaxSize(executor);
-    OP_LOGI("Tiling data size is %zu, argSize is %zu, hostInputSize is %zu.", tilingDataSize, argSize,
+    OP_LOGD("Tiling data size is %zu, argSize is %zu, hostInputSize is %zu.", tilingDataSize, argSize,
             executor->args->inputs.hostInputSize);
     if ((ioNum > NNOPBASE_MAX_TENSOR_NUM) || (argSize > argsLen) || (tilingDataSize > NNOPBASE_MAX_TILING_DATA_LEN)) {
         argsLen = NnopbaseCalcArgsSize(executor, tilingDataSize);
@@ -539,7 +539,7 @@ static inline void PrintAttr(NnopbaseExecutor* executor)
 {
     // 存在attr才打此行日志
     if (executor->attrs.num > 0U) {
-        OP_LOGI("[PrintAttr]Op %s attrs is %s", executor->opType, nnopbase::ToStr(executor->attrs).c_str());
+        OP_LOGD("[PrintAttr]Op %s attrs is %s", executor->opType, nnopbase::ToStr(executor->attrs).c_str());
     }
 }
 
@@ -560,7 +560,7 @@ static aclnnStatus NnopbaseExecutorUpdateAddr(NnopbaseExecutor* executor, void* 
             const size_t idx = inIdxs[i];
             auto& tensor = executor->args->inputs.extTensors[idx];
             auto& rt2Tensor = tensor.rt2Tensor;
-            OP_LOGI("Op %s update input[%zu], addr is %p.", executor->opType, idx, addr);
+            OP_LOGD("Op %s update input[%zu], addr is %p.", executor->opType, idx, addr);
             NNOPBASE_ASSERT_OK_RETVAL(rt2Tensor.MutableTensorData().SetAddr(addr, nullptr));
             // 非连续输入会被拷贝到连续workspace，OOM扩展段必须按view大小登记合法范围。
             tensor.storageShape = rt2Tensor.GetOriginShape();
@@ -586,7 +586,7 @@ static aclnnStatus NnopbaseExecutorUpdateAddr(NnopbaseExecutor* executor, void* 
             auto& outRt2Tensor = executor->args->outputs.extTensors[outStartIndex + relativeIndex].rt2Tensor;
 
             // 刷新output地址
-            OP_LOGI("Op %s update ref output[%zu], addr is %p.", executor->opType, outStartIndex + relativeIndex,
+            OP_LOGD("Op %s update ref output[%zu], addr is %p.", executor->opType, outStartIndex + relativeIndex,
                     inRt2Tensor.GetAddr());
             NNOPBASE_ASSERT_OK_RETVAL(outRt2Tensor.MutableTensorData().SetAddr(inRt2Tensor.GetAddr(), nullptr));
             // refIdxs, refContTensors, refUnContTensors 的 size 是一样的
@@ -1046,10 +1046,10 @@ static void NnopbaseExecutorPrintIo(NnopbaseExecutor* executor)
     for (size_t i = 0U; i < executor->args->inputs.num; i++) {
         const auto& tensor = executor->args->inputs.extTensors[i];
         if (tensor.isNull) {
-            OP_LOGI("[PrintIo]Op %s optional input[%zu] is null", executor->opType, i);
+            OP_LOGD("[PrintIo]Op %s optional input[%zu] is null", executor->opType, i);
             continue;
         }
-        OP_LOGI("[PrintIo]Op %s input[%zu] Get StorageFormat %s, dataType %s, shape %s, addr is %p", executor->opType,
+        OP_LOGD("[PrintIo]Op %s input[%zu] Get StorageFormat %s, dataType %s, shape %s, addr is %p", executor->opType,
                 i, op::ToString(tensor.rt2Tensor.GetStorageFormat()).GetString(),
                 op::ToString(tensor.rt2Tensor.GetDataType()).GetString(),
                 op::ToString(tensor.rt2Tensor.GetStorageShape()).GetString(), tensor.rt2Tensor.GetAddr());
@@ -1057,10 +1057,10 @@ static void NnopbaseExecutorPrintIo(NnopbaseExecutor* executor)
     for (size_t i = 0U; i < executor->args->outputs.num; i++) {
         const auto& tensor = executor->args->outputs.extTensors[i];
         if (tensor.isNull) {
-            OP_LOGI("[PrintIo]Op %s optional output[%zu] is null", executor->opType, i);
+            OP_LOGD("[PrintIo]Op %s optional output[%zu] is null", executor->opType, i);
             continue;
         }
-        OP_LOGI("[PrintIo]Op %s output[%zu] Get StorageFormat %s, dataType %s, shape %s, addr is %p", executor->opType,
+        OP_LOGD("[PrintIo]Op %s output[%zu] Get StorageFormat %s, dataType %s, shape %s, addr is %p", executor->opType,
                 i, op::ToString(tensor.rt2Tensor.GetStorageFormat()).GetString(),
                 op::ToString(tensor.rt2Tensor.GetDataType()).GetString(),
                 op::ToString(tensor.rt2Tensor.GetStorageShape()).GetString(), tensor.rt2Tensor.GetAddr());
