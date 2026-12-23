@@ -194,8 +194,7 @@ public:
                 }
             }
             CHECK_RET_CODE(InitFunctionHandle(isFatbin_, launchCfg.tilingKey), "Init function handle failed.");
-            launchCfg.funcHandle = isFatbin_ ? funcHandleWithTilingKey_[currDevId_][launchCfg.tilingKey].GetVar() :
-                                               funcHandleWithKernelName_[currDevId_].GetVar();
+            launchCfg.funcHandle = GetFuncHandle(launchCfg.tilingKey);
             ret = rtsArg.LaunchKernel(stream, launchCfg);
         }
         CHECK_COND(ret == ACLNN_SUCCESS, ACLNN_ERR_RUNTIME_ERROR, "Launch kernel failed.");
@@ -228,8 +227,7 @@ public:
             KernelLaunchConfig launchCfg;
             launchCfg.isFatBin = isFatbin_;
             launchCfg.binHandle = binHandle_[currDevId_].GetVar();
-            launchCfg.funcHandle = isFatbin_ ? funcHandleWithTilingKey_[currDevId_][tilingkey].GetVar() :
-                                               funcHandleWithKernelName_[currDevId_].GetVar();
+            launchCfg.funcHandle = GetFuncHandle(tilingkey);
             launchCfg.tilingKey = tilingkey;
             launchCfg.numBlocks = numBlocks;
             launchCfg.schemMode = *(res->scheduleMode_);
@@ -519,8 +517,7 @@ public:
 
                 // mainStream kernel launch
                 KernelLaunchConfig launchCfg;
-                launchCfg.funcHandle = isFatbin_ ? funcHandleWithTilingKey_[currDevId_][tilingkey].GetVar() :
-                                                   funcHandleWithKernelName_[currDevId_].GetVar();
+                launchCfg.funcHandle = GetFuncHandle(tilingkey);
                 launchCfg.numBlocks = blockdimAic;
                 launchCfg.schemMode = *(res->scheduleMode_);
                 launchCfg.blockDimOffset = 0;
@@ -568,8 +565,7 @@ public:
 
                 // secondStream kernel launch
                 KernelLaunchConfig launchCfg;
-                launchCfg.funcHandle = isFatbin_ ? funcHandleWithTilingKey_[currDevId_][tilingkey].GetVar() :
-                                                   funcHandleWithKernelName_[currDevId_].GetVar();
+                launchCfg.funcHandle = GetFuncHandle(tilingkey);
                 launchCfg.numBlocks = blockdimAiv;
                 launchCfg.schemMode = *(res->scheduleMode_);
                 launchCfg.blockDimOffset = blockdimAic;
@@ -909,6 +905,8 @@ private:
     void ReportOpAttrInfo(OpArgContext* args, uint64_t summaryId);
     aclnnStatus BinLoadImpl(aclrtBinHandle& binHandle);
     aclnnStatus InitFunctionHandle(bool isLaunchWithTilingKey, uint64_t tilingKey);
+    // 调用前须已通过 InitFunctionHandle 完成该 tilingKey 的初始化
+    aclrtFuncHandle GetFuncHandle(uint64_t tilingKey);
     aclnnStatus JsonLoadImpl(nlohmann::json& jsonObj);
 
     uint64_t GetAttrId(OpArgContext* args);
