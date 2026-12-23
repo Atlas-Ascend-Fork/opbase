@@ -4272,28 +4272,32 @@ TEST_F(NnopbaseExtUnitTest, Mc2A5CcuAlgNotSupportedStillFallsBack)
 TEST(NnopbaseMc2TimeoutTest, ComputeAicpuTimeoutParsesHcclExecTimeout)
 {
     constexpr uint32_t base = 500U;
-    EXPECT_EQ(NnopbaseComputeAicpuTimeout(base, nullptr), base + NNOPBASE_HCCL_DEFAULT_TIME);
-    EXPECT_EQ(NnopbaseComputeAicpuTimeout(base, "0"), base);
-    EXPECT_EQ(NnopbaseComputeAicpuTimeout(base, "10"), base + 10U);
-    EXPECT_EQ(NnopbaseComputeAicpuTimeout(0U, "4294967295"), std::numeric_limits<uint32_t>::max());
+    constexpr uint32_t defaultTimeout = 1836U;
+    auto& mc2 = nnopbase::IndvHcclWrapper::GetInstance();
+    EXPECT_EQ(mc2.ComputeAicpuTimeout(base, nullptr), base + defaultTimeout);
+    EXPECT_EQ(mc2.ComputeAicpuTimeout(base, "0"), base);
+    EXPECT_EQ(mc2.ComputeAicpuTimeout(base, "10"), base + 10U);
+    EXPECT_EQ(mc2.ComputeAicpuTimeout(0U, "4294967295"), std::numeric_limits<uint32_t>::max());
 }
 
 TEST(NnopbaseMc2TimeoutTest, ComputeAicpuTimeoutFallsBackOnInvalidHcclExecTimeout)
 {
-    constexpr uint32_t expected = 500U + NNOPBASE_HCCL_DEFAULT_TIME;
+    constexpr uint32_t expected = 500U + 1836U;
     const char* invalidEnv[] = {"",    "abc", "-1",   "+10",        " 10",
                                 "10 ", "1a",  "10.5", "4294967296", "9999999999999999999999999999999999999999"};
+    auto& mc2 = nnopbase::IndvHcclWrapper::GetInstance();
     for (const char* env : invalidEnv) {
-        EXPECT_EQ(NnopbaseComputeAicpuTimeout(500U, env), expected) << "env=" << env;
+        EXPECT_EQ(mc2.ComputeAicpuTimeout(500U, env), expected) << "env=" << env;
     }
 }
 
 TEST(NnopbaseMc2TimeoutTest, ComputeAicpuTimeoutClampsOnAdditionOverflow)
 {
     constexpr uint32_t maxTimeout = std::numeric_limits<uint32_t>::max();
-    EXPECT_EQ(NnopbaseComputeAicpuTimeout(maxTimeout, "1"), maxTimeout);
-    EXPECT_EQ(NnopbaseComputeAicpuTimeout(maxTimeout - 10U, "100"), maxTimeout);
-    EXPECT_EQ(NnopbaseComputeAicpuTimeout(maxTimeout - 10U, "10"), maxTimeout);
-    EXPECT_EQ(NnopbaseComputeAicpuTimeout(maxTimeout - 10U, "9"), maxTimeout - 1U);
-    EXPECT_EQ(NnopbaseComputeAicpuTimeout(maxTimeout - 10U, "invalid"), maxTimeout);
+    auto& mc2 = nnopbase::IndvHcclWrapper::GetInstance();
+    EXPECT_EQ(mc2.ComputeAicpuTimeout(maxTimeout, "1"), maxTimeout);
+    EXPECT_EQ(mc2.ComputeAicpuTimeout(maxTimeout - 10U, "100"), maxTimeout);
+    EXPECT_EQ(mc2.ComputeAicpuTimeout(maxTimeout - 10U, "10"), maxTimeout);
+    EXPECT_EQ(mc2.ComputeAicpuTimeout(maxTimeout - 10U, "9"), maxTimeout - 1U);
+    EXPECT_EQ(mc2.ComputeAicpuTimeout(maxTimeout - 10U, "invalid"), maxTimeout);
 }

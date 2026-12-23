@@ -14,6 +14,7 @@
 #include "runtime/runtime/rt_model.h"
 #include "version_gate.h"
 #include <cstdlib>
+#include <limits>
 #include <memory>
 
 namespace nnopbase {
@@ -106,6 +107,55 @@ aclnnStatus IndvMc2ClientWrapper::IndvMc2ClientWrapperInit(const char* loadSoPat
         return ret;
     }
     NNOPBASE_ASSERT_OK_RETVAL(LoadFunctions());
+    return OK;
+}
+
+uint32_t IndvHcclWrapper::ComputeAicpuTimeout(uint32_t baseTimeout, const char* hcclTimeoutEnv)
+{
+    uint32_t hcclTimeout = HCCL_DEFAULT_TIMEOUT;
+    if (hcclTimeoutEnv != nullptr) {
+        bool valid = (*hcclTimeoutEnv != '\0');
+        uint64_t parsed = 0U;
+        for (const char* p = hcclTimeoutEnv; valid && (*p != '\0'); ++p) {
+            if ((*p < '0') || (*p > '9')) {
+                valid = false;
+                break;
+            }
+            parsed = parsed * 10U + static_cast<uint64_t>(*p - '0');
+            if (parsed > std::numeric_limits<uint32_t>::max()) {
+                valid = false;
+                break;
+            }
+        }
+        if (valid) {
+            hcclTimeout = static_cast<uint32_t>(parsed);
+        } else {
+            OP_LOGW("HCCL_EXEC_TIMEOUT[%s] is invalid, use default value %u.", hcclTimeoutEnv,
+                    HCCL_DEFAULT_TIMEOUT);
+        }
+    }
+
+    return ComputeTimeout(baseTimeout, hcclTimeout);
+}
+
+uint32_t IndvHcclWrapper::ComputeTimeout(uint32_t baseTimeout, uint32_t hcclTimeout)
+{
+    const uint64_t totalTimeout = static_cast<uint64_t>(baseTimeout) + static_cast<uint64_t>(hcclTimeout);
+    uint32_t timeout = std::numeric_limits<uint32_t>::max();
+    if (totalTimeout > std::numeric_limits<uint32_t>::max()) {
+        OP_LOGW("Aicpu timeout overflows uint32_t: base=%u, hccl=%u, clamp to %u.", baseTimeout, hcclTimeout, timeout);
+    } else {
+        timeout = static_cast<uint32_t>(totalTimeout);
+    }
+    OP_LOGI("HcclTimeout is %u, time is %u.", hcclTimeout, timeout);
+    return timeout;
+}
+
+aclnnStatus IndvHcclWrapper::GetAicpuTimeout(uint32_t* time)
+{
+    NNOPBASE_ASSERT_NOTNULL_RETVAL(time);
+    CHECK_COND(aclrtGetOpExecuteTimeout(time) == ACL_RT_SUCCESS, ACLNN_ERR_RUNTIME_ERROR, "Failed to get op timeout.");
+    *time = ComputeTimeout(*time, hcclAicpuTimeout_);
     return OK;
 }
 
@@ -212,6 +262,10 @@ aclnnStatus IndvHcclWrapper::IndvHcclWrapperInit(const char* loadSoPath, const b
     hcclEngineCtxCreateHandle = nullptr;
     hcclGetNotifyNumInThreadHandle = nullptr;
     closeSo();
+
+    const char* hcclTimeoutEnv = nullptr;
+    MM_SYS_GET_ENV(MM_ENV_HCCL_EXEC_TIMEOUT, hcclTimeoutEnv);
+    hcclAicpuTimeout_ = ComputeAicpuTimeout(0U, hcclTimeoutEnv);
 
     NNOPBASE_ASSERT_OK_RETVAL(openSo(loadSoPath));
     NNOPBASE_ASSERT_OK_RETVAL(LoadFunctions());

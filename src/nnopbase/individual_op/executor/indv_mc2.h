@@ -30,7 +30,6 @@ static constexpr NnopbaseUChar NNOPBASE_MC2_AICPU_KERNEL_NAME[NNOPBASE_AICPU_PAR
 static constexpr NnopbaseUChar NNOPBASE_MC2_SERVER_SO_NAME[NNOPBASE_AICPU_PARAM_LEN] = {"libmc2_server.so"};
 static constexpr NnopbaseUChar NNOPBASE_MC2_SERVER_KERNEL_NAME[NNOPBASE_AICPU_PARAM_LEN] = {"Mc2ServerKernel"};
 static constexpr uint8_t NNOPBASE_MC2_NOTIFY_COUNT = 2U;
-static constexpr uint16_t NNOPBASE_HCCL_DEFAULT_TIME = 1836U;
 
 struct NnopbaseMc2Execution {
     bool enabled = false;

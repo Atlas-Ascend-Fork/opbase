@@ -24,7 +24,6 @@ aclnnStatus NnopbaseExecutorGetMc2Num(NnopbaseExecutor* const executor, aclrtStr
                                       NnopbaseExecutorArgsAddr* argsAddr, uint32_t* mc2Num);
 aclnnStatus NnopbaseFusionKernelLaunch(NnopbaseExecutor* const executor, aclrtStream const stream);
 aclnnStatus NnopbaseMC2KernelLaunch(NnopbaseExecutor* executor, aclrtStream stream);
-uint32_t NnopbaseComputeAicpuTimeout(uint32_t baseTimeout, const NnopbaseChar* hcclTimeoutEnv);
 
 #ifdef __cplusplus
 }

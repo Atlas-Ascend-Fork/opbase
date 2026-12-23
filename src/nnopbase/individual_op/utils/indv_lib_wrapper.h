@@ -171,6 +171,8 @@ public:
     aclnnStatus HcclThreadAcquireWithStream(HcclComm comm, aclrtStream stream, uint32_t notifyNum, uint64_t* thread);
     aclnnStatus HcommThreadNotifyRecordOnThread(uint64_t thread, uint64_t dstThread, uint32_t dstNotifyIdx);
     aclnnStatus HcommThreadNotifyWaitOnThread(uint64_t thread, uint32_t notifyIdx, uint32_t timeOut);
+    static uint32_t ComputeAicpuTimeout(uint32_t baseTimeout, const char* hcclTimeoutEnv);
+    aclnnStatus GetAicpuTimeout(uint32_t* time);
 
 private:
     using HcclAllocComResourceByTilingFunc = HcclResult (*)(HcclComm, void*, void*, void**);
@@ -202,6 +204,9 @@ private:
 
     aclnnStatus LoadFunctions() override;
     aclnnStatus LoadDavidHcclFunctions();
+    static uint32_t ComputeTimeout(uint32_t baseTimeout, uint32_t hcclTimeout);
+
+    static constexpr uint16_t HCCL_DEFAULT_TIMEOUT = 1836U;
 
     HcclAllocComResourceByTilingFunc hcclAllocComResourceByTilingHandle = nullptr;
     HcclGetAicpuOpStreamAndNotifyFunc hcclGetAicpuOpStreamAndNotifyHandle = nullptr;
@@ -225,6 +230,7 @@ private:
     HcclDedicatedThreadAcquireFunc hcclDedicatedThreadAcquireHandle = nullptr;
     HcclEngineCtxCreateFunc hcclEngineCtxCreateHandle = nullptr;
     HcclGetNotifyNumInThreadFunc hcclGetNotifyNumInThreadHandle = nullptr;
+    uint32_t hcclAicpuTimeout_ = HCCL_DEFAULT_TIMEOUT;
 };
 
 class NnopbaseSoLoader {

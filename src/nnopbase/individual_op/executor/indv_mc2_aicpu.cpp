@@ -17,7 +17,6 @@
 #include <cstddef>
 
 #include <cstdint>
-#include <limits>
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -390,56 +389,10 @@ aclnnStatus NnopbasePrepareMC2Params(NnopbaseExecutor* executor, NnopbaseExecuto
     return OK;
 }
 
-uint32_t NnopbaseComputeAicpuTimeout(uint32_t baseTimeout, const NnopbaseChar* hcclTimeoutEnv)
-{
-    uint32_t hcclTimeout = NNOPBASE_HCCL_DEFAULT_TIME;
-    if (hcclTimeoutEnv != nullptr) {
-        bool valid = (*hcclTimeoutEnv != '\0');
-        uint64_t parsed = 0U;
-        for (const NnopbaseChar* p = hcclTimeoutEnv; valid && (*p != '\0'); ++p) {
-            if ((*p < '0') || (*p > '9')) {
-                valid = false;
-                break;
-            }
-            parsed = parsed * 10U + static_cast<uint64_t>(*p - '0');
-            if (parsed > std::numeric_limits<uint32_t>::max()) {
-                valid = false;
-                break;
-            }
-        }
-        if (valid) {
-            hcclTimeout = static_cast<uint32_t>(parsed);
-        } else {
-            OP_LOGW("HCCL_EXEC_TIMEOUT[%s] is invalid, use default value %u.", hcclTimeoutEnv,
-                    NNOPBASE_HCCL_DEFAULT_TIME);
-        }
-    }
-
-    const uint64_t totalTimeout = static_cast<uint64_t>(baseTimeout) + static_cast<uint64_t>(hcclTimeout);
-    uint32_t timeout = std::numeric_limits<uint32_t>::max();
-    if (totalTimeout > std::numeric_limits<uint32_t>::max()) {
-        OP_LOGW("Aicpu timeout overflows uint32_t: base=%u, hccl=%u, clamp to %u.", baseTimeout, hcclTimeout, timeout);
-    } else {
-        timeout = static_cast<uint32_t>(totalTimeout);
-    }
-    OP_LOGI("HcclTimeout is %u, time is %u.", hcclTimeout, timeout);
-    return timeout;
-}
-
-static aclnnStatus NnopbaseGetAicpuTimeout(uint32_t* time)
-{
-    NNOPBASE_ASSERT_NOTNULL_RETVAL(time);
-    CHECK_COND(aclrtGetOpExecuteTimeout(time) == ACL_RT_SUCCESS, ACLNN_ERR_RUNTIME_ERROR, "Failed to get op timeout.");
-    const NnopbaseChar* hcclTimeoutEnv = nullptr;
-    MM_SYS_GET_ENV(MM_ENV_HCCL_EXEC_TIMEOUT, hcclTimeoutEnv);
-    *time = NnopbaseComputeAicpuTimeout(*time, hcclTimeoutEnv);
-    return OK;
-}
-
 aclnnStatus NnopbaseAicpuKernelLaunch(NnopbaseExecutor* const executor)
 {
     uint32_t time = 0;
-    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseGetAicpuTimeout(&time));
+    NNOPBASE_ASSERT_OK_RETVAL(nnopbase::IndvHcclWrapper::GetInstance().GetAicpuTimeout(&time));
     executor->mc2.aicpuArgs.timeout = time;
     const uint64_t launchBeginTime = NnopbaseMsprofSysTime();
     const std::string opType = std::string(executor->opType) + NNOPBASE_MC2_AICPU_SUFFIX;
