@@ -12,6 +12,7 @@ project(aicpu_const_folding_ut)
 
 add_executable(aicpu_const_folding_ut
     folding_ut.cpp
+    nodedef_payload_ut.cpp
     ${OPS_BASE_PATH}/src/aicpu_const_folding/folding_utils.cpp
 )
 
@@ -44,6 +45,7 @@ endif()
 target_link_libraries(aicpu_const_folding_ut PRIVATE
     intf_pub
     c_sec_headers
+    aicpu_context_headers
     $<TARGET_FILE:aicpu_nodedef_host>
     $<TARGET_FILE:aicpu_context_host>
     c_sec

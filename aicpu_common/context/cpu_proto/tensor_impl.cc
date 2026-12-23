@@ -4,7 +4,7 @@
  * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
  * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include "tensor_impl.h"
@@ -19,7 +19,7 @@ namespace aicpu {
 /*
  * get tensor shape value of tensor.
  */
-std::shared_ptr<TensorShape> TensorImpl::GetTensorShape() const
+std::shared_ptr<TensorShape> ProtoTensorImpl::GetTensorShape() const
 {
     aicpuops::TensorShape* tensor_shape = tensor_->mutable_tensor_shape();
     if (tensor_shape == nullptr) {
@@ -27,7 +27,7 @@ std::shared_ptr<TensorShape> TensorImpl::GetTensorShape() const
         return std::shared_ptr<TensorShape>(nullptr);
     }
 
-    TensorShapeImpl* impl = new (std::nothrow) TensorShapeImpl(tensor_shape);
+    TensorShapeImpl* impl = new (std::nothrow) ProtoTensorShapeImpl(tensor_shape);
     if (impl == nullptr) {
         KERNEL_LOG_ERROR("Create TensorShapeImpl failed.");
         return std::shared_ptr<TensorShape>(nullptr);
@@ -43,7 +43,7 @@ std::shared_ptr<TensorShape> TensorImpl::GetTensorShape() const
 /*
  * set tensor shape value to tensor.
  */
-bool TensorImpl::SetTensorShape(const TensorShape* shape)
+bool ProtoTensorImpl::SetTensorShape(const TensorShape* shape)
 {
     KERNEL_CHECK_NULLPTR(shape, false, "Tensor shape is null")
 
@@ -52,7 +52,10 @@ bool TensorImpl::SetTensorShape(const TensorShape* shape)
     auto impl = CpuKernelUtils::GetImpl(shape);
     KERNEL_CHECK_NULLPTR(impl, false, "Get impl is null")
 
-    auto proto = impl->GetProto();
+    auto proto_impl = impl->AsProto();
+    KERNEL_CHECK_NULLPTR(proto_impl, false, "Tensor shape backend is not protobuf")
+
+    auto proto = proto_impl->GetProto();
     KERNEL_CHECK_NULLPTR(proto, false, "Get proto is null")
 
     *tensor_shape = *(proto);
@@ -62,53 +65,56 @@ bool TensorImpl::SetTensorShape(const TensorShape* shape)
 /*
  * get data type value of tensor.
  */
-DataType TensorImpl::GetDataType() const { return static_cast<DataType>(tensor_->tensor_type()); }
+DataType ProtoTensorImpl::GetDataType() const { return static_cast<DataType>(tensor_->tensor_type()); }
 
 /*
  * set data type value to tensor.
  */
-void TensorImpl::SetDataType(DataType type) { tensor_->set_tensor_type(type); }
+void ProtoTensorImpl::SetDataType(DataType type) { tensor_->set_tensor_type(type); }
 
 /*
  * get data ptr of tensor.
  */
-void* TensorImpl::GetData() const { return reinterpret_cast<void*>(static_cast<uintptr_t>(tensor_->data_ptr())); }
+void* ProtoTensorImpl::GetData() const { return reinterpret_cast<void*>(static_cast<uintptr_t>(tensor_->data_ptr())); }
 
 /*
  * set data ptr to tensor.
  */
-void TensorImpl::SetData(void* addr) { tensor_->set_data_ptr(static_cast<uint64_t>(reinterpret_cast<intptr_t>(addr))); }
+void ProtoTensorImpl::SetData(void* addr)
+{
+    tensor_->set_data_ptr(static_cast<uint64_t>(reinterpret_cast<intptr_t>(addr)));
+}
 
 /*
  * get data size of tensor.
  */
-uint64_t TensorImpl::GetDataSize() const { return tensor_->data_size(); }
+uint64_t ProtoTensorImpl::GetDataSize() const { return tensor_->data_size(); }
 
 /*
  * set data size to tensor.
  */
-void TensorImpl::SetDataSize(uint64_t size) { tensor_->set_data_size(size); }
+void ProtoTensorImpl::SetDataSize(uint64_t size) { tensor_->set_data_size(size); }
 
 /*
  * get name of tensor.
  */
-std::string TensorImpl::GetName() const { return tensor_->name(); }
+std::string ProtoTensorImpl::GetName() const { return tensor_->name(); }
 
 /*
  * set name of tensor.
  */
-void TensorImpl::SetName(const std::string& name) { tensor_->set_name(name); }
+void ProtoTensorImpl::SetName(const std::string& name) { tensor_->set_name(name); }
 
 /*
  * calculate data size by tensor shape.
  */
-int64_t TensorImpl::CalcDataSizeByShape() const
+int64_t ProtoTensorImpl::CalcDataSizeByShape() const
 {
     int64_t data_size = NumElements();
     int64_t element_size = GetSizeByDataType(static_cast<DataType>(GetDataType()));
     if ((data_size < 0) || (element_size < 0)) {
-        KERNEL_LOG_WARN(
-            "Get tensor element number[%ld] or element type size[%ld] less than 0.", data_size, element_size);
+        KERNEL_LOG_WARN("Get tensor element number[%ld] or element type size[%ld] less than 0.", data_size,
+                        element_size);
         return -1;
     }
 
@@ -119,7 +125,7 @@ int64_t TensorImpl::CalcDataSizeByShape() const
 /*
  * get data elements number.
  */
-int64_t TensorImpl::NumElements() const
+int64_t ProtoTensorImpl::NumElements() const
 {
     auto shape = GetTensorShape();
     if (shape == nullptr) {
@@ -130,5 +136,7 @@ int64_t TensorImpl::NumElements() const
     return shape->NumElements();
 }
 
-aicpuops::Tensor* TensorImpl::GetProto() const { return tensor_.get(); }
+aicpuops::Tensor* ProtoTensorImpl::GetProto() const { return tensor_.get(); }
+
+ProtoTensorImpl* TensorImpl::AsProto() { return nullptr; }
 } // namespace aicpu

@@ -4,7 +4,7 @@
  * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
  * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include "attr_value_impl.h"
@@ -18,12 +18,12 @@ namespace aicpu {
 /*
  * get string value of attr.
  */
-std::string AttrValueImpl::GetString() const { return attr_value_->s(); }
+std::string ProtoAttrValueImpl::GetString() const { return attr_value_->s(); }
 
 /*
  * get string list size of attr.
  */
-int32_t AttrValueImpl::ListStringSize() const
+int32_t ProtoAttrValueImpl::ListStringSize() const
 {
     auto array = attr_value_->array();
     return array.s_size();
@@ -32,7 +32,7 @@ int32_t AttrValueImpl::ListStringSize() const
 /*
  * get string list value of attr.
  */
-std::vector<std::string> AttrValueImpl::GetListString() const
+std::vector<std::string> ProtoAttrValueImpl::GetListString() const
 {
     std::vector<std::string> ret;
     auto array = attr_value_->array();
@@ -45,7 +45,7 @@ std::vector<std::string> AttrValueImpl::GetListString() const
 /*
  * set string list value to attr.
  */
-void AttrValueImpl::SetListString(const std::vector<std::string>& bytes)
+void ProtoAttrValueImpl::SetListString(const std::vector<std::string>& bytes)
 {
     auto array = attr_value_->mutable_array();
     KERNEL_CHECK_NULLPTR_VOID(array, "Protobuf mutable array is nullptr")
@@ -57,12 +57,12 @@ void AttrValueImpl::SetListString(const std::vector<std::string>& bytes)
 /*
  * set string value to attr.
  */
-void AttrValueImpl::SetString(const std::string& byte) { attr_value_->set_s(byte); }
+void ProtoAttrValueImpl::SetString(const std::string& byte) { attr_value_->set_s(byte); }
 
 /*
  * attr add string value to list.
  */
-void AttrValueImpl::AddListString(const std::string& str)
+void ProtoAttrValueImpl::AddListString(const std::string& str)
 {
     auto array = attr_value_->mutable_array();
     KERNEL_CHECK_NULLPTR_VOID(array, "Protobuf mutable array is nullptr")
@@ -72,12 +72,12 @@ void AttrValueImpl::AddListString(const std::string& str)
 /*
  * get int value of attr.
  */
-int64_t AttrValueImpl::GetInt() const { return attr_value_->i(); }
+int64_t ProtoAttrValueImpl::GetInt() const { return attr_value_->i(); }
 
 /*
  * get int list value of attr.
  */
-std::vector<int64_t> AttrValueImpl::GetListInt() const
+std::vector<int64_t> ProtoAttrValueImpl::GetListInt() const
 {
     std::vector<int64_t> ret;
     auto array = attr_value_->array();
@@ -90,7 +90,7 @@ std::vector<int64_t> AttrValueImpl::GetListInt() const
 /*
  * attr add int value to list.
  */
-void AttrValueImpl::AddListInt(int64_t i)
+void ProtoAttrValueImpl::AddListInt(int64_t i)
 {
     auto array = attr_value_->mutable_array();
     KERNEL_CHECK_NULLPTR_VOID(array, "Protobuf mutable array is nullptr")
@@ -100,7 +100,7 @@ void AttrValueImpl::AddListInt(int64_t i)
 /*
  * get int list size of attr.
  */
-int32_t AttrValueImpl::ListIntSize() const
+int32_t ProtoAttrValueImpl::ListIntSize() const
 {
     auto array = attr_value_->array();
     return array.i_size();
@@ -109,12 +109,12 @@ int32_t AttrValueImpl::ListIntSize() const
 /*
  * set int value to attr.
  */
-void AttrValueImpl::SetInt(int64_t i) { attr_value_->set_i(i); }
+void ProtoAttrValueImpl::SetInt(int64_t i) { attr_value_->set_i(i); }
 
 /*
  * set int list value to attr.
  */
-void AttrValueImpl::SetListInt(const std::vector<int64_t>& list)
+void ProtoAttrValueImpl::SetListInt(const std::vector<int64_t>& list)
 {
     auto array = attr_value_->mutable_array();
     KERNEL_CHECK_NULLPTR_VOID(array, "Protobuf mutable array is nullptr")
@@ -126,7 +126,7 @@ void AttrValueImpl::SetListInt(const std::vector<int64_t>& list)
 /*
  * get int list list value of attr.
  */
-std::vector<std::vector<int64_t>> AttrValueImpl::GetListListInt() const
+std::vector<std::vector<int64_t>> ProtoAttrValueImpl::GetListListInt() const
 {
     auto array = attr_value_->list_list_int();
     std::vector<std::vector<int64_t>> ret;
@@ -143,7 +143,7 @@ std::vector<std::vector<int64_t>> AttrValueImpl::GetListListInt() const
 /*
  * set int list list value to attr.
  */
-void AttrValueImpl::SetListListInt(const std::vector<std::vector<int64_t>>& list)
+void ProtoAttrValueImpl::SetListListInt(const std::vector<std::vector<int64_t>>& list)
 {
     auto array = attr_value_->mutable_list_list_int();
     array->clear_list_list_i();
@@ -158,12 +158,12 @@ void AttrValueImpl::SetListListInt(const std::vector<std::vector<int64_t>>& list
 /*
  * get float value of attr.
  */
-float AttrValueImpl::GetFloat() const { return attr_value_->f(); }
+float ProtoAttrValueImpl::GetFloat() const { return attr_value_->f(); }
 
 /*
  * get float list value of attr.
  */
-std::vector<float> AttrValueImpl::GetListFloat() const
+std::vector<float> ProtoAttrValueImpl::GetListFloat() const
 {
     std::vector<float> ret;
     auto array = attr_value_->array();
@@ -176,7 +176,7 @@ std::vector<float> AttrValueImpl::GetListFloat() const
 /*
  * attr add float value to list.
  */
-void AttrValueImpl::AddListFloat(float f)
+void ProtoAttrValueImpl::AddListFloat(float f)
 {
     auto array = attr_value_->mutable_array();
     KERNEL_CHECK_NULLPTR_VOID(array, "Protobuf mutable array is nullptr")
@@ -186,12 +186,12 @@ void AttrValueImpl::AddListFloat(float f)
 /*
  * set float value to attr.
  */
-void AttrValueImpl::SetFloat(float f) { attr_value_->set_f(f); }
+void ProtoAttrValueImpl::SetFloat(float f) { attr_value_->set_f(f); }
 
 /*
  * get float list size of attr.
  */
-int32_t AttrValueImpl::ListFloatSize() const
+int32_t ProtoAttrValueImpl::ListFloatSize() const
 {
     auto array = attr_value_->array();
     return array.f_size();
@@ -200,7 +200,7 @@ int32_t AttrValueImpl::ListFloatSize() const
 /*
  * set float list value to attr.
  */
-void AttrValueImpl::SetListFloat(const std::vector<float>& list)
+void ProtoAttrValueImpl::SetListFloat(const std::vector<float>& list)
 {
     auto array = attr_value_->mutable_array();
     KERNEL_CHECK_NULLPTR_VOID(array, "Protobuf mutable array is nullptr")
@@ -212,12 +212,12 @@ void AttrValueImpl::SetListFloat(const std::vector<float>& list)
 /*
  * get bool value of attr.
  */
-bool AttrValueImpl::GetBool() const { return attr_value_->b(); }
+bool ProtoAttrValueImpl::GetBool() const { return attr_value_->b(); }
 
 /*
  * get bool list value of attr.
  */
-std::vector<bool> AttrValueImpl::GetListBool() const
+std::vector<bool> ProtoAttrValueImpl::GetListBool() const
 {
     std::vector<bool> ret;
     auto array = attr_value_->array();
@@ -230,7 +230,7 @@ std::vector<bool> AttrValueImpl::GetListBool() const
 /*
  * attr add bool value to list.
  */
-void AttrValueImpl::AddListBool(bool b)
+void ProtoAttrValueImpl::AddListBool(bool b)
 {
     auto array = attr_value_->mutable_array();
     KERNEL_CHECK_NULLPTR_VOID(array, "Protobuf mutable array is nullptr")
@@ -240,7 +240,7 @@ void AttrValueImpl::AddListBool(bool b)
 /*
  * get bool list size of attr.
  */
-int32_t AttrValueImpl::ListBoolSize() const
+int32_t ProtoAttrValueImpl::ListBoolSize() const
 {
     auto array = attr_value_->array();
     return array.b_size();
@@ -249,12 +249,12 @@ int32_t AttrValueImpl::ListBoolSize() const
 /*
  * set bool value to attr.
  */
-void AttrValueImpl::SetBool(bool b) { attr_value_->set_b(b); }
+void ProtoAttrValueImpl::SetBool(bool b) { attr_value_->set_b(b); }
 
 /*
  * set bool list value to attr.
  */
-void AttrValueImpl::SetListBool(const std::vector<bool>& list)
+void ProtoAttrValueImpl::SetListBool(const std::vector<bool>& list)
 {
     auto array = attr_value_->mutable_array();
     KERNEL_CHECK_NULLPTR_VOID(array, "Protobuf mutable array is nullptr")
@@ -266,12 +266,12 @@ void AttrValueImpl::SetListBool(const std::vector<bool>& list)
 /*
  * get data type value of attr.
  */
-DataType AttrValueImpl::GetDataType() const { return static_cast<DataType>(attr_value_->type()); }
+DataType ProtoAttrValueImpl::GetDataType() const { return static_cast<DataType>(attr_value_->type()); }
 
 /*
  * get data type list value of attr.
  */
-std::vector<DataType> AttrValueImpl::GetListDataType() const
+std::vector<DataType> ProtoAttrValueImpl::GetListDataType() const
 {
     std::vector<DataType> ret;
     auto array = attr_value_->array();
@@ -284,7 +284,7 @@ std::vector<DataType> AttrValueImpl::GetListDataType() const
 /*
  * attr add data type value to list.
  */
-void AttrValueImpl::AddListDataType(DataType type)
+void ProtoAttrValueImpl::AddListDataType(DataType type)
 {
     auto array = attr_value_->mutable_array();
     KERNEL_CHECK_NULLPTR_VOID(array, "Protobuf mutable array is nullptr")
@@ -294,7 +294,7 @@ void AttrValueImpl::AddListDataType(DataType type)
 /*
  * get data type list size of attr.
  */
-int32_t AttrValueImpl::ListDataTypeSize() const
+int32_t ProtoAttrValueImpl::ListDataTypeSize() const
 {
     auto array = attr_value_->array();
     return array.type_size();
@@ -303,12 +303,12 @@ int32_t AttrValueImpl::ListDataTypeSize() const
 /*
  * set data type value to attr.
  */
-void AttrValueImpl::SetDataType(DataType type) { attr_value_->set_type(type); }
+void ProtoAttrValueImpl::SetDataType(DataType type) { attr_value_->set_type(type); }
 
 /*
  * set data type list value to attr.
  */
-void AttrValueImpl::SetListDataType(const std::vector<DataType>& list)
+void ProtoAttrValueImpl::SetListDataType(const std::vector<DataType>& list)
 {
     auto array = attr_value_->mutable_array();
     KERNEL_CHECK_NULLPTR_VOID(array, "Protobuf mutable array is nullptr")
@@ -320,7 +320,7 @@ void AttrValueImpl::SetListDataType(const std::vector<DataType>& list)
 /*
  * set tensor shape value to attr.
  */
-bool AttrValueImpl::SetTensorShape(const TensorShape* shape)
+bool ProtoAttrValueImpl::SetTensorShape(const TensorShape* shape)
 {
     KERNEL_CHECK_NULLPTR(shape, false, "Shape is null")
 
@@ -328,16 +328,18 @@ bool AttrValueImpl::SetTensorShape(const TensorShape* shape)
     KERNEL_CHECK_NULLPTR(tensorShape, false, "Protobuf mutable tensor shape is null")
     auto impl = CpuKernelUtils::GetImpl(shape);
     KERNEL_CHECK_NULLPTR(impl, false, "Get impl is null")
-    auto proto = impl->GetProto();
+    auto proto_impl = impl->AsProto();
+    KERNEL_CHECK_NULLPTR(proto_impl, false, "Tensor shape backend is not protobuf")
+    auto proto = proto_impl->GetProto();
     KERNEL_CHECK_NULLPTR(proto, false, "Get proto is null")
-    *tensorShape = *(impl->GetProto());
+    *tensorShape = *(proto);
     return true;
 }
 
 /*
  * set tensor shape list value to attr.
  */
-uint32_t AttrValueImpl::SetListTensorShape(const std::vector<TensorShape*>& list)
+uint32_t ProtoAttrValueImpl::SetListTensorShape(const std::vector<TensorShape*>& list)
 {
     uint32_t ret = 0;
     auto array = attr_value_->mutable_array();
@@ -349,11 +351,12 @@ uint32_t AttrValueImpl::SetListTensorShape(const std::vector<TensorShape*>& list
             KERNEL_LOG_ERROR("Shape[%zu] is null or protobuf add shape ret null.", i);
         } else {
             auto impl = CpuKernelUtils::GetImpl(list[i]);
-            if ((impl == nullptr) || (impl->GetProto() == nullptr)) {
+            auto proto_impl = (impl == nullptr) ? nullptr : impl->AsProto();
+            if ((proto_impl == nullptr) || (proto_impl->GetProto() == nullptr)) {
                 KERNEL_LOG_ERROR("Get list[%zu] impl or proto is null.", i);
                 continue;
             }
-            *tmpShape = *(impl->GetProto());
+            *tmpShape = *(proto_impl->GetProto());
             ret++;
         }
     }
@@ -364,7 +367,7 @@ uint32_t AttrValueImpl::SetListTensorShape(const std::vector<TensorShape*>& list
 /*
  * attr add tensor shape value to list.
  */
-std::shared_ptr<TensorShape> AttrValueImpl::AddListTensorShape()
+std::shared_ptr<TensorShape> ProtoAttrValueImpl::AddListTensorShape()
 {
     auto array = attr_value_->mutable_array();
     if (array == nullptr) {
@@ -378,7 +381,7 @@ std::shared_ptr<TensorShape> AttrValueImpl::AddListTensorShape()
         return std::shared_ptr<TensorShape>(nullptr);
     }
 
-    TensorShapeImpl* impl = new (std::nothrow) TensorShapeImpl(shape);
+    TensorShapeImpl* impl = new (std::nothrow) ProtoTensorShapeImpl(shape);
     if (impl == nullptr) {
         KERNEL_LOG_ERROR("Create TensorShapeImpl failed.");
         return std::shared_ptr<TensorShape>(nullptr);
@@ -394,7 +397,7 @@ std::shared_ptr<TensorShape> AttrValueImpl::AddListTensorShape()
 /*
  * get tensor shape value of attr.
  */
-std::shared_ptr<TensorShape> AttrValueImpl::GetTensorShape() const
+std::shared_ptr<TensorShape> ProtoAttrValueImpl::GetTensorShape() const
 {
     auto shape = attr_value_->mutable_shape();
     if (shape == nullptr) {
@@ -402,7 +405,7 @@ std::shared_ptr<TensorShape> AttrValueImpl::GetTensorShape() const
         return std::shared_ptr<TensorShape>(nullptr);
     }
 
-    TensorShapeImpl* impl = new (std::nothrow) TensorShapeImpl(shape);
+    TensorShapeImpl* impl = new (std::nothrow) ProtoTensorShapeImpl(shape);
     if (impl == nullptr) {
         KERNEL_LOG_ERROR("Create TensorShapeImpl failed.");
         return std::shared_ptr<TensorShape>(nullptr);
@@ -418,7 +421,7 @@ std::shared_ptr<TensorShape> AttrValueImpl::GetTensorShape() const
 /*
  * get tensor shape list value of attr.
  */
-std::vector<TensorShape> AttrValueImpl::GetListTensorShape() const
+std::vector<TensorShape> ProtoAttrValueImpl::GetListTensorShape() const
 {
     std::vector<TensorShape> ret;
     auto array = attr_value_->mutable_array();
@@ -430,7 +433,7 @@ std::vector<TensorShape> AttrValueImpl::GetListTensorShape() const
             return std::vector<TensorShape>();
         }
 
-        TensorShapeImpl* impl = new (std::nothrow) TensorShapeImpl(shape);
+        TensorShapeImpl* impl = new (std::nothrow) ProtoTensorShapeImpl(shape);
         if (impl == nullptr) {
             KERNEL_LOG_ERROR("Create TensorShapeImpl[%d] failed.", i);
             return std::vector<TensorShape>();
@@ -449,7 +452,7 @@ std::vector<TensorShape> AttrValueImpl::GetListTensorShape() const
 /*
  * get tensor shape list size of attr.
  */
-int32_t AttrValueImpl::ListTensorShapeSize() const
+int32_t ProtoAttrValueImpl::ListTensorShapeSize() const
 {
     auto array = attr_value_->array();
     return array.shape_size();
@@ -458,14 +461,16 @@ int32_t AttrValueImpl::ListTensorShapeSize() const
 /*
  * set tensor value to attr.
  */
-bool AttrValueImpl::SetTensor(const Tensor* tensor)
+bool ProtoAttrValueImpl::SetTensor(const Tensor* tensor)
 {
     KERNEL_CHECK_NULLPTR(tensor, false, "Tensor is null")
     auto tensorPtr = attr_value_->mutable_tensor();
     KERNEL_CHECK_NULLPTR(tensorPtr, false, "Protobuf mutable tensor is nullptr")
     auto impl = CpuKernelUtils::GetImpl(tensor);
     KERNEL_CHECK_NULLPTR(impl, false, "Get impl is nullptr")
-    auto proto = impl->GetProto();
+    auto proto_impl = impl->AsProto();
+    KERNEL_CHECK_NULLPTR(proto_impl, false, "Tensor backend is not protobuf")
+    auto proto = proto_impl->GetProto();
     KERNEL_CHECK_NULLPTR(proto, false, "Get proto is nullptr")
     *tensorPtr = *(proto);
     return true;
@@ -474,7 +479,7 @@ bool AttrValueImpl::SetTensor(const Tensor* tensor)
 /*
  * set tensor list value to attr.
  */
-uint32_t AttrValueImpl::SetListTensor(const std::vector<Tensor*>& list)
+uint32_t ProtoAttrValueImpl::SetListTensor(const std::vector<Tensor*>& list)
 {
     uint32_t ret = 0;
     auto array = attr_value_->mutable_array();
@@ -485,11 +490,12 @@ uint32_t AttrValueImpl::SetListTensor(const std::vector<Tensor*>& list)
             KERNEL_LOG_WARN("Tensor[%zu] is null or protobuf add tensor ret null.", i);
         } else {
             auto impl = CpuKernelUtils::GetImpl(list[i]);
-            if ((impl == nullptr) || (impl->GetProto() == nullptr)) {
+            auto proto_impl = (impl == nullptr) ? nullptr : impl->AsProto();
+            if ((proto_impl == nullptr) || (proto_impl->GetProto() == nullptr)) {
                 KERNEL_LOG_WARN("Get list[%zu] impl or proto is null.", i);
                 continue;
             }
-            *tensorPtr = *(impl->GetProto());
+            *tensorPtr = *(proto_impl->GetProto());
             ret++;
         }
     }
@@ -499,7 +505,7 @@ uint32_t AttrValueImpl::SetListTensor(const std::vector<Tensor*>& list)
 /*
  * attr add tensor value to list.
  */
-std::shared_ptr<Tensor> AttrValueImpl::AddListTensor()
+std::shared_ptr<Tensor> ProtoAttrValueImpl::AddListTensor()
 {
     auto array = attr_value_->mutable_array();
     if (array == nullptr) {
@@ -513,7 +519,7 @@ std::shared_ptr<Tensor> AttrValueImpl::AddListTensor()
         return std::shared_ptr<Tensor>(nullptr);
     }
 
-    TensorImpl* impl = new (std::nothrow) TensorImpl(tensor);
+    TensorImpl* impl = new (std::nothrow) ProtoTensorImpl(tensor);
     if (impl == nullptr) {
         KERNEL_LOG_ERROR("Create TensorImpl failed.");
         return std::shared_ptr<Tensor>(nullptr);
@@ -529,7 +535,7 @@ std::shared_ptr<Tensor> AttrValueImpl::AddListTensor()
 /*
  * get tensor value of attr.
  */
-std::shared_ptr<Tensor> AttrValueImpl::GetTensor() const
+std::shared_ptr<Tensor> ProtoAttrValueImpl::GetTensor() const
 {
     auto tensor = attr_value_->mutable_tensor();
     if (tensor == nullptr) {
@@ -537,7 +543,7 @@ std::shared_ptr<Tensor> AttrValueImpl::GetTensor() const
         return std::shared_ptr<Tensor>(nullptr);
     }
 
-    TensorImpl* impl = new (std::nothrow) TensorImpl(tensor);
+    TensorImpl* impl = new (std::nothrow) ProtoTensorImpl(tensor);
     if (impl == nullptr) {
         KERNEL_LOG_ERROR("Create TensorImpl failed.");
         return std::shared_ptr<Tensor>(nullptr);
@@ -553,7 +559,7 @@ std::shared_ptr<Tensor> AttrValueImpl::GetTensor() const
 /*
  * get tensor list value of attr.
  */
-std::vector<Tensor> AttrValueImpl::GetListTensor() const
+std::vector<Tensor> ProtoAttrValueImpl::GetListTensor() const
 {
     std::vector<Tensor> ret;
     auto array = attr_value_->mutable_array();
@@ -565,7 +571,7 @@ std::vector<Tensor> AttrValueImpl::GetListTensor() const
             return std::vector<Tensor>();
         }
 
-        TensorImpl* impl = new (std::nothrow) TensorImpl(tensor);
+        TensorImpl* impl = new (std::nothrow) ProtoTensorImpl(tensor);
         if (impl == nullptr) {
             KERNEL_LOG_ERROR("Create TensorImpl[%d] failed.", i);
             return std::vector<Tensor>();
@@ -584,7 +590,7 @@ std::vector<Tensor> AttrValueImpl::GetListTensor() const
 /*
  * get tensor list size of attr.
  */
-int32_t AttrValueImpl::ListTensorSize() const
+int32_t ProtoAttrValueImpl::ListTensorSize() const
 {
     auto array = attr_value_->array();
     return array.tensor_size();
@@ -593,5 +599,7 @@ int32_t AttrValueImpl::ListTensorSize() const
 /*
  * get attr proto.
  */
-aicpuops::AttrValue* AttrValueImpl::GetProto() const { return attr_value_.get(); }
+aicpuops::AttrValue* ProtoAttrValueImpl::GetProto() const { return attr_value_.get(); }
+
+ProtoAttrValueImpl* AttrValueImpl::AsProto() { return nullptr; }
 } // namespace aicpu

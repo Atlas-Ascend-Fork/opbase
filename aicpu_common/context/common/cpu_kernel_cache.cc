@@ -11,6 +11,7 @@
 
 #include <cinttypes>
 #include <climits>
+#include "securec.h"
 
 #include "aicpu_engine_struct.h"
 #include "cpu_kernel.h"
@@ -463,22 +464,37 @@ uint32_t CpuKernelCache::ParseExtMsg(AicpuParamHead* param_head, ExtInfoMsg& ext
 uint32_t CpuKernelCache::ParseIoAddr(AicpuParamHead* param_head, std::vector<uint64_t>& io_addrs, char*& nodedef,
                                      uint32_t& nodedef_len) const
 {
+    if (param_head == nullptr) {
+        KERNEL_LOG_ERROR("AiCPU parameter header is null.");
+        return KERNEL_STATUS_PARAM_INVALID;
+    }
+    if (param_head->length < sizeof(AicpuParamHead)) {
+        KERNEL_LOG_ERROR("AiCPU parameter header length[%u] bytes is less than minimum[%zu] bytes.", param_head->length,
+                         sizeof(AicpuParamHead));
+        return KERNEL_STATUS_PARAM_INVALID;
+    }
     auto param_base = reinterpret_cast<char*>(param_head);
     char* extend_param_base = param_base + sizeof(AicpuParamHead);
     uint32_t extend_param_len = param_head->length - sizeof(AicpuParamHead);
 
     if (param_head->ioAddrNum > 0) {
-        uint32_t addr_len = static_cast<uint32_t>(param_head->ioAddrNum * sizeof(uint64_t));
-        if (extend_param_len < addr_len) {
+        if (param_head->ioAddrNum > extend_param_len / sizeof(uint64_t)) {
             KERNEL_LOG_ERROR("Extend param is not enough for io addr, ioAddrNum[%u], "
                              "extend_param_len[%u].",
                              param_head->ioAddrNum, extend_param_len);
             return KERNEL_STATUS_PARAM_INVALID;
         }
+        const uint32_t addr_len = static_cast<uint32_t>(param_head->ioAddrNum * sizeof(uint64_t));
 
-        auto io_addr_base = reinterpret_cast<uint64_t*>(extend_param_base);
         for (uint32_t i = 0; i < param_head->ioAddrNum; ++i) {
-            io_addrs.push_back(io_addr_base[i]);
+            uint64_t address = 0;
+            const auto ret = memcpy_s(&address, sizeof(address), extend_param_base + i * sizeof(address),
+                                      sizeof(address));
+            if (ret != EOK) {
+                KERNEL_LOG_ERROR("Copy IO address[%u] failed, error[%d].", i, ret);
+                return KERNEL_STATUS_PARAM_INVALID;
+            }
+            io_addrs.push_back(address);
         }
         extend_param_base = extend_param_base + addr_len;
         extend_param_len -= addr_len;
@@ -491,8 +507,17 @@ uint32_t CpuKernelCache::ParseIoAddr(AicpuParamHead* param_head, std::vector<uin
         return KERNEL_STATUS_PARAM_INVALID;
     }
 
-    nodedef_len = *reinterpret_cast<uint32_t*>(extend_param_base);
+    const auto ret = memcpy_s(&nodedef_len, sizeof(nodedef_len), extend_param_base, sizeof(nodedef_len));
+    if (ret != EOK) {
+        KERNEL_LOG_ERROR("Copy NodeDef length failed, error[%d].", ret);
+        return KERNEL_STATUS_PARAM_INVALID;
+    }
     extend_param_base += sizeof(uint32_t);
+    extend_param_len -= sizeof(uint32_t);
+    if (nodedef_len > extend_param_len) {
+        KERNEL_LOG_ERROR("Node def length[%u] exceeds remaining parameter length[%u].", nodedef_len, extend_param_len);
+        return KERNEL_STATUS_PARAM_INVALID;
+    }
     nodedef = extend_param_base;
     KERNEL_LOG_INFO("Parse io addr success, io number[%zu], nodedef length[%u].", io_addrs.size(), nodedef_len);
     return KERNEL_STATUS_OK;
@@ -523,20 +548,13 @@ std::shared_ptr<CpuKernelContext> CpuKernelCache::GetCpuKernelContext(std::share
         }
     }
 
-    std::string str_data(nodedef, nodedef_len);
-    nodedef_proto = CpuKernelUtils::CreateNodeDef();
+    nodedef_proto = CpuKernelUtils::CreateNodeDefFromPayload(nodedef, nodedef_len);
     KERNEL_CHECK_NULLPTR(nodedef_proto, std::shared_ptr<CpuKernelContext>(nullptr), "Create node def failed.")
-    if (!nodedef_proto->ParseFromString(str_data)) {
-        return std::shared_ptr<CpuKernelContext>(nullptr);
+    if (!CpuKernelUtils::AddNodeDefIntAttr(nodedef_proto.get(), "wait_type", ext_info_msg->wait_type) ||
+        !CpuKernelUtils::AddNodeDefIntAttr(nodedef_proto.get(), "wait_id", ext_info_msg->wait_id)) {
+        KERNEL_LOG_ERROR("Failed to add wait attributes.");
+        return nullptr;
     }
-
-    auto waitType = CpuKernelUtils::CreateAttrValue();
-    waitType->SetInt(ext_info_msg->wait_type);
-    (void)nodedef_proto->AddAttrs("wait_type", waitType.get());
-
-    auto waitId = CpuKernelUtils::CreateAttrValue();
-    waitId->SetInt(ext_info_msg->wait_id);
-    (void)nodedef_proto->AddAttrs("wait_id", waitId.get());
     KERNEL_LOG_INFO("AddAttrs wait info , waitType[%u] waitId[%u].", ext_info_msg->wait_type, ext_info_msg->wait_id);
 
     DeviceType device_type = DEVICE;
@@ -715,22 +733,15 @@ std::shared_ptr<CpuKernelContext> CpuKernelCache::GetCpuKernelContextWithBlock(s
             return cache->context;
         }
     }
-    std::string str_data(nodedef, nodedef_len);
-    nodedef_proto = CpuKernelUtils::CreateNodeDef();
+    nodedef_proto = CpuKernelUtils::CreateNodeDefFromPayload(nodedef, nodedef_len);
     KERNEL_CHECK_NULLPTR(nodedef_proto, std::shared_ptr<CpuKernelContext>(nullptr),
                          "Create node def with block info failed.")
-    if (!nodedef_proto->ParseFromString(str_data)) {
-        return std::shared_ptr<CpuKernelContext>(nullptr);
-    }
-
     if (blkdim_info->block_num != 1U) {
-        auto block_num = CpuKernelUtils::CreateAttrValue();
-        block_num->SetInt(blkdim_info->block_num);
-        (void)nodedef_proto->AddAttrs("block_num", block_num.get());
-
-        auto blockid = CpuKernelUtils::CreateAttrValue();
-        blockid->SetInt(blkdim_info->block_id);
-        (void)nodedef_proto->AddAttrs("block_id", blockid.get());
+        if (!CpuKernelUtils::AddNodeDefIntAttr(nodedef_proto.get(), "block_num", blkdim_info->block_num) ||
+            !CpuKernelUtils::AddNodeDefIntAttr(nodedef_proto.get(), "block_id", blkdim_info->block_id)) {
+            KERNEL_LOG_ERROR("Failed to add block attributes.");
+            return nullptr;
+        }
         KERNEL_LOG_INFO("AddAttrs block info , block_num[%u] block_id[%u].", blkdim_info->block_num,
                         blkdim_info->block_id);
     }

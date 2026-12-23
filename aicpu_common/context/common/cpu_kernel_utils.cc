@@ -8,6 +8,8 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include "cpu_kernel_utils.h"
+#include "wire/native_backend.h"
+#include "wire/aicpu_param_format.h"
 
 #include "attr_value_impl.h"
 #include "device.h"
@@ -32,7 +34,7 @@ std::shared_ptr<Tensor> CpuKernelUtils::CreateTensor()
     auto proto_ptr = new (std::nothrow) aicpuops::Tensor();
     KERNEL_CHECK_NULLPTR(proto_ptr, std::shared_ptr<Tensor>(nullptr), "New Tensor proto failed.")
 
-    auto wrapper_ptr = new (std::nothrow) TensorImpl(proto_ptr, [](aicpuops::Tensor* p) { delete p; });
+    auto wrapper_ptr = new (std::nothrow) ProtoTensorImpl(proto_ptr, [](aicpuops::Tensor* p) { delete p; });
     if (wrapper_ptr == nullptr) {
         KERNEL_LOG_ERROR("New TensorProto failed");
         delete proto_ptr;
@@ -88,7 +90,7 @@ std::shared_ptr<TensorShape> CpuKernelUtils::CreateTensorShape()
     auto proto_ptr = new (std::nothrow) aicpuops::TensorShape();
     KERNEL_CHECK_NULLPTR(proto_ptr, std::shared_ptr<TensorShape>(nullptr), "New TensorShape proto failed.")
 
-    auto wrapper_ptr = new (std::nothrow) TensorShapeImpl(proto_ptr, [](aicpuops::TensorShape* p) { delete p; });
+    auto wrapper_ptr = new (std::nothrow) ProtoTensorShapeImpl(proto_ptr, [](aicpuops::TensorShape* p) { delete p; });
     if (wrapper_ptr == nullptr) {
         KERNEL_LOG_ERROR("new TensorShapeImpl failed");
         delete proto_ptr;
@@ -129,7 +131,7 @@ std::shared_ptr<AttrValue> CpuKernelUtils::CreateAttrValue()
     auto proto_ptr = new (std::nothrow) aicpuops::AttrValue();
     KERNEL_CHECK_NULLPTR(proto_ptr, std::shared_ptr<AttrValue>(nullptr), "New AttrValue proto failed.")
 
-    auto wrapper_ptr = new (std::nothrow) AttrValueImpl(proto_ptr, [](aicpuops::AttrValue* p) { delete p; });
+    auto wrapper_ptr = new (std::nothrow) ProtoAttrValueImpl(proto_ptr, [](aicpuops::AttrValue* p) { delete p; });
     if (wrapper_ptr == nullptr) {
         KERNEL_LOG_ERROR("new AttrValueImpl failed");
         delete proto_ptr;
@@ -167,7 +169,7 @@ std::shared_ptr<NodeDef> CpuKernelUtils::CreateNodeDef()
     auto proto_ptr = new (std::nothrow) aicpuops::NodeDef();
     KERNEL_CHECK_NULLPTR(proto_ptr, std::shared_ptr<NodeDef>(nullptr), "New NodeDef proto failed.")
 
-    auto wrapper_ptr = new (std::nothrow) NodeDefImpl(proto_ptr, [](aicpuops::NodeDef* p) { delete p; });
+    auto wrapper_ptr = new (std::nothrow) ProtoNodeDefImpl(proto_ptr, [](aicpuops::NodeDef* p) { delete p; });
     if (wrapper_ptr == nullptr) {
         KERNEL_LOG_ERROR("new NodeDefImpl failed");
         delete proto_ptr;
@@ -182,6 +184,46 @@ std::shared_ptr<NodeDef> CpuKernelUtils::CreateNodeDef()
     }
 
     return std::shared_ptr<NodeDef>(class_ptr);
+}
+
+std::shared_ptr<NodeDef> CpuKernelUtils::CreateNodeDef(NodeDefImpl* impl)
+{
+    if (impl == nullptr) {
+        return nullptr;
+    }
+    auto* node = new (std::nothrow) NodeDef(impl);
+    if (node == nullptr) {
+        delete impl;
+        return nullptr;
+    }
+    return std::shared_ptr<NodeDef>(node);
+}
+
+std::shared_ptr<NodeDef> CpuKernelUtils::CreateNodeDefFromPayload(const char* data, uint32_t size)
+{
+    if (data == nullptr) {
+        return nullptr;
+    }
+    const auto* bytes = reinterpret_cast<const uint8_t*>(data);
+    if (ge::IsAicpuTlvPayload(bytes, size, ge::kAicpuNodeDefWireMagic)) {
+        KERNEL_LOG_INFO("Decoding AiCPU NodeDef as TLV, payload_len[%u].", size);
+        return CreateTlvNodeDef(bytes, size);
+    }
+
+    KERNEL_LOG_INFO("Decoding AiCPU NodeDef as PB, payload_len[%u].", size);
+    auto node = CreateNodeDef();
+    if (node == nullptr || !node->ParseFromString(std::string(data, size))) {
+        return nullptr;
+    }
+    return node;
+}
+
+bool CpuKernelUtils::AddNodeDefIntAttr(NodeDef* node, const std::string& name, int64_t value)
+{
+    if (node == nullptr || node->impl_ == nullptr) {
+        return false;
+    }
+    return node->impl_->HasAttr(name) || node->impl_->AddIntAttr(name, value);
 }
 
 /*

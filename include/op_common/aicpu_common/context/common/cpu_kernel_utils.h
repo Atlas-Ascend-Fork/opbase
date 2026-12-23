@@ -89,6 +89,9 @@ public:
      * @return std::shared_ptr<NodeDef>: node def ptr
      */
     static std::shared_ptr<NodeDef> CreateNodeDef();
+    static std::shared_ptr<NodeDef> CreateNodeDef(NodeDefImpl* impl);
+    static std::shared_ptr<NodeDef> CreateNodeDefFromPayload(const char* data, uint32_t size);
+    static bool AddNodeDefIntAttr(NodeDef* node, const std::string& name, int64_t value);
 
     /*
      * ParallelFor shards the "total" units of work.

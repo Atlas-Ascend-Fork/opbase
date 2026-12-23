@@ -4,7 +4,7 @@
  * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
  * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include "node_def_impl.h"
@@ -16,10 +16,24 @@
 #include "tensor_impl.h"
 
 namespace aicpu {
+bool ProtoNodeDefImpl::HasAttr(const std::string& name) const
+{
+    return nodedef_->attrs().find(name) != nodedef_->attrs().end();
+}
+
+bool NodeDefImpl::AddIntAttr(const std::string& name, int64_t value)
+{
+    auto attr = CpuKernelUtils::CreateAttrValue();
+    if (attr == nullptr) {
+        return false;
+    }
+    attr->SetInt(value);
+    return AddAttrs(name, attr.get());
+}
 /*
  * parse parameter from string.
  */
-bool NodeDefImpl::ParseFromString(const std::string& str)
+bool ProtoNodeDefImpl::ParseFromString(const std::string& str)
 {
     if (!nodedef_->ParseFromString(str)) {
         KERNEL_LOG_ERROR("ParseFromString failed");
@@ -32,7 +46,7 @@ bool NodeDefImpl::ParseFromString(const std::string& str)
 /*
  * serialize string to node def.
  */
-bool NodeDefImpl::SerializeToString(std::string& str) const
+bool ProtoNodeDefImpl::SerializeToString(std::string& str) const
 {
     if (!nodedef_->SerializeToString(&str)) {
         KERNEL_LOG_ERROR("SerializeToString failed");
@@ -45,17 +59,17 @@ bool NodeDefImpl::SerializeToString(std::string& str) const
 /*
  * set op type to node def.
  */
-void NodeDefImpl::SetOpType(const std::string& op) { nodedef_->set_op(op); }
+void ProtoNodeDefImpl::SetOpType(const std::string& op) { nodedef_->set_op(op); }
 
 /*
  * get op type of node def.
  */
-std::string NodeDefImpl::GetOpType() const { return nodedef_->op(); }
+std::string ProtoNodeDefImpl::GetOpType() const { return nodedef_->op(); }
 
 /*
  * add input tensor to node def.
  */
-std::shared_ptr<Tensor> NodeDefImpl::AddInputs()
+std::shared_ptr<Tensor> ProtoNodeDefImpl::AddInputs()
 {
     auto tensor = nodedef_->add_inputs();
     if (tensor == nullptr) {
@@ -63,7 +77,7 @@ std::shared_ptr<Tensor> NodeDefImpl::AddInputs()
         return std::shared_ptr<Tensor>(nullptr);
     }
 
-    TensorImpl* impl = new (std::nothrow) TensorImpl(tensor);
+    TensorImpl* impl = new (std::nothrow) ProtoTensorImpl(tensor);
     if (impl == nullptr) {
         KERNEL_LOG_ERROR("Create TensorImpl failed.");
         return std::shared_ptr<Tensor>(nullptr);
@@ -79,7 +93,7 @@ std::shared_ptr<Tensor> NodeDefImpl::AddInputs()
 /*
  * add output tensor to node def.
  */
-std::shared_ptr<Tensor> NodeDefImpl::AddOutputs()
+std::shared_ptr<Tensor> ProtoNodeDefImpl::AddOutputs()
 {
     auto tensor = nodedef_->add_outputs();
     if (tensor == nullptr) {
@@ -87,7 +101,7 @@ std::shared_ptr<Tensor> NodeDefImpl::AddOutputs()
         return std::shared_ptr<Tensor>(nullptr);
     }
 
-    TensorImpl* impl = new (std::nothrow) TensorImpl(tensor);
+    TensorImpl* impl = new (std::nothrow) ProtoTensorImpl(tensor);
     if (impl == nullptr) {
         KERNEL_LOG_ERROR("Create TensorImpl failed.");
         return std::shared_ptr<Tensor>(nullptr);
@@ -103,7 +117,7 @@ std::shared_ptr<Tensor> NodeDefImpl::AddOutputs()
 /*
  * add attr to node def.
  */
-bool NodeDefImpl::AddAttrs(const std::string& name, const AttrValue* attr)
+bool ProtoNodeDefImpl::AddAttrs(const std::string& name, const AttrValue* attr)
 {
     if (attr == nullptr) {
         KERNEL_LOG_ERROR("Attr is null.");
@@ -113,10 +127,11 @@ bool NodeDefImpl::AddAttrs(const std::string& name, const AttrValue* attr)
     auto attrs = nodedef_->mutable_attrs();
     KERNEL_CHECK_NULLPTR(attrs, false, "Protobuf mutable attrs is null")
     auto impl = CpuKernelUtils::GetImpl(attr);
-    KERNEL_CHECK_NULLPTR(impl, false, "Attr value impl is null.")
-    const auto* proto = impl->GetProto();
-    KERNEL_CHECK_NULLPTR(proto, false, "Attr value proto is null.")
-    auto pair = attrs->insert(google::protobuf::Map<std::string, aicpuops::AttrValue>::value_type(name, *proto));
+    KERNEL_CHECK_NULLPTR(impl, false, "Get impl is null")
+    auto proto_impl = impl->AsProto();
+    KERNEL_CHECK_NULLPTR(proto_impl, false, "Attr value backend is not protobuf")
+    auto pair = attrs->insert(
+        google::protobuf::Map<std::string, aicpuops::AttrValue>::value_type(name, *(proto_impl->GetProto())));
     if (!pair.second) {
         KERNEL_LOG_ERROR("Nodedef insert attr %s to nodeDef failed.", name.c_str());
         return false;
@@ -127,17 +142,17 @@ bool NodeDefImpl::AddAttrs(const std::string& name, const AttrValue* attr)
 /*
  * get input tensor size of node def.
  */
-int32_t NodeDefImpl::InputsSize() const { return nodedef_->inputs_size(); }
+int32_t ProtoNodeDefImpl::InputsSize() const { return nodedef_->inputs_size(); }
 
 /*
  * get output tensor size of node def.
  */
-int32_t NodeDefImpl::OutputsSize() const { return nodedef_->outputs_size(); }
+int32_t ProtoNodeDefImpl::OutputsSize() const { return nodedef_->outputs_size(); }
 
 /*
  * get input tensor of node def.
  */
-std::shared_ptr<Tensor> NodeDefImpl::MutableInputs(int32_t index) const
+std::shared_ptr<Tensor> ProtoNodeDefImpl::MutableInputs(int32_t index) const
 {
     if ((index >= InputsSize()) || (index < 0)) {
         KERNEL_LOG_ERROR("Index[%d] should be less than input tensors size[%d] and not less than "
@@ -152,7 +167,7 @@ std::shared_ptr<Tensor> NodeDefImpl::MutableInputs(int32_t index) const
         return std::shared_ptr<Tensor>(nullptr);
     }
 
-    TensorImpl* impl = new (std::nothrow) TensorImpl(tensor);
+    TensorImpl* impl = new (std::nothrow) ProtoTensorImpl(tensor);
     if (impl == nullptr) {
         KERNEL_LOG_ERROR("Create TensorImpl failed.");
         return std::shared_ptr<Tensor>(nullptr);
@@ -168,7 +183,7 @@ std::shared_ptr<Tensor> NodeDefImpl::MutableInputs(int32_t index) const
 /*
  * get output tensor of node def.
  */
-std::shared_ptr<Tensor> NodeDefImpl::MutableOutputs(int32_t index) const
+std::shared_ptr<Tensor> ProtoNodeDefImpl::MutableOutputs(int32_t index) const
 {
     if ((index >= OutputsSize()) || (index < 0)) {
         KERNEL_LOG_ERROR("Index[%d] should be less than output tensors size[%d] and not less than "
@@ -183,7 +198,7 @@ std::shared_ptr<Tensor> NodeDefImpl::MutableOutputs(int32_t index) const
         return std::shared_ptr<Tensor>(nullptr);
     }
 
-    TensorImpl* impl = new (std::nothrow) TensorImpl(tensor);
+    TensorImpl* impl = new (std::nothrow) ProtoTensorImpl(tensor);
     if (impl == nullptr) {
         KERNEL_LOG_ERROR("Create TensorImpl failed.");
         return std::shared_ptr<Tensor>(nullptr);
@@ -199,7 +214,7 @@ std::shared_ptr<Tensor> NodeDefImpl::MutableOutputs(int32_t index) const
 /*
  * get attr of node def.
  */
-std::unordered_map<std::string, std::shared_ptr<AttrValue>> NodeDefImpl::Attrs() const
+std::unordered_map<std::string, std::shared_ptr<AttrValue>> ProtoNodeDefImpl::Attrs() const
 {
     std::unordered_map<std::string, std::shared_ptr<AttrValue>> ret;
     auto attrs_map = nodedef_->mutable_attrs();
@@ -207,7 +222,7 @@ std::unordered_map<std::string, std::shared_ptr<AttrValue>> NodeDefImpl::Attrs()
 
     for (auto it = attrs_map->begin(); it != attrs_map->end(); ++it) {
         aicpuops::AttrValue* attr = &(it->second);
-        AttrValueImpl* impl = new (std::nothrow) AttrValueImpl(attr);
+        AttrValueImpl* impl = new (std::nothrow) ProtoAttrValueImpl(attr);
         if (impl == nullptr) {
             KERNEL_LOG_WARN("Create AttrValueImpl failed.");
         }
@@ -222,4 +237,6 @@ std::unordered_map<std::string, std::shared_ptr<AttrValue>> NodeDefImpl::Attrs()
 
     return ret;
 }
+
+aicpuops::NodeDef* ProtoNodeDefImpl::GetProto() const { return nodedef_.get(); }
 } // namespace aicpu

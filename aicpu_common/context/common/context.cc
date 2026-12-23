@@ -80,7 +80,7 @@ uint32_t CpuKernelContext::Init(void* nodeDef)
         aicpuops::Tensor* aicpuops_input = node_def->mutable_inputs(i);
         KERNEL_CHECK_NULLPTR(aicpuops_input, KERNEL_STATUS_PARAM_INVALID,
                              "Protobuf node def mutable inputs[%d] tensor is nullptr.", i)
-        TensorImpl* impl_input = new (std::nothrow) TensorImpl(aicpuops_input);
+        TensorImpl* impl_input = new (std::nothrow) ProtoTensorImpl(aicpuops_input);
         KERNEL_CHECK_NULLPTR(impl_input, KERNEL_STATUS_PARAM_INVALID, "Create TensorImpl failed.")
         auto input = CpuKernelUtils::CreateTensor(impl_input);
         if (input == nullptr) {
@@ -95,7 +95,7 @@ uint32_t CpuKernelContext::Init(void* nodeDef)
         aicpuops::Tensor* aicpuops_output = node_def->mutable_outputs(i);
         KERNEL_CHECK_NULLPTR(aicpuops_output, KERNEL_STATUS_PARAM_INVALID,
                              "Protobuf node def mutable outputs[%d] tensor is nullptr.", i)
-        TensorImpl* impl_output = new (std::nothrow) TensorImpl(aicpuops_output);
+        TensorImpl* impl_output = new (std::nothrow) ProtoTensorImpl(aicpuops_output);
         KERNEL_CHECK_NULLPTR(impl_output, KERNEL_STATUS_PARAM_INVALID, "Create TensorImpl failed.")
         auto output = CpuKernelUtils::CreateTensor(impl_output);
         if (output == nullptr) {
@@ -110,7 +110,7 @@ uint32_t CpuKernelContext::Init(void* nodeDef)
     KERNEL_CHECK_NULLPTR(attr_map, KERNEL_STATUS_PARAM_INVALID, "Protobuf mutable attrs is null")
     for (auto iter = attr_map->begin(); iter != attr_map->end(); ++iter) {
         aicpuops::AttrValue* attr = &(iter->second);
-        AttrValueImpl* impl = new (std::nothrow) AttrValueImpl(attr);
+        AttrValueImpl* impl = new (std::nothrow) ProtoAttrValueImpl(attr);
         KERNEL_CHECK_NULLPTR(impl, KERNEL_STATUS_PARAM_INVALID, "Create AttrValueImpl failed.")
         auto attr_value = CpuKernelUtils::CreateAttrValue(impl);
         if (attr_value == nullptr) {
