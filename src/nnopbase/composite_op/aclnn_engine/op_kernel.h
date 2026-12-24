@@ -656,8 +656,9 @@ public:
                 }
 
                 auto ws = PtrCastTo<gert::TypedContinuousVector<size_t>>(res->workspaceSize_);
-                OP_LOGD("Tiling Key: %lu, len: %lu, numBlocks: %ld, Workspace Num: %zu.", *(res->tilingKey_),
-                        res->tilingData_->data_size_, *(res->numBlocks_), ws->GetSize());
+                OP_LOGD("Tiling Key: %lu, len: %lu, numBlocks: %ld, Workspace Num: %zu, AtomicCleanFlag: %d.",
+                        *(res->tilingKey_), res->tilingData_->data_size_, *(res->numBlocks_), ws->GetSize(),
+                        *(res->atomicCleanFlag_));
 #ifdef DEBUG
                 for (size_t i = 0; i < ws->GetSize(); i++) {
                     OP_LOGD("Workspace [%zu] size: %zu", i, (ws->GetData())[i]);
@@ -676,7 +677,7 @@ public:
             CHECK_COND(res != nullptr, ACLNN_ERR_INNER_NULLPTR, "Get static tiling context output failed.");
         }
 
-        if (!memSetValue_.empty()) {
+        if (IsMemsetNeeded(!memSetValue_.empty(), binType_ == BinType::DYNAMIC_BIN, *(res->atomicCleanFlag_))) {
             CHECK_RET_CODE(MemsetOutputTensor(stream, args), "Memset Output Tensor failed");
         }
         OP_LOGW("Core type: %s.", coreType_.c_str());
@@ -829,22 +830,10 @@ public:
     aclnnStatus MemsetOutputTensor([[maybe_unused]] aclrtStream stream, OpArgContext* args)
     {
         OpKernelBin* memsetBin = nullptr;
-#if defined(NNOPBASE_UT) || defined(NNOPBASE_ST)
-        NpuArch npuArch = GetCurrentPlatformInfo().GetCurNpuArch();
-#else
-        static NpuArch npuArch = GetCurrentPlatformInfo().GetCurNpuArch();
-#endif
-        // 910b及后续新增芯片默认不需要对齐，仅以下芯片的MemSet算子的输入tensor需要按block对齐：
-        // ascend910(DAV_1001)、ascend310p(DAV_2002)、ascend310b(DAV_3002)、ascend610lite(DAV_3102)。
-        bool needAlign = (npuArch == Ops::Base::DAV_1001 || npuArch == Ops::Base::DAV_2002 ||
-                          npuArch == Ops::Base::DAV_3002 || npuArch == Ops::Base::DAV_3102);
-        // 原有tbe实现的MemSet算子仅保留在以下芯片：ascend910(DAV_1001)、ascend310p(DAV_2002)、
-        // ascend910b/ascend910_93(DAV_2201)、ascend310b(DAV_3002)、ascend610lite(DAV_3102)。
-        // 950及后续新增芯片（含kirinx90/kirin9030）使用ascendc版。
-        bool isLegacyMemsetArch = (npuArch == Ops::Base::DAV_1001 || npuArch == Ops::Base::DAV_2002 ||
-                                   npuArch == Ops::Base::DAV_2201 || npuArch == Ops::Base::DAV_3002 ||
-                                   npuArch == Ops::Base::DAV_3102);
-        MemsetVersion memsetVersion = isLegacyMemsetArch ? MemsetVersion::MEMSET_V1 : MemsetVersion::MEMSET_V1_ASCENDC;
+        NpuArch npuArch = GetCurNpuArchForMemset();
+        bool needAlign = IsMemsetNeedAlign(npuArch);
+        MemsetVersion memsetVersion = IsLegacyMemsetArch(npuArch) ? MemsetVersion::MEMSET_V1 :
+                                                                    MemsetVersion::MEMSET_V1_ASCENDC;
         CHECK_RET_CODE(SelectMemsetOpBin(memsetVersion, memSetValue_.size(), memsetBin), "Select MemSet op failed");
 
         // for multi thread

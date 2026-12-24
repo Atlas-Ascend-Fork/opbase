@@ -16,6 +16,7 @@
 #include "opdev/op_dfx.h"
 #include "opdev/common_types.h"
 #include "opdev/op_arg_def.h"
+#include "platform/soc_spec.h"
 #include "memset_ctx_holder.h"
 
 namespace op {
@@ -27,6 +28,16 @@ enum class MemsetVersion : uint8_t { MEMSET_V1 = 0, MEMSET_V1_ASCENDC, MEMSET_V2
 
 const std::string MEMSET_V1_NAME = "MemSet";
 const std::string MEMSET_V2_NAME = "MemSetV2";
+
+NpuArch GetCurNpuArchForMemset();
+
+bool IsLegacyMemsetArch(NpuArch npuArch);
+
+bool IsMemsetNeedAlign(NpuArch npuArch);
+
+// hasInitValue：算子原型是否声明InitValue；isDynamicBin：是否动态shape kernel；
+// atomicCleanFlag：tiling输出的清零标志，仅动态shape kernel且使用AscendC版MemSet时生效
+bool IsMemsetNeeded(bool hasInitValue, bool isDynamicBin, bool atomicCleanFlag);
 
 class MemsetV2ArgContext {
 public:

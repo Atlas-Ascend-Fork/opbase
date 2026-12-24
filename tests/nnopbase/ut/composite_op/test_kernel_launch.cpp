@@ -12,6 +12,8 @@
 #include <iostream>
 #include <memory>
 #include <stdlib.h>
+#include <string>
+#include <thread>
 
 #include "gtest/gtest.h"
 #include "gtest/gtest_prod.h"
@@ -726,6 +728,103 @@ TEST_F(KernelLaunchUT, SetMemSetFlagFromJsonTest)
     for (size_t i = 0; i < binNum; i++) {
         delete bins[i];
     }
+}
+
+// ---- IsMemsetNeeded：MemSet 下发判断 ----
+
+// npuArch 在线程内首次调用 GetCurrentPlatformInfo 时定型并缓存，主线程已定型为 DAV_RESV，
+// 因此每个依赖具体架构的场景必须在新线程中执行，由该线程首次定型时读取 ASCEND_NPU_ARCH。
+// 环境变量为进程级，设置前必须先 join 上一个场景的线程，用例结束前清理，避免污染后续用例。
+class NpuArchEnvGuard {
+public:
+    explicit NpuArchEnvGuard(const char* npuArch)
+    {
+        if (npuArch == nullptr) {
+            unsetenv("ASCEND_NPU_ARCH");
+        } else {
+            setenv("ASCEND_NPU_ARCH", npuArch, 1);
+        }
+    }
+    ~NpuArchEnvGuard() { unsetenv("ASCEND_NPU_ARCH"); }
+};
+
+// 在指定架构的新线程中执行断言并返回结果，避免架构相关的 EXPECT_* 跨线程误报
+static bool CheckMemsetNeededUnderArch(const char* npuArch, bool hasInitValue, bool isDynamicBin, bool atomicCleanFlag,
+                                       bool expected)
+{
+    NpuArchEnvGuard envGuard(npuArch);
+    bool actual = !expected;
+    std::thread worker([&actual, hasInitValue, isDynamicBin, atomicCleanFlag]() {
+        actual = op::internal::IsMemsetNeeded(hasInitValue, isDynamicBin, atomicCleanFlag);
+    });
+    worker.join();
+    return actual == expected;
+}
+
+// 原型未声明 InitValue 的算子没有清零需求，与 kernel 类型和 tiling 标志无关
+TEST_F(KernelLaunchUT, IsMemsetNeededWithoutInitValueReturnsFalse)
+{
+    EXPECT_TRUE(CheckMemsetNeededUnderArch(nullptr, false, true, true, false));
+    EXPECT_TRUE(CheckMemsetNeededUnderArch(nullptr, false, true, false, false));
+    EXPECT_TRUE(CheckMemsetNeededUnderArch(nullptr, false, false, true, false));
+}
+
+// 静态 shape kernel 不经过 tiling，声明 InitValue 即需清零，不读取 atomicCleanFlag
+TEST_F(KernelLaunchUT, IsMemsetNeededStaticKernelIgnoresAtomicCleanFlag)
+{
+    // 950 等使用 AscendC 版 MemSet 的架构，静态 kernel 同样不校验该标志
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("3510", true, false, false, true));
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("3510", true, false, true, true));
+    // TBE 版 MemSet 的 910b
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("2201", true, false, false, true));
+}
+
+// 动态 shape kernel + AscendC 版 MemSet（950/960DT/960PR）：由 tiling 的 atomicCleanFlag 决定是否清零
+TEST_F(KernelLaunchUT, IsMemsetNeededDynamicKernelFollowsAtomicCleanFlagOnAscendcArch)
+{
+    // 910b(DAV_2201) 是 TBE 与 AscendC 的分界，TBE 集合不含 950 及后续架构
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("3510", true, true, false, false));
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("3510", true, true, true, true));
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("9201", true, true, false, false));
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("9201", true, true, true, true));
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("9202", true, true, false, false));
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("9202", true, true, true, true));
+}
+
+// 动态 shape kernel + TBE 版 MemSet（910b/310p/310b/910/610lite）：维持原行为，不校验 atomicCleanFlag
+TEST_F(KernelLaunchUT, IsMemsetNeededDynamicKernelIgnoresAtomicCleanFlagOnTbeArch)
+{
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("2201", true, true, false, true));
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("2201", true, true, true, true));
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("2002", true, true, false, true));
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("3002", true, true, false, true));
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("1001", true, true, false, true));
+    EXPECT_TRUE(CheckMemsetNeededUnderArch("3102", true, true, false, true));
+}
+
+// ---- 架构归类 ----
+
+TEST_F(KernelLaunchUT, MemsetArchClassification)
+{
+    // TBE 版 MemSet 的芯片集合
+    EXPECT_TRUE(op::internal::IsLegacyMemsetArch(Ops::Base::DAV_1001));
+    EXPECT_TRUE(op::internal::IsLegacyMemsetArch(Ops::Base::DAV_2002));
+    EXPECT_TRUE(op::internal::IsLegacyMemsetArch(Ops::Base::DAV_2201));
+    EXPECT_TRUE(op::internal::IsLegacyMemsetArch(Ops::Base::DAV_3002));
+    EXPECT_TRUE(op::internal::IsLegacyMemsetArch(Ops::Base::DAV_3102));
+    // 950 及后续芯片使用 AscendC 版
+    EXPECT_FALSE(op::internal::IsLegacyMemsetArch(Ops::Base::DAV_3510));
+    EXPECT_FALSE(op::internal::IsLegacyMemsetArch(Ops::Base::DAV_9201));
+    EXPECT_FALSE(op::internal::IsLegacyMemsetArch(Ops::Base::DAV_9202));
+    EXPECT_FALSE(op::internal::IsLegacyMemsetArch(Ops::Base::DAV_5162));
+
+    // MemSet 输入需按 block 对齐的芯片集合：比 TBE 集合少 910b(DAV_2201)
+    EXPECT_TRUE(op::internal::IsMemsetNeedAlign(Ops::Base::DAV_1001));
+    EXPECT_TRUE(op::internal::IsMemsetNeedAlign(Ops::Base::DAV_2002));
+    EXPECT_TRUE(op::internal::IsMemsetNeedAlign(Ops::Base::DAV_3002));
+    EXPECT_TRUE(op::internal::IsMemsetNeedAlign(Ops::Base::DAV_3102));
+    EXPECT_FALSE(op::internal::IsMemsetNeedAlign(Ops::Base::DAV_2201));
+    EXPECT_FALSE(op::internal::IsMemsetNeedAlign(Ops::Base::DAV_3510));
 }
 
 TEST_F(KernelLaunchUT, RtsArgTest)

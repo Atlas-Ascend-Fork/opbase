@@ -14,6 +14,8 @@
 #include "opdev/op_dfx.h"
 #include "opdev/op_log.h"
 #include "opdev/op_executor.h"
+#include "opdev/platform.h"
+#include "op_common/op_host/util/op_const_def.h"
 #include "kernel_arg.h"
 #include "../../common/inc/kernel_mgr.h"
 #include "memset_ctx_holder.h"
@@ -131,6 +133,52 @@ static inline uint32_t GetMemsetOpId(MemsetVersion memsetVersion)
         return OpTypeDict::ToOpType(MEMSET_V2_NAME);
     }
     return OpTypeDict::ToOpType(MEMSET_V1_NAME);
+}
+
+// 进程内芯片架构不变，生产环境首次获取后缓存。GetCurrentPlatformInfo每次都会调用aclrtGetDevice，
+// 该缓存不可去掉，否则每次MemSet判断都会多一次runtime调用；UT/ST每次重读，便于用例切换架构
+NpuArch GetCurNpuArchForMemset()
+{
+#if defined(NNOPBASE_UT) || defined(NNOPBASE_ST)
+    return GetCurrentPlatformInfo().GetCurNpuArch();
+#else
+    static NpuArch npuArch = GetCurrentPlatformInfo().GetCurNpuArch();
+    return npuArch;
+#endif
+}
+
+// 原有tbe实现的MemSet算子仅保留在以下芯片：ascend910(DAV_1001)、ascend310p(DAV_2002)、
+// ascend910b/ascend910_93(DAV_2201)、ascend310b(DAV_3002)、ascend610lite(DAV_3102)。
+// 950及后续新增芯片（含kirinx90/kirin9030）使用ascendc版。
+bool IsLegacyMemsetArch(NpuArch npuArch)
+{
+    return npuArch == Ops::Base::DAV_1001 || npuArch == Ops::Base::DAV_2002 || npuArch == Ops::Base::DAV_2201 ||
+           npuArch == Ops::Base::DAV_3002 || npuArch == Ops::Base::DAV_3102;
+}
+
+// 910b及后续新增芯片默认不需要对齐，仅以下芯片的MemSet算子的输入tensor需要按block对齐：
+// ascend910(DAV_1001)、ascend310p(DAV_2002)、ascend310b(DAV_3002)、ascend610lite(DAV_3102)。
+bool IsMemsetNeedAlign(NpuArch npuArch)
+{
+    return npuArch == Ops::Base::DAV_1001 || npuArch == Ops::Base::DAV_2002 || npuArch == Ops::Base::DAV_3002 ||
+           npuArch == Ops::Base::DAV_3102;
+}
+
+bool IsMemsetNeeded(bool hasInitValue, bool isDynamicBin, bool atomicCleanFlag)
+{
+    if (!hasInitValue) {
+        return false;
+    }
+    // MemSet下发规则：静态shape kernel与TBE版MemSet(910b等)有InitValue即下发；仅动态shape kernel使用
+    // AscendC版MemSet(950及后续)时由tiling的atomicCleanFlag_决定。静态路径该值预置为true，不可改动
+    if (!isDynamicBin) {
+        return true;
+    }
+    NpuArch npuArch = GetCurNpuArchForMemset();
+    if (IsLegacyMemsetArch(npuArch)) {
+        return true;
+    }
+    return atomicCleanFlag;
 }
 
 aclnnStatus SelectMemsetOpBin(MemsetVersion memsetVersion, size_t inputNum, OpKernelBin*& opBin)
