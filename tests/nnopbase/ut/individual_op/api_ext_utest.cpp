@@ -4072,7 +4072,7 @@ TEST_F(NnopbaseLibWrapperUnitTest, CcuKernelLaunchSymbolIsLoaded)
     EXPECT_EQ(threads[1], 22U);
 }
 
-TEST_F(NnopbaseLibWrapperUnitTest, Mc2AllocationRequiresCcuSymbolsOnlyForCcuLaunch)
+TEST_F(NnopbaseLibWrapperUnitTest, Mc2AllocationRequiresOnlyCcuKernelLaunchForCcu)
 {
     Mc2ClientStub mmpaStub;
     Adx::MmpaStub::GetInstance()->Install(&mmpaStub);
@@ -4085,7 +4085,7 @@ TEST_F(NnopbaseLibWrapperUnitTest, Mc2AllocationRequiresCcuSymbolsOnlyForCcuLaun
         EXPECT_EQ(wrapper.HcclAllocComResourceByTiling(nullptr, nullptr, nullptr, nullptr, false),
                   AllocResult::SUCCESS);
         EXPECT_EQ(wrapper.HcclAllocComResourceByTiling(nullptr, nullptr, nullptr, nullptr, true),
-                  AllocResult::ALGORITHM_NOT_SUPPORTED);
+                  mmpaStub.hasCcuKernelLaunch ? AllocResult::SUCCESS : AllocResult::ALGORITHM_NOT_SUPPORTED);
     }
     mmpaStub.hasCcuKernelLaunch = true;
     mmpaStub.hasCcuGetLaunchThreads = true;

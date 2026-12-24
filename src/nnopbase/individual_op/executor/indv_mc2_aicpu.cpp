@@ -142,6 +142,7 @@ aclnnStatus NnopbaseSetAicpuStreamsNoBlocking(const std::vector<aclrtStream>&) {
 
 aclnnStatus NnopbaseGetHcomResource(NnopbaseExecutor* executor, aclrtStream const stream)
 {
+    executor->mc2.fallback = false;
     executor->mc2.contextAddrs.clear();
     executor->mc2.aicpuStreams.clear();
     executor->mc2.aicpuThreads.clear();
@@ -454,8 +455,12 @@ aclnnStatus NnopbaseCcuKernelLaunch(NnopbaseExecutor* const executor, rtStream_t
     NNOPBASE_ASSERT_NOTNULL_RETVAL(executor->mc2.commHandles[0]);
     NNOPBASE_ASSERT_NOTNULL_RETVAL(executor->mc2.contextAddrs[0]);
 
-    NNOPBASE_ASSERT_OK_RETVAL(nnopbase::IndvHcclWrapper::GetInstance().HcclSyncCcuStreams(
-        executor->mc2.commHandles[0], executor->mc2.contextAddrs[0], stream));
+    const auto state = op::internal::CheckVersion(
+        "ccu_stream_sync", {op::internal::AscDevkitAtLeast(NNOPBASE_CCU_STREAM_SYNC_MIN_ASC_DEVKIT_VERSION)});
+    if (state == op::internal::FeatureState::SUPPORTED) {
+        NNOPBASE_ASSERT_OK_RETVAL(nnopbase::IndvHcclWrapper::GetInstance().HcclSyncCcuStreams(
+            executor->mc2.commHandles[0], executor->mc2.contextAddrs[0], stream));
+    }
 
     NNOPBASE_ASSERT_OK_RETVAL(nnopbase::IndvMc2ClientWrapper::GetInstance().CcuKernelLaunch(
         executor->mc2.commHandles[0], executor->mc2.contextAddrs[0]));
