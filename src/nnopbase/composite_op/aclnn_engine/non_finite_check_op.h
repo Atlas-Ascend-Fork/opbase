@@ -121,12 +121,8 @@ public:
                 res = OpRunContextMgr::GetCachedTilingRes(*tilingCache);
             } else {
                 OpArgList dummyArgList;
-                res = OpRunContextMgr::Tiling(
-                    opType_,
-                    tilingParseCtxHolder_[ThreadCoreNum(GetThreadLocalContext().opConfigInfo_.aicNum_,
-                                                        GetThreadLocalContext().opConfigInfo_.aivNum_)]
-                        .get(),
-                    tilingInputArgList, *nonFiniteCheckOpArgs->GetOpArg(op::OP_OUTPUT_ARG), dummyArgList);
+                res = OpRunContextMgr::Tiling(opType_, GetTilingParseCtxHolder(), tilingInputArgList,
+                                              *nonFiniteCheckOpArgs->GetOpArg(op::OP_OUTPUT_ARG), dummyArgList);
             }
             OP_CHECK(res != nullptr, OP_LOGW("Tiling Failed."), return ACLNN_ERR_INNER_NULLPTR);
         }
