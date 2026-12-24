@@ -67,6 +67,18 @@ TEST_F(VersionGateTest, ResetVersionQueryCacheRequeriesChangedVersion)
     EXPECT_EQ(CheckVersion("ut_metadef_after_second_reset", {MetaDefAtLeast(1)}), FeatureState::RUNTIME_UNSUPPORTED);
 }
 
+TEST_F(VersionGateTest, CcuStreamSyncRequiresAscDevkit93IndependentlyOfHcomm)
+{
+    constexpr auto gate = AscDevkitAtLeast(NNOPBASE_CCU_STREAM_SYNC_MIN_ASC_DEVKIT_VERSION);
+    g_aclsysVersionNum = MOCK_CANN_VERSION_9_3_0;
+    EXPECT_EQ(CheckVersion("ut_hcomm", {HcommAtLeast(MOCK_CANN_VERSION_9_3_0)}), FeatureState::SUPPORTED);
+    g_aclsysVersionNum = MOCK_CANN_VERSION_9_2_0;
+    EXPECT_EQ(CheckVersion("ccu_stream_sync", {gate}), FeatureState::RUNTIME_UNSUPPORTED);
+    ResetVersionQueryCacheForTest();
+    g_aclsysVersionNum = MOCK_CANN_VERSION_9_3_0;
+    EXPECT_EQ(CheckVersion("ccu_stream_sync", {gate}), FeatureState::SUPPORTED);
+}
+
 TEST_F(VersionGateTest, CompileMacrosUseSeparatePackages)
 {
 #if NNOPBASE_RUNTIME_VERSION_AT_LEAST(90000000)

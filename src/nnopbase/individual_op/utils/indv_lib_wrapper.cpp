@@ -110,17 +110,27 @@ aclnnStatus IndvMc2ClientWrapper::IndvMc2ClientWrapperInit(const char* loadSoPat
 }
 
 IndvMc2ClientWrapper::HcclAllocComResourceResult IndvMc2ClientWrapper::HcclAllocComResourceByTiling(
-    HcclComm comm, void* stream, void* TilingData, void** commContext, bool needCcuLaunch)
+    HcclComm comm, void* stream, void* tilingData, void** commContext, bool needCcuLaunch)
 {
     static constexpr uint32_t HCCL_ALGORITHM_NOT_SUPPORTED = 1042U;
+    if (needCcuLaunch && tilingData != nullptr) {
+        // Mc2InitTiling 首个 uint32_t 为版本号
+        constexpr uint32_t legacyCcuVersion = 100U;
+        const auto tilingVersion = *static_cast<const uint32_t*>(tilingData);
+        OP_LOGD("CCU tilingVersion[%u].", tilingVersion);
+        if (tilingVersion == legacyCcuVersion) {
+            OP_LOGD("Fallback to hccl version.");
+            return HcclAllocComResourceResult::ALGORITHM_NOT_SUPPORTED;
+        }
+    }
     if (hcclAllocComResourceByTilingHandle == nullptr) {
         OP_LOGE(ACLNN_ERR_INNER, "HcclAllocComResourceByTiling function of the mc2_client module is not loaded.");
         return HcclAllocComResourceResult::FAILED;
     }
-    if (needCcuLaunch && (ccuKernelLaunchHandle == nullptr || ccuGetLaunchThreadsHandle == nullptr)) {
+    if (needCcuLaunch && ccuKernelLaunchHandle == nullptr) {
         return HcclAllocComResourceResult::ALGORITHM_NOT_SUPPORTED;
     }
-    const HcclResult ret = hcclAllocComResourceByTilingHandle(comm, stream, TilingData, commContext);
+    const HcclResult ret = hcclAllocComResourceByTilingHandle(comm, stream, tilingData, commContext);
     if (static_cast<uint32_t>(ret) == HCCL_ALGORITHM_NOT_SUPPORTED) {
         return HcclAllocComResourceResult::ALGORITHM_NOT_SUPPORTED;
     }

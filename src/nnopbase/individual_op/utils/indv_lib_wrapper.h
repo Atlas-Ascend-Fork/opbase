@@ -99,7 +99,7 @@ public:
 
     // 调用端必须保证不多线程调用
     aclnnStatus IndvMc2ClientWrapperInit(const char* loadSoPath);
-    HcclAllocComResourceResult HcclAllocComResourceByTiling(HcclComm comm, void* stream, void* TilingData,
+    HcclAllocComResourceResult HcclAllocComResourceByTiling(HcclComm comm, void* stream, void* tilingData,
                                                             void** commContext, bool needCcuLaunch);
     aclnnStatus CcuKernelLaunch(HcclComm comm, void* opResCtx);
     aclnnStatus CcuGetLaunchThreads(HcclComm comm, const void* opResCtx, uint64_t** threads, uint32_t* threadNum);

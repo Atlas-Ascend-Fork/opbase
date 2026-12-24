@@ -34,6 +34,9 @@ QueryResult QueryOnce(const Pkg pkg)
         case Pkg::HCOMM:
             pkgName = "hcomm";
             break;
+        case Pkg::ASC_DEVKIT:
+            pkgName = "asc-devkit";
+            break;
         default:
             pkgName = "unknown";
             break;
@@ -52,6 +55,7 @@ struct QueryCache {
 QueryCache gRuntimeQueryCache{};
 QueryCache gMetaDefQueryCache{};
 QueryCache gHcommQueryCache{};
+QueryCache gAscDevkitQueryCache{};
 #endif
 
 const QueryResult& GetRuntimeQueryResult()
@@ -96,12 +100,27 @@ const QueryResult& GetHcommQueryResult()
 #endif
 }
 
+const QueryResult& GetAscDevkitQueryResult()
+{
+#if defined(NNOPBASE_UT) || defined(NNOPBASE_ST)
+    if (!gAscDevkitQueryCache.initialized) {
+        gAscDevkitQueryCache.result = QueryOnce(Pkg::ASC_DEVKIT);
+        gAscDevkitQueryCache.initialized = true;
+    }
+    return gAscDevkitQueryCache.result;
+#else
+    static const QueryResult result = QueryOnce(Pkg::ASC_DEVKIT);
+    return result;
+#endif
+}
+
 #if defined(NNOPBASE_UT) || defined(NNOPBASE_ST)
 void ResetVersionQueryCacheForTest()
 {
     gRuntimeQueryCache = QueryCache{};
     gMetaDefQueryCache = QueryCache{};
     gHcommQueryCache = QueryCache{};
+    gAscDevkitQueryCache = QueryCache{};
 }
 #endif
 
@@ -110,6 +129,7 @@ FeatureState CheckVersionOnce(const char* featureName, std::initializer_list<Ver
     for (const VersionGate& requirement : requirements) {
         const QueryResult& queryResult = (requirement.pkg == Pkg::RUNTIME)  ? GetRuntimeQueryResult() :
                                          (requirement.pkg == Pkg::METADEF) ? GetMetaDefQueryResult() :
+                                         (requirement.pkg == Pkg::ASC_DEVKIT) ? GetAscDevkitQueryResult() :
                                                                              GetHcommQueryResult();
         if (queryResult.ret != ACL_SUCCESS) {
             OP_LOGE(ACLNN_ERR_INNER, "Feature %s is unsupported: query version failed, ret is %d.", featureName,
