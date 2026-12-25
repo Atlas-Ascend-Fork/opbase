@@ -8,6 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
+#include <cmath>
 #include <set>
 #include "indv_executor.h"
 #include "indv_tilingcontext_builder.h"
@@ -26,10 +27,10 @@ void NnopbaseExecutorConvertTensorType(GertTensor* tensor, ge::DataType dataType
     if (dataType == ge::DataType::DT_FLOAT) {
         if constexpr (std::is_same<bool, typename std::decay<T>::type>::value) {
             for (int64_t i = 0; i < tensor->GetShapeSize(); i++) {
+                const float v = op::internal::PtrCastTo<float>(tensor->MutableTensorData().GetAddr())[i];
+                // NaN转true，与aclScalar::To语义对齐。
                 (op::internal::PtrCastTo<bool>(
-                    scalarValue.data()))[i] = (std::abs(op::internal::PtrCastTo<bool>(tensor->MutableTensorData()
-                                                                                          .GetAddr())[i]) >=
-                                               std::numeric_limits<float>::epsilon());
+                    scalarValue.data()))[i] = std::isnan(v) || (std::abs(v) >= std::numeric_limits<float>::epsilon());
             }
         } else {
             for (int64_t i = 0; i < tensor->GetShapeSize(); i++) {
@@ -97,8 +98,15 @@ void NnopbaseExecutorConvertTensorType(GertTensor* tensor, ge::DataType dataType
     }
 
     for (int64_t i = 0; i < tensor->GetShapeSize(); i++) {
-        op::internal::PtrCastTo<T>(scalarValue.data())[i] = static_cast<T>(
-            op::internal::PtrCastTo<S>(tensor->MutableTensorData().GetAddr())[i]);
+        if constexpr ((std::is_same<bool, typename std::decay<T>::type>::value) && (std::is_floating_point<S>::value)) {
+            const S v = op::internal::PtrCastTo<S>(tensor->MutableTensorData().GetAddr())[i];
+            // NaN转true，与aclScalar::To语义对齐；epsilon按源类型S取值（double用DBL_EPSILON）。
+            op::internal::PtrCastTo<bool>(scalarValue.data())[i] = std::isnan(v) ||
+                                                                   (std::abs(v) >= std::numeric_limits<S>::epsilon());
+        } else {
+            op::internal::PtrCastTo<T>(scalarValue.data())[i] = static_cast<T>(
+                op::internal::PtrCastTo<S>(tensor->MutableTensorData().GetAddr())[i]);
+        }
     }
 
     tensor->MutableTensorData().SetAddr(scalarValue.data(), nullptr);
