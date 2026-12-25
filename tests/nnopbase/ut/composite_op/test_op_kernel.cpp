@@ -1467,6 +1467,8 @@ TEST_F(OpKernelUT, TestTilingOOMInfo1)
 {
     bool genPlaceholder = false, hasDevPtrArg = false;
     auto kernelBin = CreateFakeOpKernelBin(genPlaceholder, hasDevPtrArg);
+    // AppendTilingOOMInfo 不读 OOM 开关，此处打开 OOM 位不影响既有断言，仅供哨兵函数判定追加场景
+    kernelBin->debugConfig_ |= static_cast<uint32_t>(OpDebugConfig::OOM);
     aclnnStatus rec = kernelBin->JsonLoad();
     EXPECT_EQ(rec, ACLNN_SUCCESS);
 
@@ -1569,6 +1571,17 @@ TEST_F(OpKernelUT, TestTilingOOMInfo1)
     EXPECT_EQ(tilingVal[30], 63360);
     EXPECT_EQ(tilingVal[31], 63360);
 
+    // data_size_ 为 256，32 对齐 padding 为 0，哨兵无法由对齐清零填充充当，需实际追加 2 字节
+    // 调用前把哨兵位置预填为非零值：该位置来自新分配的内存，原本可能就是 0，不预填则无法确认函数确实写入了 0
+    constexpr uint16_t OOM_PROBE_SENTINEL_OFFSET = 256;
+    *PtrCastTo<uint16_t>(PtrShift(PtrCastTo<uint8_t>(buffer.GetTilingDataAddr()), OOM_PROBE_SENTINEL_OFFSET)) = 0xFFFF;
+    ASSERT_EQ(kernelBin->AppendTilingOOMProbeSentinel(&buffer), ACLNN_SUCCESS);
+    tilingData = buffer.GetTilingDataPtr();
+    EXPECT_EQ(tilingData->data_size_, 258);
+    // 哨兵紧跟 OOM size 信息末尾，值为 2 字节 0x0000，与 op_kernel_bin.cpp 中 OOM_PROBE_SENTINEL_VALUE 一致
+    EXPECT_EQ(*PtrCastTo<uint16_t>(PtrShift(PtrCastTo<uint8_t>(buffer.GetTilingDataAddr()), OOM_PROBE_SENTINEL_OFFSET)),
+              0x0000);
+
     // tear down
     op::DestroyOpArgContext(ctx);
     delete ptr1;
@@ -1579,10 +1592,34 @@ TEST_F(OpKernelUT, TestTilingOOMInfo1)
     aclDestroyTensorList(workspace1);
 }
 
+// AppendAICErrorDFXInfo 经 GetAdumpDFXInfoAddr 走 AdumpGetDFXInfoAddrForDynamic/ForStatic 接口，
+// 与 AssertExceptionStub 覆盖的 AdumpGetSizeInfoAddr 不同；固定返回原子序号 1，供 tiling data 槽值看护断言使用
+class AICErrorDfxStub : public Adx::DumpStub {
+public:
+    void* AdumpGetDFXInfoAddrForDynamic(uint32_t space, uint64_t& atomicIndex)
+    {
+        space_ = space;
+        atomicIndex = 1;
+        return dfxMem_;
+    }
+
+    void* AdumpGetDFXInfoAddrForStatic(uint32_t space, uint64_t& atomicIndex)
+    {
+        space_ = space;
+        atomicIndex = 1;
+        return dfxMem_;
+    }
+
+    uint32_t space_{0};
+    int64_t dfxMem_[1000] = {0};
+};
+
 TEST_F(OpKernelUT, TestTilingOOMInfo2)
 {
     bool genPlaceholder = true, hasDevPtrArg = false;
     auto kernelBin = CreateFakeOpKernelBin(genPlaceholder, hasDevPtrArg);
+    // AppendTilingOOMInfo 不读 OOM 开关，此处打开 OOM 位不影响既有断言，仅供哨兵函数判定追加场景
+    kernelBin->debugConfig_ |= static_cast<uint32_t>(OpDebugConfig::OOM);
     aclnnStatus rec = kernelBin->JsonLoad();
     EXPECT_EQ(rec, ACLNN_SUCCESS);
 
@@ -1684,6 +1721,22 @@ TEST_F(OpKernelUT, TestTilingOOMInfo2)
     EXPECT_EQ(tilingVal[32], 63360);
     EXPECT_EQ(tilingVal[33], 63360);
 
+    // arg dump 开启：atomic index 追加在 OOM size 信息之后，data_size_ 272 变为 280
+    AICErrorDfxStub dfxStub;
+    Adx::DumpStub::GetInstance()->Install(&dfxStub);
+    op::internal::LaunchArgInfo argInfo(false, false, ctx);
+    ASSERT_EQ(kernelBin->AppendAICErrorDFXInfo(argInfo, &buffer), ACLNN_SUCCESS);
+    Adx::DumpStub::GetInstance()->UnInstall();
+
+    // data_size_ 为 280，32 对齐 padding 为 8，哨兵由对齐清零填充充当，不实际追加
+    ASSERT_EQ(kernelBin->AppendTilingOOMProbeSentinel(&buffer), ACLNN_SUCCESS);
+    tilingData = buffer.GetTilingDataPtr();
+    EXPECT_EQ(tilingData->data_size_, 280);
+    // 看护 atomic index 槽不被哨兵破坏：stub 固定返回原子序号 1
+    EXPECT_EQ(*PtrCastTo<uint64_t>(PtrShift(PtrCastTo<uint8_t>(buffer.GetTilingDataAddr()), 272)), 1);
+    // 看护已记录的 atomic index 在 tiling data 中的偏移不被哨兵破坏
+    EXPECT_EQ(argInfo.GetDFXInfoOffsetInTilingData(), 272U);
+
     // tear down
     op::DestroyOpArgContext(ctx);
     delete ptr1;
@@ -1698,6 +1751,8 @@ TEST_F(OpKernelUT, TestTilingOOMInfo3)
 {
     bool genPlaceholder = false, hasDevPtrArg = true;
     auto kernelBin = CreateFakeOpKernelBin(genPlaceholder, hasDevPtrArg);
+    // AppendTilingOOMInfo 不读 OOM 开关，此处打开 OOM 位不影响既有断言，仅供哨兵函数判定追加场景
+    kernelBin->debugConfig_ |= static_cast<uint32_t>(OpDebugConfig::OOM);
     aclnnStatus rec = kernelBin->JsonLoad();
     EXPECT_EQ(rec, ACLNN_SUCCESS);
 
@@ -1796,6 +1851,11 @@ TEST_F(OpKernelUT, TestTilingOOMInfo3)
     EXPECT_EQ(tilingVal[27], 63360);
     EXPECT_EQ(tilingVal[28], 63360);
     EXPECT_EQ(tilingVal[29], 63360);
+
+    // data_size_ 为 240，32 对齐 padding 为 16，哨兵由对齐清零填充充当，不实际追加
+    ASSERT_EQ(kernelBin->AppendTilingOOMProbeSentinel(&buffer), ACLNN_SUCCESS);
+    tilingData = buffer.GetTilingDataPtr();
+    EXPECT_EQ(tilingData->data_size_, 240);
 
     // tear down
     op::DestroyOpArgContext(ctx);
@@ -1908,6 +1968,20 @@ TEST_F(OpKernelUT, TestTilingOOMInfo4)
     EXPECT_EQ(tilingVal[29], 63360);
     EXPECT_EQ(tilingVal[30], 63360);
 
+    // 未打开 OOM 位：哨兵函数开关守卫早退，data_size_ 与整个 tiling host data 区域内容均不变
+    std::vector<uint8_t> bufferBaseline(buffer.GetTilingDataPtr()->capacity_);
+    memcpy_s(bufferBaseline.data(), bufferBaseline.size(), buffer.GetTilingDataAddr(), bufferBaseline.size());
+    EXPECT_EQ(kernelBin->AppendTilingOOMProbeSentinel(&buffer), ACLNN_SUCCESS);
+    EXPECT_EQ(buffer.GetTilingDataPtr()->data_size_, 8 * (21 + 10));
+    EXPECT_EQ(memcmp(bufferBaseline.data(), buffer.GetTilingDataAddr(), bufferBaseline.size()), 0);
+
+    // 当前 data_size_ 为 248，对齐 padding 为 8，即使函数漏判 OOM 开关也不会追加，上面的断言发现不了这种错误。
+    // 把 data_size_ 改为 256（padding 为 0，满足追加条件）后再调用一次：若函数漏判开关，会追加 2 字节并把
+    // data_size_ 改成 258
+    buffer.GetTilingDataPtr()->data_size_ = 256;
+    EXPECT_EQ(kernelBin->AppendTilingOOMProbeSentinel(&buffer), ACLNN_SUCCESS);
+    EXPECT_EQ(buffer.GetTilingDataPtr()->data_size_, 256);
+
     // tear down
     op::DestroyOpArgContext(ctx);
     delete ptr1;
@@ -1916,6 +1990,38 @@ TEST_F(OpKernelUT, TestTilingOOMInfo4)
     delete workspacePtr;
     aclDestroyTensorList(input2);
     aclDestroyTensorList(workspace1);
+}
+
+// OOM 信息追加中途失败后，buffer 游标会落后于 data_size_。此时追加哨兵必须先同步游标：
+// 若不同步，哨兵会写在游标处并覆盖已有 tiling data 的开头，data_size_ 也会被改成游标值
+TEST_F(OpKernelUT, TestTilingOOMProbeSentinelCursorBehindDataSize)
+{
+    auto kernelBin = CreateFakeOpKernelBin(false, false);
+    kernelBin->debugConfig_ |= static_cast<uint32_t>(OpDebugConfig::OOM);
+
+    op::internal::ExpandableRtsArgBuffer buffer;
+    buffer.Init(TEST_LAUNCH_ARG_INIT_CAP, TEST_TILING_HOST_DATA_INIT_CAP);
+    // 整块预填非零值，便于识别哪些字节被改写
+    memset(buffer.GetTilingDataAddr(), 0xA5, TEST_TILING_HOST_DATA_INIT_CAP);
+    // data_size_ 为 32 的倍数，对齐 padding 为 0，满足哨兵追加条件
+    constexpr size_t TILING_DATA_LEN = 256;
+    op::internal::TilingData* tilingData = buffer.GetTilingDataPtr();
+    tilingData->data_ = buffer.GetTilingDataAddr();
+    tilingData->data_size_ = TILING_DATA_LEN;
+    tilingData->capacity_ = TEST_TILING_HOST_DATA_INIT_CAP;
+    // 不调用 UpdateTilingDataSize，使游标停在 0，模拟追加中途失败后的状态
+    ASSERT_EQ(buffer.GetTilingHostDataSize(), 0U);
+
+    ASSERT_EQ(kernelBin->AppendTilingOOMProbeSentinel(&buffer), ACLNN_SUCCESS);
+
+    // 哨兵写在有效数据末尾，原有 tiling data 不被覆盖
+    EXPECT_EQ(buffer.GetTilingDataPtr()->data_size_, TILING_DATA_LEN + 2);
+    EXPECT_EQ(buffer.GetTilingHostDataSize(), TILING_DATA_LEN + 2);
+    const uint8_t* tilingDataBytes = PtrCastTo<uint8_t>(buffer.GetTilingDataAddr());
+    for (size_t i = 0; i < TILING_DATA_LEN; i++) {
+        ASSERT_EQ(tilingDataBytes[i], 0xA5) << "tiling data byte " << i << " was overwritten";
+    }
+    EXPECT_EQ(*PtrCastTo<uint16_t>(PtrShift(tilingDataBytes, TILING_DATA_LEN)), 0x0000);
 }
 
 TEST_F(OpKernelUT, SetExceptionDumpInfoTest)

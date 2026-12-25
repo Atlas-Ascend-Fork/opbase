@@ -209,6 +209,8 @@ public:
         LaunchArgInfo argInfo(genPlaceholder_, hasDevPtrArg_, args);
         OP_CHECK_NO_RETURN(AppendAICErrorDFXInfo(argInfo, res->rtsArgBuffer_) == ACLNN_SUCCESS,
                            OP_LOGW("Append AIC Error DFX info failed!"));
+        OP_CHECK_NO_RETURN(AppendTilingOOMProbeSentinel(res->rtsArgBuffer_) == ACLNN_SUCCESS,
+                           OP_LOGW("Append OOM probe sentinel failed!"));
         uint64_t tilingkey = *(res->tilingKey_);
         uint32_t numBlocks = *(res->numBlocks_);
         try {
@@ -338,6 +340,8 @@ public:
         }
         return rc;
     }
+
+    aclnnStatus AppendTilingOOMProbeSentinel(ExpandableRtsArgBuffer* buffer) const;
 
     aclnnStatus AppendTilingOOMInfo(ExpandableRtsArgBuffer* buffer, OpArgContext* args) const
     {
@@ -481,6 +485,8 @@ public:
         LaunchArgInfo argInfo(genPlaceholder_, hasDevPtrArg_, args);
         OP_CHECK_NO_RETURN(AppendAICErrorDFXInfo(argInfo, res->rtsArgBuffer_) == ACLNN_SUCCESS,
                            OP_LOGW("Append AIC Error DFX info failed!"));
+        OP_CHECK_NO_RETURN(AppendTilingOOMProbeSentinel(res->rtsArgBuffer_) == ACLNN_SUCCESS,
+                           OP_LOGW("Append OOM probe sentinel failed!"));
         uint64_t tilingkey = *(res->tilingKey_);
         // get the coreNums of the AIC and AIV.
         auto needCoreNumTupleOut = NeedAicAndAivCoreNum(res);

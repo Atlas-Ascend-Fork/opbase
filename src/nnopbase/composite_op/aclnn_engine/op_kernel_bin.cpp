@@ -33,6 +33,9 @@ constexpr const char* FOLDED_WITH_DESC = "folded_with_desc";
 constexpr const char* DYN_UBUF_SIZE = "localMemorySize";
 constexpr int32_t MAX_BLOCK_DIM = 65535;
 constexpr int32_t ONE_BYTE_FOR_HEX = 2;
+// OOM 场景 tiling data 有效数据末尾的盲探哨兵：2 字节 0x00，供工具模块盲探定界
+constexpr size_t OOM_PROBE_SENTINEL_SIZE = 2;
+constexpr uint16_t OOM_PROBE_SENTINEL_VALUE = 0x0000;
 
 aclnnStatus OpKernelBin::ParseStaticWorkSpace(const nlohmann::json& workspaceJson)
 {
@@ -203,6 +206,31 @@ void OpKernelBin::ParseKernelDfxConfig(const nlohmann::json& objJson)
     }
     kernelDfxBufSize_ = static_cast<uint64_t>(debugOptionsBufSize->get<uint32_t>());
     OP_LOGI("Kernel dfx config is %u, buf size is %lu.", kernelDfxType_, kernelDfxBufSize_);
+}
+
+aclnnStatus OpKernelBin::AppendTilingOOMProbeSentinel(ExpandableRtsArgBuffer* buffer) const
+{
+    if ((debugConfig_ & static_cast<uint32_t>(OpDebugConfig::OOM)) == 0) {
+        return ACLNN_SUCCESS;
+    }
+    TilingData* tilingData = buffer->GetTilingDataPtr();
+    size_t alignPadSize = AlignSize(tilingData->data_size_, RtsArg::HOST_VALUE_ALIGNMENT) - tilingData->data_size_;
+    bool appended = false;
+    if (alignPadSize < OOM_PROBE_SENTINEL_SIZE) {
+        // 游标可能落后于 data_size_（如 OOM 信息追加中途失败），先同步再写入，避免覆盖已有 tiling data
+        OP_CHECK(buffer->UpdateTilingDataSize(tilingData->data_size_) == ACLNN_SUCCESS,
+                 OP_LOGW("Failed to sync tiling host data cursor for OOM probe sentinel."), return ACLNN_ERR_INNER);
+        OP_CHECK(buffer->SeekTilingHostData(OOM_PROBE_SENTINEL_SIZE) == ACLNN_SUCCESS,
+                 OP_LOGW("Failed to seek tiling host data for OOM probe sentinel."), return ACLNN_ERR_INNER);
+        *PtrCastTo<uint16_t>(static_cast<uint8_t*>(buffer->GetTilingHostDataCurEndAddr()) -
+                             OOM_PROBE_SENTINEL_SIZE) = OOM_PROBE_SENTINEL_VALUE;
+        tilingData = buffer->GetTilingDataPtr();                  // 可能扩容，重新获取头指针
+        tilingData->data_size_ = buffer->GetTilingHostDataSize(); // 从权威游标同步头部
+        appended = true;
+    }
+    OP_LOGD("OOM probe sentinel %s, tiling data size: %zu, align pad size: %zu.",
+            appended ? "appended" : "covered by align padding", tilingData->data_size_, alignPadSize);
+    return ACLNN_SUCCESS;
 }
 
 bool OpKernelBin::IsAssertEnable() const { return kernelDfxType_ & static_cast<uint32_t>(KernelDfxType::ASSERT); }
