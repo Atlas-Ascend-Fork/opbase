@@ -31,9 +31,9 @@ Format GetPrimaryFormat(Format format)
 ## 调用示例
 
 ```cpp
-// 判断当input的storage format是fractal z时，返回
+// 当input的storage format是fractal z时，返回
 void Func(const aclTensor *input) {
-    if (GetPrimaryFormat(input->GetStorageFormat()) == FORMAT_FRACTAL_Z){
+    if (GetPrimaryFormat(input->GetStorageFormat()) == op::Format::FORMAT_FRACTAL_Z){
         return;
     }
 }

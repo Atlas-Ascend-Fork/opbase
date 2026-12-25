@@ -29,6 +29,6 @@ aclFormat ToAclFormat(Format format)
 ```cpp
 // 获取FORMAT_ND对应的aclFormat枚举
 void Func() {
-    aclFormat format = ToAclFormat(FORMAT_ND);
+    aclFormat format = ToAclFormat(op::Format::FORMAT_ND);
 }
 ```

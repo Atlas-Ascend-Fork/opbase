@@ -31,6 +31,6 @@ None
 ```cpp
 // Obtain the aclDataType enumeration corresponding to DT_FLOAT.
 void Func() {
-    aclDataType type = ToAclDataType(DT_FLOAT);
+    aclDataType type = ToAclDataType(op::DataType::DT_FLOAT);
 }
 ```

@@ -33,7 +33,8 @@ The input pointer cannot be null.
 ```cpp
 // Initialize a block of bf16 memory and assign it to the first 10 elements of input.
 void Func(aclTensor *input) {
-    bfloat16 myArray[10];
-    input->SetBf16Data(myArray, 10, DT_BF16);
+    constexpr uint64_t arrayLen = 10;
+    op::bfloat16 myArray[arrayLen] = {};
+    input->SetBf16Data(myArray, arrayLen, op::DataType::DT_BF16);
 }
 ```

@@ -37,18 +37,18 @@ ge::AscendString ToString(const std::vector<DataType>& dataTypes)
 ## 调用示例
 
 ```cpp
-// 将一组数据类型序列化为字符串并打印
+// 将一组数据类型序列化为字符串
 void Func() {
-    ge::AscendString typeStr = ToString({DT_FLOAT, DT_INT8});
+    ge::AscendString typeStr = ToString({op::DataType::DT_FLOAT, op::DataType::DT_INT8});
     // typeStr内容为"[DT_FLOAT,DT_INT8,]"
 }
 
 // 使用std::array或std::vector序列化（无尾随逗号）
 void FuncContainer() {
-    ge::AscendString arrStr = ToString(std::array<ge::DataType, 2>{DT_FLOAT, DT_INT8});
+    ge::AscendString arrStr = ToString(std::array<ge::DataType, 2>{op::DataType::DT_FLOAT, op::DataType::DT_INT8});
     // arrStr内容为"[DT_FLOAT,DT_INT8]"
 
-    ge::AscendString vecStr = ToString(std::vector<ge::DataType>{DT_FLOAT, DT_INT8});
+    ge::AscendString vecStr = ToString(std::vector<ge::DataType>{op::DataType::DT_FLOAT, op::DataType::DT_INT8});
     // vecStr内容为"[DT_FLOAT,DT_INT8]"
 }
 ```

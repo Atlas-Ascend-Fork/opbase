@@ -9,10 +9,10 @@ The APIs described in this section are reserved and may be changed or deprecated
 | API Definition | Function |
 | --- | --- |
 | MallocPtr(size_t size) | Allocates `size` bytes of memory from the memory pool. |
-| FreePtr(void *block) | Deallocates the data block to the memory pool. |
+| FreePtr(void *block) | Deallocates the memory pointed to by block to the memory pool. |
 | PoolAllocator() | Indicates the `PoolAllocator` constructor. |
 | PoolAllocator(const PoolAllocator\<U\> &) | Indicates the `PoolAllocator` constructor for copying data. |
 | allocate(size_t n) | Allocates `n` T-type memories from the memory pool. |
-| deallocate(T *p, [[maybe_unused]] size_t n) | Deallocates `p` to the memory pool. |
+| deallocate(T *p, [[maybe_unused]] size_t n) | Deallocates the memory pointed to by `p` to the memory pool. `n` is the number of elements (unused). |
 | construct(_Up *\_\_p,_Args &&...__args) | Calls the constructor of `_Up` with the given arguments `__args` at the address `__p`. |
 | destroy(_Up *__p) | Calls the destructor of `__p`. |

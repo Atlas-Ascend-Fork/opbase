@@ -36,7 +36,7 @@ void Func(aclOpExecutor *executor) {
     }
     std::vector<aclTensor *> tensors;
     for (int64_t i = 1; i <= 5; i++) {
-        aclTensor *tensor = executor->AllocTensor(newShape, DT_INT64, ge::FORMAT_ND);
+        aclTensor *tensor = executor->AllocTensor(newShape, op::DataType::DT_INT64, op::Format::FORMAT_ND);
         tensors.push_back(tensor);
     }
     aclTensorList *tensorList = executor->AllocTensorList(tensors.data(), tensors.size());

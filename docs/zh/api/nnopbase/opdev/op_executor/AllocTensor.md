@@ -37,7 +37,7 @@ aclTensor* AllocTensor(op::DataType dataType, op::Format storageFormat, op::Form
 
 ## 约束说明
 
-入参指针不能为空。
+内存申请失败时返回nullptr，调用方需判空。
 
 ## 调用示例
 
@@ -48,6 +48,6 @@ void Func(aclOpExecutor *executor) {
     for (int64_t i = 1; i <= 5; i++) {
         newShape.AppendDim(i);
     }
-    aclTensor *tensor = executor->AllocTensor(newShape, DT_INT64, ge::FORMAT_ND);
+    aclTensor *tensor = executor->AllocTensor(newShape, op::DataType::DT_INT64, op::Format::FORMAT_ND);
 }
 ```

@@ -110,7 +110,7 @@ const aclTensor *ConvertToTensor(const T *value, uint64_t size, DataType dataTyp
 void Func(aclOpExecutor *executor) {
     int64_t val = 5;
     aclScalar *scalar = executor->AllocScalar(val);
-    const aclTensor *tensor = executor->ConvertToTensor(scalar, DT_INT64);
-    tensor = executor->ConvertToTensor(&val, 1, DT_INT64);
+    const aclTensor *tensor = executor->ConvertToTensor(scalar, op::DataType::DT_INT64);
+    tensor = executor->ConvertToTensor(&val, 1, op::DataType::DT_INT64);
 }
 ```

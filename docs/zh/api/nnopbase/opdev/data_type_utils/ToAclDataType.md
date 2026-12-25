@@ -29,6 +29,6 @@ aclDataType ToAclDataType(DataType type)
 ```cpp
 // 获取DT_FLOAT对应的aclDataType枚举
 void Func() {
-    aclDataType type = ToAclDataType(DT_FLOAT);
+    aclDataType type = ToAclDataType(op::DataType::DT_FLOAT);
 }
 ```

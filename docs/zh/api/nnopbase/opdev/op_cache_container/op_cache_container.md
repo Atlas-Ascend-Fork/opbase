@@ -31,7 +31,7 @@
 | rbegin() | 获取OpCacheContainer的反向头节点。 |
 | rend() | 获取OpCacheContainer的反向尾节点。 |
 | size() | 获取OpCacheContainer的大小。 |
-| bucket(const KeyType &key) | 用给定的key获取OpCacheContainer的桶。 |
+| bucket(const KeyType &key) | 计算给定key对应桶的下标，返回类型为size_t。 |
 | bucket_count() | 获取OpCacheContainer的桶个数。 |
 | value_type() | 获取OpCacheContainer的value构造函数。 |
-| GetBucket(const key_type &key) | 用给定的key获取OpCacheContainer的桶。 |
+| GetBucket(const key_type &key) | 获取给定key对应的桶，返回桶的引用。 |

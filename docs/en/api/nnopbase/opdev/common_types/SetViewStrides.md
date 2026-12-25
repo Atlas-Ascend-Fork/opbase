@@ -36,7 +36,11 @@ None
 // Expand the stride of the last dimension of input by 8 times.
 void Func(aclTensor *input) {
     auto strides = input->GetViewStrides();
-    strides[strides.size() - 1] *= 8;
+    if (strides.empty()) {
+        return;
+    }
+    constexpr int64_t strideScale = 8;
+    strides[strides.size() - 1] *= strideScale;
     input->SetViewStrides(strides);
 }
 ```

@@ -34,7 +34,11 @@ void
 // 将input最后一维的stride扩大8倍。
 void Func(aclTensor *input) {
     auto strides = input->GetViewStrides();
-    strides[strides.size() - 1] *= 8;
+    if (strides.empty()) {
+        return;
+    }
+    constexpr int64_t strideScale = 8;
+    strides[strides.size() - 1] *= strideScale;
     input->SetViewStrides(strides);
 }
 ```

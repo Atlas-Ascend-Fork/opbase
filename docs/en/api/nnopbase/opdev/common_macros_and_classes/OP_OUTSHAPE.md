@@ -30,7 +30,7 @@ OP_OUTSHAPE({outShapeTensor, 0});
 
 // When refreshing the shapes of multiple output tensors, refer to the following example. In this example, the shapes of the three output tensors with idx=0, 3, and 4 need to be updated.
 // Host side
-Shape outShapeShape{27};
+Shape outShapeShape{9 * 3}; // Each output tensor occupies 9 elements, and 3 output tensors are refreshed in this example.
 auto outShapeTensor = executor->AllocTensor(outShapeShape, DataType::DT_INT64, Format::FORMAT_ND);
 aclnnStatus ret =
     ADD_TO_LAUNCHER_LIST_AICORE(
@@ -49,7 +49,7 @@ __aicore__ inline void CopyOutShape(uint64_t dimNums1, uint64_t *dimNums2, uint6
     LocalTensor<uint64_t> shapeTensor = shapeBuf_.Get<uint64_t>();
     shapeTensor.SetValue(0, 1);                // Dimension information of the first output tensor
     shapeTensor.SetValue(1, dimNums1);         // Shape value of the first dimension of the first output tensor
-    shapeTensor.SetValue(9, 1);                // Dimension information of the second output tensor
+    shapeTensor.SetValue(9, 2);                // Dimension information of the second output tensor
     shapeTensor.SetValue(10, *(dimNums2));     // Shape value of the first dimension of the second output tensor
     shapeTensor.SetValue(11, *(dimNums2+1));   // Shape value of the second dimension of the second output tensor
     shapeTensor.SetValue(18, 1);               // Dimension information of the third output tensor

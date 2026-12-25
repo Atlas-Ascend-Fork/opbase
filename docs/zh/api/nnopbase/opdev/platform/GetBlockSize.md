@@ -2,12 +2,12 @@
 
 ## 功能说明
 
-获取当前NPU平台上一个data block内存大小（单位Byte）。
+获取当前NPU平台上一个DataBlock的大小（单位Byte）。DataBlock是Vector计算单元访问Unified Buffer（UB）的最小数据块，UB中的数据需按DataBlock对齐。
 
 ## 函数原型
 
 ```cpp
-int64_t GetBlockSize()
+int64_t GetBlockSize() const;
 ```
 
 ## 参数说明
@@ -25,7 +25,7 @@ int64_t GetBlockSize()
 ## 调用示例
 
 ```cpp
-// 获取当前NPU平台上一个data block所占的内存大小
+// 获取当前NPU平台上一个DataBlock所占的大小
 void func() {
     int64_t size = GetCurrentPlatformInfo().GetBlockSize();
 }

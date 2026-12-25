@@ -29,6 +29,6 @@ None
 ```cpp
 // Obtain the current platform information.
 void func() {
-    const PlatformInfo npuInfo = GetCurrentPlatformInfo();
+    const PlatformInfo &npuInfo = GetCurrentPlatformInfo();
 }
 ```

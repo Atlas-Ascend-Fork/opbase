@@ -29,6 +29,6 @@ void SetViewFormat(op::Format format)
 ```cpp
 // 将input的ViewFormat置为ND格式
 void Func(aclTensor *input) {
-    input->SetViewFormat(ge::FORMAT_ND);
+    input->SetViewFormat(op::Format::FORMAT_ND);
 }
 ```

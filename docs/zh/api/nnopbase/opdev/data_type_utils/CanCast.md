@@ -36,7 +36,7 @@ bool CanCast(const ge::DataType from, const ge::DataType to)
 ```cpp
 // 校验dtype是否可以转为int8类型，不可以则提前返回
 void Func(const ge::DataType dtype) {
-    if (!CanCast(dtype, DT_INT8)) {
+    if (!CanCast(dtype, op::DataType::DT_INT8)) {
         return;
     }
     // 后续执行算子计算逻辑

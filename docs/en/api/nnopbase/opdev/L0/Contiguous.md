@@ -57,6 +57,6 @@ The input tensor must be a valid tensor. The data represented by Shape and Strid
 ```cpp
 // Create an OpExecutor using the boilerplate.
 auto uniqueExecutor = CREATE_EXECUTOR();
-// Convert self if it is non-contiguous.
-auto selfContiguous = l0op::Contiguous(self, executor);
+// Convert x if it is non-contiguous.
+auto xContiguous = l0op::Contiguous(x, uniqueExecutor.get());
 ```

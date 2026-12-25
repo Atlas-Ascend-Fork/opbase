@@ -32,7 +32,8 @@ The input pointer cannot be null.
 ```cpp
 // Allocate an aclBoolArray of length 10.
 void Func(aclOpExecutor *executor) {
-    bool myArray[10] = {};
-    aclBoolArray *array = executor->AllocBoolArray(myArray, 10);
+    constexpr uint64_t arrayLen = 10;
+    bool myArray[arrayLen] = {};
+    aclBoolArray *array = executor->AllocBoolArray(myArray, arrayLen);
 }
 ```

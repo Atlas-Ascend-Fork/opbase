@@ -30,10 +30,10 @@ aclScalarList *AllocScalarList(const aclScalar *const *scalars, uint64_t size)
 ```cpp
 // 初始化5个aclScalar，并将它们组装为一个aclScalarList
 void Func(aclOpExecutor *executor) {
-    int64_t val = 5;
+    constexpr int64_t scalarNum = 5;
     std::vector<aclScalar *> scalars;
-    for (int64_t i = 1; i <= 5; i++) {
-        aclScalar *scalar = executor->AllocScalar(val);
+    for (int64_t i = 1; i <= scalarNum; i++) {
+        aclScalar *scalar = executor->AllocScalar(i);
         scalars.push_back(scalar);
     }
     aclScalarList *scalarList = executor->AllocScalarList(scalars.data(), scalars.size());

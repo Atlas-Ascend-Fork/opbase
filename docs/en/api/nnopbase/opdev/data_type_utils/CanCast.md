@@ -38,7 +38,7 @@ None
 ```cpp
 // Check whether dtype can be cast to int8. If not, return early.
 void Func(const ge::DataType dtype) {
-    if (!CanCast(dtype, DT_INT8)) {
+    if (!CanCast(dtype, op::DataType::DT_INT8)) {
         return;
     }
     // Perform the subsequent operator computation logic.

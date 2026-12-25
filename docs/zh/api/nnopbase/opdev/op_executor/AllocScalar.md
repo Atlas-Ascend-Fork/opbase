@@ -84,7 +84,9 @@ aclScalar *AllocScalar(bool value)
 // 初始化一个值为5，数据类型为int64的aclScalar对象
 void Func(aclOpExecutor *executor) {
     int64_t val = 5;
+    // 根据value自动推导数据类型的重载
     aclScalar *scalar = executor->AllocScalar(val);
-    scalar = executor->AllocScalar(&val, DT_INT64);
+    // 显式指定数据类型的重载
+    aclScalar *scalarWithDtype = executor->AllocScalar(&val, op::DataType::DT_INT64);
 }
 ```

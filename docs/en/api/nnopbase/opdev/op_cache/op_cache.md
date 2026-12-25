@@ -23,7 +23,7 @@ The APIs described in this section are reserved and may be changed or deprecated
 | AddParamToBuf(const aclScalarList *scalars) | Adds key information of the const aclScalarList type to the hashkey computation of the aclnn cache. |
 | AddParamToBuf(aclTensorList *tensors) | Adds key information of the aclTensorList type to the hashkey computation of the aclnn cache. |
 | AddParamToBuf(aclScalarList *scalars) | Adds key information of the aclScalarList type to the hashkey computation of the aclnn cache. |
-| AddParamToBuf(const std::string &s) | Adds key information of the const string & type to the hashkey computation of the aclnn cache. |
+| AddParamToBuf(const std::string &s) | Adds key information of the const std::string & type to the hashkey computation of the aclnn cache. |
 | AddParamToBuf(const aclDataType dtype) | Adds key information of the const aclDataType type to the hashkey computation of the aclnn cache. |
 | AddParamToBuf(const char *c) | Adds key information of the const char type to the hashkey computation of the aclnn cache. |
 | AddParamToBuf(char *c) | Adds key information of the char type to the hashkey computation of the aclnn cache. |
@@ -60,8 +60,8 @@ The APIs described in this section are reserved and may be changed or deprecated
 | Finalize() | Finishes the aclnn cache generation and sets the available flag bit. |
 | SetWorkspaceSize(uint64_t val) | Sets the size of the workspace used by the cache object during aclnn cache generation. |
 | GetWorkspaceSize() | Obtains the size of the workspace used by the cache object during aclnn cache use. |
-| GetHash() | Obtains the hashkey of the current cache. |
-| GetOpCacheKey() | Obtains the hashkey of the current cache. |
+| GetHash() | Obtains the hash value of the current cache. The type is uint64_t. |
+| GetOpCacheKey() | Obtains the OpCacheKey object of the current cache. |
 | MarkOpCacheInvalid() | Sets the current aclnn cache to invalid state. |
 | IsOpCacheValid() | Queries whether the current aclnn cache is in invalid state. |
 | DoSummaryProfiling(int index) | Reports the profiling summary during aclnn cache use. |

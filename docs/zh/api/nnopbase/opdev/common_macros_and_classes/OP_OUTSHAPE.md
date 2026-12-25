@@ -28,7 +28,7 @@ OP_OUTSHAPE({outShapeTensor, 0});
 
 // 刷新多个输出tensor的shape的时候，可以参考如下示例，本例中需要更新idx=0,3,4三个输出tensor的shape
 // host侧
-Shape outShapeShape{27};
+Shape outShapeShape{9 * 3}; // 每个输出tensor的shape占9位，本例刷新3个输出tensor
 auto outShapeTensor = executor->AllocTensor(outShapeShape, DataType::DT_INT64, Format::FORMAT_ND);
 aclnnStatus ret =
     ADD_TO_LAUNCHER_LIST_AICORE(
@@ -47,7 +47,7 @@ __aicore__ inline void CopyOutShape(uint64_t dimNums1, uint64_t *dimNums2, uint6
     LocalTensor<uint64_t> shapeTensor = shapeBuf_.Get<uint64_t>();
     shapeTensor.SetValue(0, 1);                // 第一个输出tensor的维度信息
     shapeTensor.SetValue(1, dimNums1);         // 第一个输出tensor的第一维的shape值
-    shapeTensor.SetValue(9, 1);                // 第二个输出tensor的维度信息
+    shapeTensor.SetValue(9, 2);                // 第二个输出tensor的维度信息
     shapeTensor.SetValue(10, *(dimNums2));     // 第二个输出tensor的第一维的shape值
     shapeTensor.SetValue(11, *(dimNums2+1));   // 第二个输出tensor的第二维的shape值
     shapeTensor.SetValue(18, 1);               // 第三个输出tensor的维度信息

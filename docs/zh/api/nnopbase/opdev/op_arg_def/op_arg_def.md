@@ -17,8 +17,8 @@
 | VisitByNoReturn(const F &func) | 遍历OpArgBase的所有元素，调用func，不返回值。 |
 | VisitAt(size_t idx, const F &func) | 对OpArgBase给定idx的元素，调用func。 |
 | OpArgTypeStr(int argType) | 将argType转换为字符串。 |
-| ExtractOpArgType(const T &t, const Ts &...ts) | 获取ts中类型为V的元素。 |
-| ExtractOpArgTypeTuple(const Tuple &t) | 获取t中类型为V的元素。 |
+| ExtractOpArgType(const T &t, const Ts &...ts) | 从t、ts...中取出参数类型为V的元素，V为OpArgDef枚举值（如OP_INPUT_ARG、OP_ATTR_ARG），调用时以模板参数指定；无匹配时返回OP_EMPTY_ARG。 |
+| ExtractOpArgTypeTuple(const Tuple &t) | 从t中取出参数类型为V的元素，V的含义与取值同ExtractOpArgType；无匹配时返回OP_EMPTY_ARG。 |
 | OpArgValue() | OpArgValue的构造函数。 |
 | OpArgValue(const aclTensor *value) | 使用const aclTensor类型value构造OpArgValue并赋值。 |
 | OpArgValue(aclTensor *value) | 使用aclTensor类型value构造OpArgValue并赋值。 |

@@ -39,18 +39,18 @@ None
 ## Examples
 
 ```cpp
-// Serialize a set of data types into a string and print it.
+// Serialize a set of data types into a string.
 void Func() {
-    ge::AscendString typeStr = ToString({DT_FLOAT, DT_INT8});
+    ge::AscendString typeStr = ToString({op::DataType::DT_FLOAT, op::DataType::DT_INT8});
     // The content of typeStr is "[DT_FLOAT,DT_INT8,]".
 }
 
 // Use std::array or std::vector for serialization (no trailing comma).
 void FuncContainer() {
-    ge::AscendString arrStr = ToString(std::array<ge::DataType, 2>{DT_FLOAT, DT_INT8});
+    ge::AscendString arrStr = ToString(std::array<ge::DataType, 2>{op::DataType::DT_FLOAT, op::DataType::DT_INT8});
     // The content of arrStr is "[DT_FLOAT,DT_INT8]".
 
-    ge::AscendString vecStr = ToString(std::vector<ge::DataType>{DT_FLOAT, DT_INT8});
+    ge::AscendString vecStr = ToString(std::vector<ge::DataType>{op::DataType::DT_FLOAT, op::DataType::DT_INT8});
     // The content of vecStr is "[DT_FLOAT,DT_INT8]".
 }
 ```

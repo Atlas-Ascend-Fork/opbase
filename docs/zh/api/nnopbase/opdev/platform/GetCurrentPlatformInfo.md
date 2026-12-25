@@ -27,6 +27,6 @@ const PlatformInfo &GetCurrentPlatformInfo()
 ```cpp
 // 获取当前平台信息
 void func() {
-    const PlatformInfo npuInfo = GetCurrentPlatformInfo();
+    const PlatformInfo &npuInfo = GetCurrentPlatformInfo();
 }
 ```

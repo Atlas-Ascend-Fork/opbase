@@ -19,8 +19,8 @@ The APIs described in this section are reserved and may be changed or deprecated
 | VisitByNoReturn(const F &func) | Traverses all elements of OpArgBase and calls func without returning a value. |
 | VisitAt(size_t idx, const F &func) | Calls `func` for the element with the specified `idx` in `OpArgBase`. |
 | OpArgTypeStr(int argType) | Converts `argType` to a string. |
-| ExtractOpArgType(const T &t, const Ts &...ts) | Obtains the elements of the V type from `ts`. |
-| ExtractOpArgTypeTuple(const Tuple &t) | Obtains the elements of the V type from `t`. |
+| ExtractOpArgType(const T &t, const Ts &...ts) | Obtains the element whose parameter type is V from `t` and `ts`. V is an OpArgDef enumeration value (such as OP_INPUT_ARG or OP_ATTR_ARG) and is specified as a template argument at the call site. If no element matches, OP_EMPTY_ARG is returned. |
+| ExtractOpArgTypeTuple(const Tuple &t) | Obtains the element whose parameter type is V from `t`. V has the same meaning and values as in ExtractOpArgType. If no element matches, OP_EMPTY_ARG is returned. |
 | OpArgValue() | Indicates the `OpArgValue` constructor. |
 | OpArgValue(const aclTensor *value) | Constructs `OpArgValue` using a value of the `const aclTensor` type and assigns a value to it. |
 | OpArgValue(aclTensor *value) | Constructs `OpArgValue` using a value of the `aclTensor` type and assigns a value to it. |

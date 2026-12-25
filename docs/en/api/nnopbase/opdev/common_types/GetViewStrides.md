@@ -27,7 +27,7 @@ None
 ## Examples
 
 ```cpp
-// Obtain the ViewStride of input and print the stride size of each dimension in turn.
+// Obtain the ViewStrides of input and print the stride size of each dimension in turn.
 void Func(const aclTensor *input) {
     auto strides = input->GetViewStrides();
     for (int64_t stride : strides) {

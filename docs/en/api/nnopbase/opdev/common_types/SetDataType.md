@@ -31,6 +31,6 @@ None
 ```cpp
 // Set the data type of input to int64.
 void Func(aclTensor *input) {
-    input->SetDataType(DT_INT64);
+    input->SetDataType(op::DataType::DT_INT64);
 }
 ```

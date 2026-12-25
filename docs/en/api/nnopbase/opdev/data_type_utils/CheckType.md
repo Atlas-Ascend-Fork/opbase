@@ -37,7 +37,7 @@ None
 ```cpp
 // Validate whether dtype is float16 or float32. Return early if not.
 void Func(const ge::DataType dtype) {
-    if (!CheckType(dtype, {DT_FLOAT16, DT_FLOAT})) {
+    if (!op::CheckType(dtype, {ge::DataType::DT_FLOAT16, ge::DataType::DT_FLOAT})) {
         return;
     }
     // Perform subsequent operator calculation logic.
@@ -45,8 +45,9 @@ void Func(const ge::DataType dtype) {
 
 // Validate using a compile-time fixed data type list (std::array).
 void FuncArray(const ge::DataType dtype) {
-    static constexpr std::array<ge::DataType, 2> validTypes = {DT_FLOAT16, DT_FLOAT};
-    if (!CheckType(dtype, validTypes)) {
+    static constexpr std::array<ge::DataType, 2> validTypes = {
+        ge::DataType::DT_FLOAT16, ge::DataType::DT_FLOAT};
+    if (!op::CheckType(dtype, validTypes)) {
         return;
     }
     // Perform subsequent operator computation logic.

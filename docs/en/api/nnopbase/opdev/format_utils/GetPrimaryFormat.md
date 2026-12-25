@@ -35,7 +35,7 @@ None
 ```cpp
 // Return when the storage format of input is fractal z.
 void Func(const aclTensor *input) {
-    if (GetPrimaryFormat(input->GetStorageFormat()) == FORMAT_FRACTAL_Z){
+    if (GetPrimaryFormat(input->GetStorageFormat()) == op::Format::FORMAT_FRACTAL_Z){
         return;
     }
 }

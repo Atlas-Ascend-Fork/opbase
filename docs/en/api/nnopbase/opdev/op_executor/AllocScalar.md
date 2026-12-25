@@ -86,7 +86,9 @@ The input pointer cannot be null.
 // Initialize an aclScalar object with a value of 5 and the int64 data type.
 void Func(aclOpExecutor *executor) {
     int64_t val = 5;
+    // Overload that deduces the data type from value
     aclScalar *scalar = executor->AllocScalar(val);
-    scalar = executor->AllocScalar(&val, DT_INT64);
+    // Overload that explicitly specifies the data type
+    aclScalar *scalarWithDtype = executor->AllocScalar(&val, op::DataType::DT_INT64);
 }
 ```

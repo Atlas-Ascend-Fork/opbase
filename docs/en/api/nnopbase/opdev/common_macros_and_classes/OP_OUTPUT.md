@@ -16,7 +16,7 @@ OP_OUTPUT(x...)
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| x... | Output | aclTensor and aclTensorList output by the operator. |
+| x... | Input | aclTensor and aclTensorList output by the operator. |
 
 ## Constraints
 

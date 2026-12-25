@@ -30,7 +30,7 @@ ge::DataType PromoteType(ge::DataType type_a, ge::DataType type_b)
 ```cpp
 // 校验dtype是否可以与DT_FLOAT计算，不能则提前返回
 void Func(const ge::DataType dtype) {
-    if (PromoteType(dtype, DT_FLOAT) == DT_UNDEFINED) {
+    if (PromoteType(dtype, op::DataType::DT_FLOAT) == op::DataType::DT_UNDEFINED) {
         return;
     }
     // 后续执行算子计算逻辑

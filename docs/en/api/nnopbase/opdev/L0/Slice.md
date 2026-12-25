@@ -42,10 +42,10 @@ const aclTensor *Slice(const aclTensor *x, const aclIntArray *offsets, const acl
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | x | Input | Input tensor. Supported data types: FLOAT16, FLOAT, BOOL, INT8, UINT8, INT16, UINT16, INT32, UINT32, INT64, BFLOAT16, UINT64. Supported data format: ND. |
-| y | Output | Output tensor after slicing. Supported data types: FLOAT16, FLOAT, BOOL, INT8, UINT8, INT16, UINT16, INT32, UINT32, INT64, BFLOAT16, UINT64. Supported data format: ND. |
-| offsets | Input | const aclIntArray* type. Indicates the start position of the slice in each dimension of input x. Its shape is the dimension of x. Supported data types: INT32, INT64. Data format: ND. |
-| offset | Input | const aclTensor* type. Indicates the start position of the slice in each dimension of input x. Its shape is the dimension of x. Supported data types: INT32, INT64. Supported data format: ND. |
-| size | Input | Size of the slice in each dimension of input x. Its shape is the dimension of x. Supports aclIntArray\* and aclTensor\* types. Supported data types: INT32, INT64. Supported data format: ND. |
+| y | Output | Used only in prototype 1. Output tensor after slicing. Supported data types: FLOAT16, FLOAT, BOOL, INT8, UINT8, INT16, UINT16, INT32, UINT32, INT64, BFLOAT16, UINT64. Supported data format: ND. |
+| offsets | Input | Used only in prototype 2. const aclIntArray* type. Indicates the start position of the slice in each dimension of input x. Its shape is the dimension of x. Supported data types: INT32, INT64. Data format: ND. |
+| offset | Input | Used only in prototype 1. const aclTensor* type. Indicates the start position of the slice in each dimension of input x. Its shape is the dimension of x. Supported data types: INT32, INT64. Supported data format: ND. |
+| size | Input | Size of the slice in each dimension of input x. Its shape is the dimension of x. Prototype 2 uses the aclIntArray\* type, and prototype 1 uses the aclTensor\* type. Supported data types: INT32, INT64. Supported data format: ND. |
 | executor | Input | Op executor that contains the operator computation flow. |
 
 <!-- npu="A3,910b" id7 -->
@@ -67,7 +67,8 @@ None
 
 ```cpp
 // Call l0op::Slice to process each block.
-auto sliceRes = l0op::Slice(self, offsetArray, sizeArray, executor);
-// Call l0op::Slice to process each block.
-auto sliceRes = l0op::Slice(xTensor, yTensor, offsetTensor, sizeTensor, executor);
+// Prototype 2 (aclIntArray inputs):
+auto sliceRes = l0op::Slice(x, offsetArray, sizeArray, executor);
+// Prototype 1 (aclTensor inputs):
+auto sliceResByTensor = l0op::Slice(xTensor, yTensor, offsetTensor, sizeTensor, executor);
 ```

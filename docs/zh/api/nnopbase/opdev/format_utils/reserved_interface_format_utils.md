@@ -10,7 +10,7 @@
 | ToString(Format format) | 将Format转换为字符串。 |
 | GetSubFormat(int32_t format) | 获取给定format的sub format。 |
 | GetSubFormat(Format format) | 获取给定format的sub format。 |
-| HasSubFormat(int32_t format) | 获取给定format的sub format。 |
+| HasSubFormat(int32_t format) | 判断给定format是否包含sub format。 |
 | GetC0Format(int32_t format) | 获取给定format的C0 format。 |
 | HasC0Format(int32_t format) | 判断给定format是否包含C0 format。 |
 | GetFormatFromSub(int32_t primaryFormat, int32_t subFormat) | 用给定的primary format和sub format生成format。 |

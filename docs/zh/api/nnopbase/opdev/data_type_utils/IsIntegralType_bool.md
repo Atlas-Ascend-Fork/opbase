@@ -30,7 +30,7 @@ bool IsIntegralType(const ge::DataType type, const bool include_bool)
 ## 调用示例
 
 ```cpp
-// 校验dtype是否为整数类型（含bool），不是则提前返回
+// 校验type是否为整数类型（含bool），不是则提前返回
 void Func(const ge::DataType type) {
     if (!IsIntegralType(type, true)) {
         return;

@@ -32,10 +32,10 @@ The input pointer cannot be null.
 ```cpp
 // Initialize five aclScalar objects and assemble them into an aclScalarList.
 void Func(aclOpExecutor *executor) {
-    int64_t val = 5;
+    constexpr int64_t scalarNum = 5;
     std::vector<aclScalar *> scalars;
-    for (int64_t i = 1; i <= 5; i++) {
-        aclScalar *scalar = executor->AllocScalar(val);
+    for (int64_t i = 1; i <= scalarNum; i++) {
+        aclScalar *scalar = executor->AllocScalar(i);
         scalars.push_back(scalar);
     }
     aclScalarList *scalarList = executor->AllocScalarList(scalars.data(), scalars.size());

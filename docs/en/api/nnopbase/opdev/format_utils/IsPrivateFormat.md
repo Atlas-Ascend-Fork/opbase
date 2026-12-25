@@ -29,7 +29,7 @@ None
 ## Examples
 
 ```cpp
-// Return true when the storage format of input is a private format.
+// Return directly when the storage format of input is a private format.
 void Func(const aclTensor *input) {
     if (IsPrivateFormat(input->GetStorageFormat())) {
         return;

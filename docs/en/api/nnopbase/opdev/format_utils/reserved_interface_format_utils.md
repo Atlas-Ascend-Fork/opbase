@@ -12,7 +12,7 @@ This section lists the reserved APIs related to format and their functions. Thes
 | ToString(Format format) | Converts `Format` to a string. |
 | GetSubFormat(int32_t format) | Obtains the `SubFormat` of a specified `Format`. |
 | GetSubFormat(Format format) | Obtains the `SubFormat` of a specified `Format`. |
-| HasSubFormat(int32_t format) | Obtains the `SubFormat` of a specified `Format`. |
+| HasSubFormat(int32_t format) | Checks if a `Format` has a `SubFormat`. |
 | GetC0Format(int32_t format) | Obtains the `C0Format` of a specified `Format`. |
 | HasC0Format(int32_t format) | Checks if a `Format` has a `C0Format`. |
 | GetFormatFromSub(int32_t primaryFormat, int32_t subFormat) | Generates a `Format` using the specified `PrimaryFormat` and `SubFormat`. |

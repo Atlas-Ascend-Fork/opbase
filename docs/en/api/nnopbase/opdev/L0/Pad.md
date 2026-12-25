@@ -60,5 +60,5 @@ None
 
 ```cpp
 // Call l0op::Pad to pad self.
-l0op::Pad(self, paddings, executor);
+auto paddedTensor = l0op::Pad(self, paddings, executor);
 ```

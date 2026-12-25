@@ -31,9 +31,10 @@ The input pointer cannot be null.
 ## Examples
 
 ```cpp
-// Initialize a block of bool memory, convert it to int64, and assign it to the first 10 elements of input.
+// Initialize a block of bool memory and assign it to the first 10 elements of input.
 void Func(aclTensor *input) {
-    bool myArray[10] = {};
-    input->SetBoolData(myArray, 10, DT_INT64);
+    constexpr uint64_t arrayLen = 10;
+    bool myArray[arrayLen] = {};
+    input->SetBoolData(myArray, arrayLen, op::DataType::DT_BOOL);
 }
 ```

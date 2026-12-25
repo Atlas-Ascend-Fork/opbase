@@ -21,5 +21,6 @@ OP_EMPTY_ARG
 ## 调用示例
 
 ```cpp
-OP_EMPTY_ARG
+// 作为INFER_SHAPE的属性参数占位，表示算子无属性
+auto ret = INFER_SHAPE(ArgMaxV2, OP_INPUT(x, dimTensor), OP_OUTPUT(out), OP_EMPTY_ARG);
 ```

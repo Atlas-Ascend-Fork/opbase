@@ -75,13 +75,14 @@
 auto uniqueExecutor = CREATE_EXECUTOR();
 CHECK_RET(uniqueExecutor.get() != nullptr, ACLNN_ERR_INNER_CREATE_EXECUTOR);
 
-// 标准写法，将输入self转换成连续的tensor
-auto selfContiguous = l0op::Contiguous(self, uniqueExecutor.get());
-CHECK_RET(selfContiguous != nullptr, ACLNN_ERR_INNER_NULLPTR);
+// 标准写法，将输入x转换成连续的tensor
+auto xContiguous = l0op::Contiguous(x, uniqueExecutor.get());
+CHECK_RET(xContiguous != nullptr, ACLNN_ERR_INNER_NULLPTR);
 
-int64_t dims = selfContiguous->GetViewShape().GetDimNum();
-int64_t valuePerm[dims] = {0, 2, 1, 3}; // 表示对原始4维的中间2维做转置，即交换1轴和2轴
+// 对4维输入的中间2维做转置，即交换1轴和2轴
+constexpr int64_t perm[] = {0, 2, 1, 3};
+constexpr size_t permLen = sizeof(perm) / sizeof(perm[0]);
 
-auto perm = executor->AllocIntArray(valuePerm, dims);
-selfContiguous = l0op::Transpose(selfContiguous, perm, uniqueExecutor.get());
+auto permArray = uniqueExecutor->AllocIntArray(perm, permLen);
+xContiguous = l0op::Transpose(xContiguous, permArray, uniqueExecutor.get());
 ```

@@ -21,7 +21,7 @@
 | AddParamToBuf(const aclScalarList *scalars) | 在aclnn cache的hashkey计算依据中，添加const aclScalarList类型关键信息。 |
 | AddParamToBuf(aclTensorList *tensors) | 在aclnn cache的hashkey计算依据中，添加aclTensorList类型关键信息。 |
 | AddParamToBuf(aclScalarList *scalars) | 在aclnn cache的hashkey计算依据中，添加aclScalarList类型关键信息。 |
-| AddParamToBuf(const std::string &s) | 在aclnn cache的hashkey计算依据中，添加const string &类型关键信息。 |
+| AddParamToBuf(const std::string &s) | 在aclnn cache的hashkey计算依据中，添加const std::string &类型关键信息。 |
 | AddParamToBuf(const aclDataType dtype) | 在aclnn cache的hashkey计算依据中，添加const aclDataType类型关键信息。 |
 | AddParamToBuf(const char *c) | 在aclnn cache的hashkey计算依据中，添加const char类型关键信息。 |
 | AddParamToBuf(char *c) | 在aclnn cache的hashkey计算依据中，添加char类型关键信息。 |
@@ -58,8 +58,8 @@
 | Finalize() | 完成aclnn cache的生成工作，将可用标记位置位。 |
 | SetWorkspaceSize(uint64_t val) | 在生成aclnn cache的过程中，记录cache对象使用的workspace大小。 |
 | GetWorkspaceSize() | 在使用aclnn cache时，获取cache对象使用的workspace大小。 |
-| GetHash() | 获取当前cache的hashkey。 |
-| GetOpCacheKey() | 获取当前cache的hashkey。 |
+| GetHash() | 获取当前cache的哈希值，类型为uint64_t。 |
+| GetOpCacheKey() | 获取当前cache的OpCacheKey对象。 |
 | MarkOpCacheInvalid() | 将当前aclnn cache置为弃用状态。 |
 | IsOpCacheValid() | 查询当前aclnn cache是否为弃用状态。 |
 | DoSummaryProfiling(int index) | 在使用aclnn cache时，进行profiling上报。 |

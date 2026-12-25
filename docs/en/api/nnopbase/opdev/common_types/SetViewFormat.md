@@ -31,6 +31,6 @@ None
 ```cpp
 // Set the ViewFormat of input to ND format.
 void Func(aclTensor *input) {
-    input->SetViewFormat(ge::FORMAT_ND);
+    input->SetViewFormat(op::Format::FORMAT_ND);
 }
 ```

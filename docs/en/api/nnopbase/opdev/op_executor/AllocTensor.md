@@ -39,7 +39,7 @@ Success: allocated aclTensor. Failure: nullptr.
 
 ## Constraints
 
-The input pointer cannot be null.
+If the memory allocation fails, nullptr is returned. The caller must check for nullptr.
 
 ## Examples
 
@@ -50,6 +50,6 @@ void Func(aclOpExecutor *executor) {
     for (int64_t i = 1; i <= 5; i++) {
         newShape.AppendDim(i);
     }
-    aclTensor *tensor = executor->AllocTensor(newShape, DT_INT64, ge::FORMAT_ND);
+    aclTensor *tensor = executor->AllocTensor(newShape, op::DataType::DT_INT64, op::Format::FORMAT_ND);
 }
 ```

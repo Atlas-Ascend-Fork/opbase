@@ -4,12 +4,12 @@
 
 ## Function
 
-Obtains the size (in bytes) of a data block on the current NPU platform.
+Obtains the size (in bytes) of a DataBlock on the current NPU platform. A DataBlock is the smallest data block that the Vector computation unit accesses on the Unified Buffer (UB), and data in the UB must be aligned to DataBlocks.
 
 ## Prototype
 
 ```cpp
-int64_t GetBlockSize()
+int64_t GetBlockSize() const;
 ```
 
 ## Parameters
@@ -27,7 +27,7 @@ None
 ## Examples
 
 ```cpp
-// Obtain the memory size of a data block on the current NPU platform.
+// Obtain the size of a DataBlock on the current NPU platform.
 void func() {
     int64_t size = GetCurrentPlatformInfo().GetBlockSize();
 }

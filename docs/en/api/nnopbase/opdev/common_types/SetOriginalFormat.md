@@ -33,6 +33,6 @@ None
 ```cpp
 // Set the OriginFormat of input to the ND format.
 void Func(aclTensor *input) {
-    input->SetOriginalFormat(ge::FORMAT_ND);
+    input->SetOriginalFormat(op::Format::FORMAT_ND);
 }
 ```

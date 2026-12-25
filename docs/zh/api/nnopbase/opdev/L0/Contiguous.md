@@ -55,6 +55,6 @@ const aclTensor *Contiguous(const aclTensor *x, aclOpExecutor *executor)
 ```cpp
 // 标准写法，创建OpExecutor
 auto uniqueExecutor = CREATE_EXECUTOR();
-// self如果非连续，需要转换
-auto selfContiguous = l0op::Contiguous(self, executor);
+// x如果非连续，需要转换
+auto xContiguous = l0op::Contiguous(x, uniqueExecutor.get());
 ```

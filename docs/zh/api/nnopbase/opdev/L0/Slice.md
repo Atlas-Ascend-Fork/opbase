@@ -40,10 +40,10 @@ const aclTensor *Slice(const aclTensor *x, const aclIntArray *offsets, const acl
 | 参数 | 输入/输出 | 说明 |
 | --- | --- | --- |
 | x | 输入 | 输入tensor，数据类型支持FLOAT16、FLOAT、BOOL、INT8、UINT8、INT16、UINT16、INT32、UINT32、INT64、BFLOAT16、UINT64。数据格式支持ND。 |
-| y | 输出 | 切片后的输出tensor，数据类型支持FLOAT16、FLOAT、BOOL、INT8、UINT8、INT16、UINT16、INT32、UINT32、INT64、BFLOAT16、UINT64。数据格式支持ND。 |
-| offsets | 输入 | const aclIntArray*类型，表示输入x在各个维度切片的起始位置，其形状为x的维度。数据类型支持INT32、INT64。数据格式支持ND。 |
-| offset | 输入 | const aclTensor*类型，表示输入x在各个维度切片的起始位置，其形状为x的维度。数据类型支持INT32、INT64。数据格式支持ND。 |
-| size | 输入 | 输入x的各个维度切片的大小，其形状为x的维度。支持aclIntArray*、aclTensor*类型。数据类型支持INT32、INT64。数据格式支持ND。 |
+| y | 输出 | 仅函数原型1使用。切片后的输出tensor，数据类型支持FLOAT16、FLOAT、BOOL、INT8、UINT8、INT16、UINT16、INT32、UINT32、INT64、BFLOAT16、UINT64。数据格式支持ND。 |
+| offsets | 输入 | 仅函数原型2使用。const aclIntArray*类型，表示输入x在各个维度切片的起始位置，其形状为x的维度。数据类型支持INT32、INT64。数据格式支持ND。 |
+| offset | 输入 | 仅函数原型1使用。const aclTensor*类型，表示输入x在各个维度切片的起始位置，其形状为x的维度。数据类型支持INT32、INT64。数据格式支持ND。 |
+| size | 输入 | 输入x的各个维度切片的大小，其形状为x的维度。函数原型2使用aclIntArray*类型，函数原型1使用aclTensor*类型。数据类型支持INT32、INT64。数据格式支持ND。 |
 | executor | 输入 | op执行器，包含了算子计算流程。 |
 
 <!-- npu="A3,910b" id7 -->
@@ -65,7 +65,8 @@ const aclTensor *Slice(const aclTensor *x, const aclIntArray *offsets, const acl
 
 ```cpp
 // 调用l0op::Slice对每一块进行处理
-auto sliceRes = l0op::Slice(self, offsetArray, sizeArray, executor);
-// 调用l0op::Slice对每一块进行处理
-auto sliceRes = l0op::Slice(xTensor, yTensor, offsetTensor, sizeTensor, executor);
+// 函数原型2（aclIntArray入参）：
+auto sliceRes = l0op::Slice(x, offsetArray, sizeArray, executor);
+// 函数原型1（aclTensor入参）：
+auto sliceResByTensor = l0op::Slice(xTensor, yTensor, offsetTensor, sizeTensor, executor);
 ```

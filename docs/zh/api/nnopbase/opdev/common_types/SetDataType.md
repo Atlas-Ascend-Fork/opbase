@@ -29,6 +29,6 @@ void SetDataType(op::DataType dataType)
 ```cpp
 // 将input的数据类型设置为int64
 void Func(aclTensor *input) {
-    input->SetDataType(DT_INT64);
+    input->SetDataType(op::DataType::DT_INT64);
 }
 ```

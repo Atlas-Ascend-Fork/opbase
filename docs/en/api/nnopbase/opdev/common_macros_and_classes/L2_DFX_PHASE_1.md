@@ -23,7 +23,7 @@ L2_DFX_PHASE_1(APIName, IN, OUT)
 ## Constraints
 
 - This macro must be called at the beginning of the L2 first-phase API. Otherwise, the latency statistics may be inaccurate. The input parameters must be strictly consistent with those of the L2 API.
-- The following are the APIs that will be called by the macro definition.
+- The following macros are used to construct the IN and OUT arguments of the macro above.
 
     ```cpp
     #define DFX_IN(...) std::make_tuple(__VA_ARGS__)

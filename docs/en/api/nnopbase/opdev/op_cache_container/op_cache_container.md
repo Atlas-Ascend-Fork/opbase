@@ -33,7 +33,7 @@ The APIs described in this section are reserved and may be changed or deprecated
 | rbegin() | Obtains the reverse head node of `OpCacheContainer`. |
 | rend() | Obtains the reverse tail node of `OpCacheContainer`. |
 | size() | Obtains the size of `OpCacheContainer`. |
-| bucket(const KeyType &key) | Obtains the bucket of `OpCacheContainer` using the given key. |
+| bucket(const KeyType &key) | Calculates the index of the bucket for the given key. The return type is size_t. |
 | bucket_count() | Obtains the number of buckets in `OpCacheContainer`. |
 | value_type() | Obtains the value constructor of `OpCacheContainer`. |
-| GetBucket(const key_type &key) | Obtains the bucket of `OpCacheContainer` using the given key. |
+| GetBucket(const key_type &key) | Obtains the bucket for the given key and returns a reference to the bucket. |

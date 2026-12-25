@@ -31,6 +31,6 @@ None
 ```cpp
 // Obtain the aclFormat enum corresponding to FORMAT_ND.
 void Func() {
-    aclFormat format = ToAclFormat(FORMAT_ND);
+    aclFormat format = ToAclFormat(op::Format::FORMAT_ND);
 }
 ```

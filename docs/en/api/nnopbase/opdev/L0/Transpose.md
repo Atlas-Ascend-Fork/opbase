@@ -77,13 +77,14 @@ If the transposition succeeds, the transposed tensor is returned. If it fails, n
 auto uniqueExecutor = CREATE_EXECUTOR();
 CHECK_RET(uniqueExecutor.get() != nullptr, ACLNN_ERR_INNER_CREATE_EXECUTOR);
 
-// Convert the input self into a contiguous tensor using the boilerplate.
-auto selfContiguous = l0op::Contiguous(self, uniqueExecutor.get());
-CHECK_RET(selfContiguous != nullptr, ACLNN_ERR_INNER_NULLPTR);
+// Convert the input x into a contiguous tensor using the boilerplate.
+auto xContiguous = l0op::Contiguous(x, uniqueExecutor.get());
+CHECK_RET(xContiguous != nullptr, ACLNN_ERR_INNER_NULLPTR);
 
-int64_t dims = selfContiguous->GetViewShape().GetDimNum();
-int64_t valuePerm[dims] = {0, 2, 1, 3}; // Transpose the middle two dimensions of the original 4 dimensions, that is, swap axis 1 and axis 2.
+// Transpose the middle two dimensions of the 4D input, that is, swap axis 1 and axis 2.
+constexpr int64_t perm[] = {0, 2, 1, 3};
+constexpr size_t permLen = sizeof(perm) / sizeof(perm[0]);
 
-auto perm = executor->AllocIntArray(valuePerm, dims);
-selfContiguous = l0op::Transpose(selfContiguous, perm, uniqueExecutor.get());
+auto permArray = uniqueExecutor->AllocIntArray(perm, permLen);
+xContiguous = l0op::Transpose(xContiguous, permArray, uniqueExecutor.get());
 ```

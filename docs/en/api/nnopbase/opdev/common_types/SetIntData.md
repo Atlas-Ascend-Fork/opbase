@@ -33,7 +33,8 @@ The input pointer cannot be null.
 ```cpp
 // Initialize a block of int64 memory and assign the first 10 elements of input to it.
 void Func(aclTensor *input) {
-    int64_t myArray[10] = {};
-    input->SetIntData(myArray, 10, DT_INT64);
+    constexpr uint64_t arrayLen = 10;
+    int64_t myArray[arrayLen] = {};
+    input->SetIntData(myArray, arrayLen, op::DataType::DT_INT64);
 }
 ```

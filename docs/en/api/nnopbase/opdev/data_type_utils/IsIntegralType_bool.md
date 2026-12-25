@@ -32,7 +32,7 @@ None
 ## Examples
 
 ```cpp
-// Check whether dtype is an integer type (including bool). Return early if not.
+// Check whether type is an integer type (including bool). Return early if not.
 void Func(const ge::DataType type) {
     if (!IsIntegralType(type, true)) {
         return;

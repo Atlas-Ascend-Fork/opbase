@@ -32,7 +32,7 @@ None
 ```cpp
 // Check whether dtype can work with DT_FLOAT in an operation. If not, return in advance.
 void Func(const ge::DataType dtype) {
-    if (PromoteType(dtype, DT_FLOAT) == DT_UNDEFINED) {
+    if (PromoteType(dtype, op::DataType::DT_FLOAT) == op::DataType::DT_UNDEFINED) {
         return;
     }
     // Perform the subsequent operator computation logic.

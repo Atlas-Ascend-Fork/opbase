@@ -32,8 +32,9 @@ The input pointer cannot be null.
 ```cpp
 // Initialize a host-side tensor and copy it to dst, where dst is a device-side tensor.
 void Func(aclOpExecutor *executor) {
-    int64_t myArray[10] = {};
-    auto src = executor->ConvertToTensor(myArray, 10, DT_INT64);
+    constexpr uint64_t arrayLen = 10;
+    int64_t myArray[arrayLen] = {};
+    auto src = executor->ConvertToTensor(myArray, arrayLen, op::DataType::DT_INT64);
     auto dst = CopyToNpuSync(src, executor);
 }
 ```
