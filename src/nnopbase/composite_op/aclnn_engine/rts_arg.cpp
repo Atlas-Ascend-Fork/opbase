@@ -83,7 +83,7 @@ void PrintHostDataSize(const rtArgs_t& rtArg)
     OP_CHECK(rtArg.placeHolderInfoNum != 0, OP_LOGW("placeHolderInfoNum is 0"), return);
 
     uint32_t hostDataNum = (rtArg.hasTiling != 0) ? rtArg.placeHolderInfoNum - 1 : rtArg.placeHolderInfoNum;
-    OP_LOGI("hasTiling: %u, host data number: %u", rtArg.hasTiling, hostDataNum);
+    OP_LOGD("hasTiling: %u, host data number: %u", rtArg.hasTiling, hostDataNum);
     uint32_t dataLen = 0;
     for (uint16_t i = 0; i < hostDataNum; i++) {
         if (placeHolderInfo[i].addrOffset == rtArg.tilingAddrOffset) {
@@ -779,9 +779,8 @@ void RtsArg::AddDFXInfoDumpDataToCache(const LaunchArgInfo& argInfo, OpExecCache
     launchCache->SetDFXInfoOffsetInTilingData(argInfo.GetDFXInfoOffsetInTilingData());
     launchCache->SetLaunchArgNum(argInfo.GetArgSize());
 
-    OP_LOGI("Cache addr: %p, DFX info offset in tiling data: %zu, print dfx info in cache: %d", dfxInfoCacheAddr,
-            argInfo.GetDFXInfoOffsetInTilingData(),
-            PrintAICErrorDFXInfo(dfxInfoCacheAddr, argInfo.GetArgSize(), dfxInfoElemCount * sizeof(uint64_t)));
+    OP_LOGD("Cache addr: %p, DFX info offset in tiling data: %zu", dfxInfoCacheAddr,
+            argInfo.GetDFXInfoOffsetInTilingData());
 }
 
 LaunchArgCache* RtsArg::DumpToCache()
