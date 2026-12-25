@@ -305,7 +305,7 @@ int64_t NativeTensorShapeImpl::GetDimSize(int32_t index) const
 int64_t NativeTensorShapeImpl::NumElements() const { return DimsProduct(node_->GetDims()); }
 
 // ---------------- NativeAttrValueImpl ----------------
-std::string NativeAttrValueImpl::GetString() const { return node_->GetS(); }
+std::string NativeAttrValueImpl::GetString() const { return node_->GetString(); }
 
 std::vector<std::string> NativeAttrValueImpl::GetListString() const { return node_->GetArray().GetSList(); }
 
