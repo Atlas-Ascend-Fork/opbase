@@ -9,18 +9,27 @@ The definition is as follows:
 ```cpp
 class AicpuTask {
 public:
+    // opType is the operator type name, and unknownType is the dynamic shape handling category. Neither has a default value.
     AicpuTask(const std::string &opType, const ge::UnknowShapeOpType unknownType)
         : opType_(opType), unknownType_(unknownType) {}
     virtual ~AicpuTask() = default;
+    // Initializes task parameters and extended information: inputs/outputs are the input and output tensor lists, and attrs is the attribute map.
+    // Implemented by a derived class. Returns ACLNN_SUCCESS on success; otherwise, returns a specific error code.
     virtual aclnnStatus Init(const FVector<const aclTensor *> &inputs, const FVector<aclTensor *> &outputs,
                              const AicpuAttrs &attrs) = 0;
+    // Delivers the task after SetIoTensors succeeds. executor is a valid executor, and stream is the stream for this execution.
+    // Returns ACLNN_SUCCESS on success; otherwise, returns a specific error code. Success does not mean that all paths have synchronously completed device computation.
     virtual aclnnStatus Run(aclOpExecutor *executor, aclrtStream stream) = 0;
+    // Refreshes input, output, shapes, and existing workspace records from args before execution. executor and args must be valid.
+    // This method borrows args. Returns ACLNN_SUCCESS on success; otherwise, returns a specific error code.
     aclnnStatus SetIoTensors(aclOpExecutor *executor, op::OpArgContext *args);
     friend class AicpuTaskSpace;
+    // space is the address of the AicpuTaskSpace to which the task belongs, and it remains valid throughout the task lifecycle. This method does not return a value.
     void SetSpace(void *space)
     {
         space_ = space;
     }
+    // If visit is true, the task is occupied; if false, the occupancy is released. This method does not wait for device tasks to complete and does not return a value.
     void SetVisit(bool visit);
 protected:
     const std::string opType_;
@@ -48,7 +57,7 @@ For details about the members in this class, see the following table.
 | Attribute | Type | Default Value | Description |
 | --- | --- | --- | --- |
 | opType_ | const std::string | "" | Name of the AI CPU operator corresponding to a task. |
-| unknownType_ | const ge::UnknowShapeOpType | 0 | A flag indicating whether the operator shape is a base class. The specific type is `UnknowShapeOpType`. |
+| unknownType_ | const ge::UnknowShapeOpType | None (passed through the constructor) | Dynamic shape handling category of the operator. For details, see the ge::UnknowShapeOpType enum. |
 | argsHandle_ | std::unique_ptr\<AicpuArgsHandler\> | null | Object for managing task encapsulation parameters. |
 | extInfoHandle_ | std::unique_ptr\<AicpuExtInfoHandler\> | null | Object for managing extended task encapsulation parameters. |
 | launchId_ | uint64_t | 0 | ID of a profiling task. |
