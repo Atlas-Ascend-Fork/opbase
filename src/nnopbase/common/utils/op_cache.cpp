@@ -16,6 +16,7 @@
 #include "opdev/op_cache.h"
 #include <sstream>
 #include <atomic>
+#include <cstring>
 #include <unistd.h>
 #include "opdev/op_dfx.h"
 #include "opdev/fast_vector.h"
@@ -1533,8 +1534,8 @@ bool CheckCacheable()
         return false;
     }
     static const char* pathVar = GetEnvOfDisableL2Cache();
-    if (pathVar != nullptr) {
-        OP_LOGI("Disable L2 cache env is set, so disable cache");
+    if (pathVar != nullptr && std::strcmp(pathVar, "1") == 0) {
+        OP_LOGI("Disable L2 cache env is set to 1, so disable cache");
         g_opCacheTlsData.threadLocalContext.cacheHasFull_ = true;
         return false;
     }

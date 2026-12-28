@@ -2277,6 +2277,10 @@ TEST_F(NnopbaseExecutorUnitTest, TestEnvDISABLE_L2_CACHE)
     ASSERT_EQ(nnopbase::EnableNnopbaseArgsCache(), true);
     setenv("DISABLE_L2_CACHE", "1", 1);
     ASSERT_EQ(nnopbase::EnableNnopbaseArgsCache(), false);
+    setenv("DISABLE_L2_CACHE", "0", 1);
+    ASSERT_EQ(nnopbase::EnableNnopbaseArgsCache(), true);
+    setenv("DISABLE_L2_CACHE", "", 1);
+    ASSERT_EQ(nnopbase::EnableNnopbaseArgsCache(), true);
     setenv("DISABLE_L2_CACHE", "2", 1);
     ASSERT_EQ(nnopbase::EnableNnopbaseArgsCache(), true);
     unsetenv("DISABLE_L2_CACHE");

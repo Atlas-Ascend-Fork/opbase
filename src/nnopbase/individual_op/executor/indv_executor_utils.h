@@ -43,7 +43,7 @@ inline bool EnableNnopbaseArgsCache()
 {
     const char* disAbleArgsCache = nullptr;
     MM_SYS_GET_ENV(MM_ENV_DISABLE_L2_CACHE, disAbleArgsCache);
-    return disAbleArgsCache == nullptr ? true : strcmp(disAbleArgsCache, "1") != 0; // 1表示开启
+    return disAbleArgsCache == nullptr ? true : strcmp(disAbleArgsCache, "1") != 0; // 1表示禁用L2 cache
 }
 
 inline int64_t GetGlobalDeterministic()
