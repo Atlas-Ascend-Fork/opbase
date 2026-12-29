@@ -8,8 +8,10 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include <gtest/gtest.h>
+#include <cerrno>
 #include <cstring>
 #include <future>
+#include <malloc.h>
 #include "mockcpp/mockcpp.hpp"
 #include "executor/indv_bininfo.h"
 #include "executor/indv_collector.h"
@@ -132,6 +134,71 @@ TEST_F(NnopbaseExecutorUnitTest, ExecutorInitWithAttr)
                    sizeof(attrDesc) / sizeof(char)});
     ASSERT_EQ(ret, OK);
     NnopbaseExecutorDeInit(executor);
+    delete executor;
+}
+
+namespace {
+// glibc 下开启 M_PERTURB 后，malloc 返回的内存（无论新分配还是复用）都会被非零字节填充，
+// 用于确定性地模拟脏堆，不依赖块复用的偶然性；析构时恢复默认值 0。
+struct MallocPerturbGuard {
+#ifdef M_PERTURB
+    MallocPerturbGuard() { (void)mallopt(M_PERTURB, 0xAA); }
+    ~MallocPerturbGuard() { (void)mallopt(M_PERTURB, 0); }
+#endif
+};
+} // namespace
+
+TEST_F(NnopbaseExecutorUnitTest, ExecutorInitAttrsCacheIsZeroed)
+{
+    constexpr uint32_t attrsNum = 4U;
+    // 第 0、3 个为必选属性，第 1、2 个为可选属性且均不会被赋值
+    char attrDesc[attrsNum] = {1, 0, 0, 1};
+
+    NnopbaseExecutor* executor = new NnopbaseExecutor;
+    ASSERT_NE(executor, nullptr);
+    {
+        MallocPerturbGuard perturbGuard;
+        ASSERT_EQ(NnopbaseExecutorInitAttrsCaches(executor, attrDesc, attrsNum), OK);
+    }
+    ASSERT_EQ(executor->attrs.num, attrsNum);
+    ASSERT_NE(executor->attrs.attrs, nullptr);
+    EXPECT_EQ(executor->attrs.totalSize, 0U);
+    EXPECT_EQ(executor->attrs.totalDataLen, 0U);
+
+    for (uint32_t i = 0U; i < attrsNum; ++i) {
+        // 未被赋值的属性项必须是确定的零值，不能残留 malloc 的脏内容
+        EXPECT_EQ(executor->attrs.attrs[i].addr.addr, nullptr);
+        EXPECT_EQ(executor->attrs.attrs[i].addr.size, 0U);
+        EXPECT_EQ(executor->attrs.attrs[i].addr.isVector, false);
+        EXPECT_EQ(executor->attrs.attrs[i].addr.elementSize, 0U);
+        EXPECT_EQ(executor->attrs.attrs[i].dtype, kNnopbaseBool);
+    }
+    EXPECT_EQ(executor->attrs.attrs[0].addr.isOptional, false);
+    EXPECT_EQ(executor->attrs.attrs[1].addr.isOptional, true);
+    EXPECT_EQ(executor->attrs.attrs[2].addr.isOptional, true);
+    EXPECT_EQ(executor->attrs.attrs[3].addr.isOptional, false);
+
+    NnopbaseExecutorDeInitAttrsCaches(executor);
+    delete executor;
+}
+
+TEST_F(NnopbaseExecutorUnitTest, ExecutorInitAttrsCacheMemsetFailReleasesCache)
+{
+    struct ResetMocks {
+        ~ResetMocks() { GlobalMockObject::verify(); }
+    } resetMocks;
+    MOCKER(memset_s).stubs().will(returnValue(ERANGE));
+
+    NnopbaseExecutor* executor = new NnopbaseExecutor;
+    ASSERT_NE(executor, nullptr);
+    char attrDesc[] = {1, 0};
+    EXPECT_EQ(NnopbaseExecutorInitAttrsCaches(executor, attrDesc, sizeof(attrDesc) / sizeof(char)), ACLNN_ERR_INNER);
+    EXPECT_EQ(executor->attrs.attrs, nullptr);
+    EXPECT_EQ(executor->attrs.num, 0U);
+
+    // Init 失败后调用方会走 NnopbaseExecutorDeInit 清理，attrs 已释放且置空，再次释放不应重复 free
+    NnopbaseExecutorDeInitAttrsCaches(executor);
+    EXPECT_EQ(executor->attrs.attrs, nullptr);
     delete executor;
 }
 

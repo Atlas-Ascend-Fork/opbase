@@ -254,8 +254,16 @@ static aclnnStatus NnopbaseExecutorInitAttrsCaches(NnopbaseExecutor* executor, c
     if (attrsNum == 0U) {
         return OK;
     }
-    attrs->attrs = (NnopbaseAttr*)malloc(attrsNum * sizeof(NnopbaseAttr));
+    const size_t attrsSize = static_cast<size_t>(attrsNum) * sizeof(NnopbaseAttr);
+    attrs->attrs = (NnopbaseAttr*)malloc(attrsSize);
     NNOPBASE_ASSERT_NOTNULL_RETVAL(attrs->attrs);
+    const errno_t memsetRet = memset_s(attrs->attrs, attrsSize, 0, attrsSize);
+    if (memsetRet != EOK) {
+        OP_LOGE(ACLNN_ERR_INNER, "Failed to clear attrs cache, size is %zu, ret is %d.", attrsSize,
+                static_cast<int32_t>(memsetRet));
+        FREE(attrs->attrs);
+        return ACLNN_ERR_INNER;
+    }
     attrs->num = attrsNum;
 
     for (size_t i = 0U; i < attrsNum; i++) {
