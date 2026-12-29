@@ -13,7 +13,9 @@
 
 #include <atomic>
 #include <cstddef>
+#include <exception>
 #include <functional>
+#include <string>
 #include <thread>
 #include "opdev/op_log.h"
 
@@ -67,6 +69,28 @@ public:
 private:
     std::atomic<uint32_t> onceFlag_;
 };
+
+// 解析环境变量 ACLNN_CACHE_LIMIT：使用 std::stoll 按十进制非负整数解析，允许前导空白与 '+'；
+// 拒绝负数、无数字、溢出与尾随非数字字符（如 "0abc"、"123xyz"）；未设置（nullptr）返回
+// defaultValue，非法时告警并回退 defaultValue。
+inline size_t ParseAclnnCacheLimit(const char* cacheLimit, size_t defaultValue)
+{
+    if (cacheLimit) {
+        try {
+            size_t pos = 0;
+            const long long value = std::stoll(std::string(cacheLimit), &pos);
+            if ((value >= 0) && (cacheLimit[pos] == '\0')) {
+                return static_cast<size_t>(value);
+            } else {
+                OP_LOGW("Env variable ACLNN_CACHE_LIMIT[%s] is invalid, use default value %zu.",
+                        cacheLimit, defaultValue);
+            }
+        } catch (const std::exception&) {
+            OP_LOGW("Env variable ACLNN_CACHE_LIMIT[%s] is invalid, use default value %zu.", cacheLimit, defaultValue);
+        }
+    }
+    return defaultValue;
+}
 
 } // namespace internal
 } // namespace op

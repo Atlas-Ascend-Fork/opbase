@@ -8,6 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include "indv_args_pool.h"
+#include "common_utils.h"
 #include "indv_cache_key_builder.h"
 #include "mmpa/mmpa_api.h"
 #include "utils/thread_var_container.h"
@@ -26,14 +27,7 @@ size_t ArgsPool::GetCacheSizeLimit()
 {
     const char_t* cacheLimit = nullptr;
     MM_SYS_GET_ENV(MM_ENV_ACLNN_CACHE_LIMIT, cacheLimit);
-    size_t c = NNOPBASE_CACHE_ARGS_NUM;
-    if (cacheLimit != nullptr) {
-        try {
-            c = std::stoull(cacheLimit);
-        } catch (const std::exception& e) {
-            OP_LOGW("Env variable ACLNN_CACHE_LIMIT[%s] is invalid! must be a number!", cacheLimit);
-        }
-    }
+    size_t c = op::internal::ParseAclnnCacheLimit(cacheLimit, NNOPBASE_CACHE_ARGS_NUM);
     c = std::min(c, NNOPBASE_MAX_CACHE_NUM);
     OP_LOGI("Cachelimit is %zu", c);
     GetInstance().argsCache.reserve(c * HASH_FACTOR);
