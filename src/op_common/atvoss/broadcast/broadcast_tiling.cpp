@@ -604,6 +604,38 @@ ge::graphStatus DoBrodcastTiling(const BroadcastTilingParams& broadcastTilingPar
         blockNum = (fusedProduct + blockFormer - 1) / blockFormer;
     }
 
+    if (broadcastTilingParams.isAscend960 && ubInfo.ubOuter > 1) {
+        const auto& outputDims = broadcastTilingData.dims.back();
+        const uint64_t splitLen = static_cast<uint64_t>(outputDims[ubInfo.ubSplitAxis]);
+        const uint64_t ubOuter = static_cast<uint64_t>(ubInfo.ubOuter);
+        uint64_t innerProduct = 1;
+        for (size_t j = static_cast<size_t>(ubInfo.ubSplitAxis) + 1; j < outputDims.size(); j++) {
+            innerProduct *= static_cast<uint64_t>(outputDims[j]);
+        }
+        const uint64_t maxBytes = static_cast<uint64_t>(computeParams.maxDtypeBits) / BROADCAST_BITS_NUM;
+        const uint64_t unitBytes = innerProduct * maxBytes;
+        uint64_t gcdValue = unitBytes;
+        uint64_t remainder = CACHE_LINE;
+        while (gcdValue != 0) {
+            const uint64_t tmp = remainder % gcdValue;
+            remainder = gcdValue;
+            gcdValue = tmp;
+        }
+        const uint64_t alignElem = static_cast<uint64_t>(CACHE_LINE) / remainder;
+        const uint64_t balancedFormer = (splitLen + ubOuter - 1) / ubOuter;
+        const uint64_t alignedFormer = (balancedFormer + alignElem - 1) / alignElem * alignElem;
+        bool valid = splitLen > 0 && alignedFormer > 0 && alignedFormer <= maxElemNum / innerProduct &&
+                     (ubOuter - 1) <= (splitLen - 1) / alignedFormer;
+        if (valid) {
+            const uint64_t alignedTail = splitLen - (ubOuter - 1) * alignedFormer;
+            valid = alignedTail > 0 && alignedTail <= alignedFormer;
+            if (valid) {
+                ubInfo.ubFormer = static_cast<int64_t>(alignedFormer);
+                ubInfo.ubTail = static_cast<int64_t>(alignedTail);
+            }
+        }
+    }
+
     uint64_t blockTail = fusedProduct - (blockNum - 1) * blockFormer;
     uint64_t dimProductBeforeUbInner = fusedProduct;
     OP_LOGI("Broadcast", "Broadcast DoBrodcastTiling. maxElemNum: %lu fusedProduct: %lu ubFormer: %ld ", maxElemNum,

@@ -134,6 +134,7 @@ public:
         broadcastTilingParams.ubSize = ubSize;
         broadcastTilingParams.inputAllContiguous = inputAllContiguous;
         broadcastTilingParams.preferMultiCore = preferMultiCore;
+        broadcastTilingParams.isAscend960 = isAscend960_;
 
         // 目标芯片: 多核优先策略，强制开启 preferMultiCore
         // 覆盖路径 A(连续多维 1/2/100-109/304/305)、D(LastTranspose 303)、E(NLastTranspose 301/302)
@@ -243,8 +244,7 @@ private:
     ge::graphStatus GetPlatformInfo()
     {
         auto platformInfo = context_->GetPlatformInfo();
-        OP_CHECK_IF(platformInfo == nullptr,
-                    OP_LOGE(context_->GetNodeName(), "platform info is nullptr, check failed"),
+        OP_CHECK_IF(platformInfo == nullptr, OP_LOGE(context_->GetNodeName(), "platform info is nullptr, check failed"),
                     return ge::GRAPH_FAILED);
         auto ascendcPlatform = platform_ascendc::PlatformAscendC(platformInfo);
         coreNum = ascendcPlatform.GetCoreNumAiv();
@@ -257,8 +257,7 @@ private:
         OP_CHECK_IF((coreNum == 0),
                     OP_LOGE(context_->GetNodeName(), "ascendcPlatform core num check is 0, check failed"),
                     return ge::GRAPH_FAILED);
-        OP_CHECK_IF((ubSize == 0),
-                    OP_LOGE(context_->GetNodeName(), "ascendcPlatform ubSize check is 0, check failed"),
+        OP_CHECK_IF((ubSize == 0), OP_LOGE(context_->GetNodeName(), "ascendcPlatform ubSize check is 0, check failed"),
                     return ge::GRAPH_FAILED);
 
         OP_LOGI(context_->GetNodeName(), "Broadcast GetPlatformInfo ubSize is %lu, coreNum is %lu", ubSize, coreNum);

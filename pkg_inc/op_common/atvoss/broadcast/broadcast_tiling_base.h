@@ -102,6 +102,8 @@ struct BroadcastTilingParams {
     // 仅对连续路径（inputAllContiguous=true）生效；非连续路径默认多核优先，忽略此参数
     bool preferMultiCore = false;
     bool inputAllContiguous = true;
+    // 是否为 ascend960 平台（沿用 isAscend960_ 口径）；仅该平台启用 UB 尾块均衡
+    bool isAscend960 = false;
     std::map<uint64_t, BroadcastComputeParams> computeMap;
 };
 
