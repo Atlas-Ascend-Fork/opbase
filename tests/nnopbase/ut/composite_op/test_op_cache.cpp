@@ -21,6 +21,7 @@
 #include "acl/acl.h"
 #include "aclnn/acl_meta.h"
 #include "aclnn/aclnn_base.h"
+#include "common_utils.h"
 #include "kernel_mgr.h"
 #include "memset_ctx_holder.h"
 #include "opdev/make_op_executor.h"
@@ -1081,6 +1082,68 @@ TEST_F(OpCacheUt, OpExecCacheRemove)
     delete opExecCache1;
 
     RemoveExecCache(nullptr);
+}
+
+namespace {
+// UT/ST 构建下缓存上限的默认值，对应 OpExecCacheManager::GetCacheSizeLimit 中 NNOPBASE_UT/NNOPBASE_ST 分支
+constexpr size_t UT_DEFAULT_CACHE_LIMIT = 1U;
+// 每轮探测加入的条目数，需大于用例中用到的合法上限，"被接受的条数"才能区分出上限
+constexpr size_t CACHE_LIMIT_PROBE_ENTRY_COUNT = 3U;
+
+// 缓存管理器是 thread_local，且只在构造时读取一次 ACLNN_CACHE_LIMIT，
+// 所以在进入新线程前设置好环境变量，用该线程 v1 缓存（按 hash 入表，满则拒绝）接受的条数反映解析出的上限
+size_t CountAcceptedCacheEntriesInFreshThread(size_t entryCount)
+{
+    std::atomic<size_t> acceptedCount{0U};
+    std::thread worker([&]() {
+        // hash 非 0 且互不相同，每条都走 v1 缓存且互不覆盖
+        for (uint64_t i = 0U; i < entryCount; ++i) {
+            GetThreadLocalContext().hashKey_ = i + 1U;
+            // AddOpExecCache 返回 false 时内部已 delete，这里不可重复释放
+            if (AddOpExecCache(new OpExecCache())) {
+                acceptedCount.fetch_add(1U);
+            }
+        }
+    });
+    worker.join();
+    return acceptedCount.load();
+}
+} // namespace
+
+// 公共解析函数 op::internal::ParseAclnnCacheLimit 是 GetCacheSizeLimit 的解析入口，被多个模块共用，
+// 这里用几个典型取值固定 composite_op 依赖的契约，防止函数被改动；四条路径各有一个取值覆盖：
+// 合法值、未设置、解析成功但非法（负数、尾随字符，走 else 分支）、无数字可解析（stoll 抛异常，走 catch 分支）
+TEST_F(OpCacheUt, ParseCacheLimitTypicalValues)
+{
+    EXPECT_EQ(op::internal::ParseAclnnCacheLimit("100", UT_DEFAULT_CACHE_LIMIT), 100U);
+    EXPECT_EQ(op::internal::ParseAclnnCacheLimit(nullptr, UT_DEFAULT_CACHE_LIMIT), UT_DEFAULT_CACHE_LIMIT);
+    EXPECT_EQ(op::internal::ParseAclnnCacheLimit("-1", UT_DEFAULT_CACHE_LIMIT), UT_DEFAULT_CACHE_LIMIT);
+    EXPECT_EQ(op::internal::ParseAclnnCacheLimit("0abc", UT_DEFAULT_CACHE_LIMIT), UT_DEFAULT_CACHE_LIMIT);
+    EXPECT_EQ(op::internal::ParseAclnnCacheLimit("abc", UT_DEFAULT_CACHE_LIMIT), UT_DEFAULT_CACHE_LIMIT);
+}
+
+// 非法取值（负数、尾随非数字字符）必须回退到默认上限；
+// std::stoull 会把 "-1" 回绕成超大值、把 "0abc" 截成 0、把 "123xyz" 截成 123，这里看护不再出现这类结果
+TEST_F(OpCacheUt, CacheLimitInvalidEnvFallsBackToDefault)
+{
+    ScopedEnvironmentVariable cacheLimit("ACLNN_CACHE_LIMIT");
+    const char* const invalidValues[] = {"-1", "-100", "0abc", "123xyz", "50 "};
+    for (const char* value : invalidValues) {
+        setenv("ACLNN_CACHE_LIMIT", value, 1);
+        EXPECT_EQ(CountAcceptedCacheEntriesInFreshThread(CACHE_LIMIT_PROBE_ENTRY_COUNT), UT_DEFAULT_CACHE_LIMIT)
+            << "input: [" << value << "]";
+    }
+}
+
+// 合法取值按值生效，未设置时取默认上限
+TEST_F(OpCacheUt, CacheLimitValidEnvIsApplied)
+{
+    ScopedEnvironmentVariable cacheLimit("ACLNN_CACHE_LIMIT");
+    setenv("ACLNN_CACHE_LIMIT", "2", 1);
+    EXPECT_EQ(CountAcceptedCacheEntriesInFreshThread(CACHE_LIMIT_PROBE_ENTRY_COUNT), 2U);
+
+    unsetenv("ACLNN_CACHE_LIMIT");
+    EXPECT_EQ(CountAcceptedCacheEntriesInFreshThread(CACHE_LIMIT_PROBE_ENTRY_COUNT), UT_DEFAULT_CACHE_LIMIT);
 }
 
 TEST_F(OpCacheUt, OpExecCacheDeleteTest)

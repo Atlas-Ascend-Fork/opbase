@@ -29,6 +29,7 @@
 #include "opdev/op_cache_container.h"
 #include "lock_free_queue.h"
 #include "bridge_dfx.h"
+#include "common_utils.h"
 
 using namespace std;
 namespace op {
@@ -1335,13 +1336,7 @@ size_t OpExecCacheManager::GetCacheSizeLimit()
 #else
     size_t c = K_CACHE_LIMIT;
 #endif
-    if (cacheLimit) {
-        try {
-            c = std::stoull(cacheLimit);
-        } catch (const std::exception& e) {
-            OP_LOGD("Env variable ACLNN_CACHE_LIMIT[%s] is invalid! must be a number!", cacheLimit);
-        }
-    }
+    c = ParseAclnnCacheLimit(cacheLimit, c);
     c = std::min(K_MAX_CACHE_LIMIT, c);
     OP_LOGI("Cache limit is %zu.", c);
     return c;

@@ -31,6 +31,7 @@ constexpr size_t TEST_TILING_HOST_DATA_INIT_CAP = 2000;
 constexpr size_t TEST_LAUNCH_ARG_EXPAND_CAP = 4;
 constexpr size_t TEST_TILING_HOST_DATA_EXPAND_CAP = 4;
 
+// 环境变量守卫：构造时记下该变量的当前值，析构时恢复（原先未设置则清除），保证用例内的 setenv 不影响后续用例
 class ScopedEnvironmentVariable {
 public:
     explicit ScopedEnvironmentVariable(const char* name) : name_(name)
@@ -60,7 +61,6 @@ private:
     bool existed_{false};
 };
 
-#if defined(NNOPBASE_UT) || defined(NNOPBASE_ST)
 // 压测用例可在作用域内关闭高频诊断日志；构造保存原状态，析构恢复，支持嵌套
 class ScopedTestLogSilence {
 public:
@@ -73,7 +73,6 @@ public:
 private:
     bool originEnabled_;
 };
-#endif
 
 // 压测用例在作用域内把标准输出丢弃。单测中日志直接写标准输出，压测循环的日志量很大。
 // 用 dup/dup2 切换文件描述符 1，与 gtest 的 CaptureStdout 同机制；文件描述符是进程私有的，
