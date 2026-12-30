@@ -325,7 +325,7 @@ const static std::string g_msg = R"(
       "errClass": "Operator Errors",
       "errTitle": "Invalid_Argument_Tensor_Shape",
       "ErrCode": "EZ0008",
-      "ErrMessage": "Parameter %s of %s has incorrect shape [%s]. It should be [%s].",
+      "ErrMessage": "Parameter %s of %s has incorrect shape %s. It should be %s.",
       "Arglist": "param_name, op_name, incorrect_shape, correct_shape",
       "suggestion": {
         "Possible Cause": "N/A",
