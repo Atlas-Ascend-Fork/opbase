@@ -1,3 +1,12 @@
+# ----------------------------------------------------------------------------
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
 cmake_minimum_required(VERSION 3.16)
 include(cmake/fetch_cann_cmake.cmake)
 project(opbase VERSION 1.0.0)
@@ -127,6 +136,8 @@ if(BUILD_WITH_INSTALLED_DEPENDENCY_CANN_PKG)
         tiling_api
         -Wl,--no-whole-archive
         $<BUILD_INTERFACE:intf_pub>
+        $<BUILD_INTERFACE:metadef_headers>
+        $<BUILD_INTERFACE:runtime_headers>
         $<BUILD_INTERFACE:error_manager_headers>
         $<BUILD_INTERFACE:c_sec_headers>
         $<BUILD_INTERFACE:asc_host_headers>
