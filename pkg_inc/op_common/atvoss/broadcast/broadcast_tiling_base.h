@@ -47,6 +47,10 @@ constexpr int64_t VALUE_TWO = 2;
 constexpr int64_t MAX_IN_OUT_ARGS_NUMBER = 4;
 constexpr uint64_t DEFAULT_TILING_WORKSPACE_SIZE = 0;
 constexpr int64_t PER_CORE_MIN_UB_BYTE = 8 * 1024;
+// 模板 201（SCH_MODE_ONE_DIM）欠核摊满核门槛：960 上每核字节数低于该值不摊满核
+constexpr int64_t ONE_DIM_201_FULLCORE_SPREAD_MIN_PER_CORE_BYTES = 16 * 1024;
+// 模板 202（SCH_MODE_ONE_DIM_ADVANCE）优先多核调整门限：960 上每核字节数达到该值才启用
+constexpr int64_t ONE_DIM_202_PREFER_MULTICORE_MIN_PER_CORE_BYTES = 12 * 1024;
 constexpr uint64_t HALF_CORE_NUM_DIVIDE = 2;
 constexpr int64_t CACHE_LINE = 128;
 constexpr int64_t CACHE_LINE_512 = 512;

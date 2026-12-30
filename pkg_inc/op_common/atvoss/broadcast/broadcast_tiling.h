@@ -135,6 +135,8 @@ public:
         broadcastTilingParams.inputAllContiguous = inputAllContiguous;
         broadcastTilingParams.preferMultiCore = preferMultiCore;
         broadcastTilingParams.isAscend960 = isAscend960_;
+        // preferMultiCore_ 存算子声明原始值，不随下方 960 强开改变
+        preferMultiCore_ = preferMultiCore;
 
         // 目标芯片: 多核优先策略，强制开启 preferMultiCore
         // 覆盖路径 A(连续多维 1/2/100-109/304/305)、D(LastTranspose 303)、E(NLastTranspose 301/302)
@@ -142,7 +144,6 @@ public:
         if (isAscend960_) {
             broadcastTilingParams.preferMultiCore = true;
         }
-        preferMultiCore_ = broadcastTilingParams.preferMultiCore;
 
         OP_LOGI(context_->GetNodeName(), "coreNum: %llu, ubSize: %llu, inputAllContiguous:%d", coreNum, ubSize,
                 inputAllContiguous);
@@ -251,8 +252,8 @@ private:
         uint64_t ubSizePlatForm = 0;
         ascendcPlatform.GetCoreMemSize(platform_ascendc::CoreMemType::UB, ubSizePlatForm);
         ubSize = ubSizePlatForm;
-        // 目标芯片平台运行时判定：NpuArch::DAV_9201
-        isAscend960_ = (ascendcPlatform.GetCurNpuArch() == NpuArch::DAV_9201);
+        const auto npuArch = ascendcPlatform.GetCurNpuArch();
+        isAscend960_ = (npuArch == NpuArch::DAV_9201 || npuArch == NpuArch::DAV_9202);
 
         OP_CHECK_IF((coreNum == 0),
                     OP_LOGE(context_->GetNodeName(), "ascendcPlatform core num check is 0, check failed"),
@@ -1212,18 +1213,16 @@ private:
         blockTail = (blockTail == 0) ? blockFormer : blockTail;
         int64_t blockNum = (ubOuter + blockFormer - 1) / blockFormer;
 
-        if (isAscend960_ && blockNum < static_cast<int64_t>(coreNum)) {
+        int64_t alignedCoreBytes = Ops::Base::CeilAlign(
+            Ops::Base::CeilDiv(dimLength, static_cast<int64_t>(coreNum)) * dTypeSize, CACHE_LINE_512);
+
+        if (isAscend960_ && blockNum < static_cast<int64_t>(coreNum) &&
+            alignedCoreBytes >= ONE_DIM_201_FULLCORE_SPREAD_MIN_PER_CORE_BYTES) {
             // 目标芯片: 不满核时按满核数计算每核处理量，保持 blockFormer=1（每核只做 1 次 DMA）
-            // dimPerCore = ceil(dimLength / coreNum)，向上对齐到 CACHE_LINE(128B)
-            // 若对齐后不足 CACHE_LINE_512(512B)，用 512B 下限，由实际能填满的核数分配
+            // dimPerCore = ceil(dimLength / coreNum)，向上对齐到 CACHE_LINE_512(512B)
             // ubFormer 取 min(原UB容量限制值, 满核每核量)，避免超过 UB 容量
-            int64_t dimPerCore = (dimLength + coreNum - 1) / coreNum;
-            int64_t alignDimPerCore = ((((dimPerCore * dTypeSize) + CACHE_LINE - 1) / CACHE_LINE) * CACHE_LINE) /
-                                      dTypeSize;
-            int64_t lowerLimitElems = CACHE_LINE_512 / dTypeSize;
-            if (alignDimPerCore < lowerLimitElems) {
-                alignDimPerCore = lowerLimitElems;
-            }
+            int64_t dimPerCore = Ops::Base::CeilDiv(dimLength, static_cast<int64_t>(coreNum));
+            int64_t alignDimPerCore = Ops::Base::CeilAlign(dimPerCore * dTypeSize, CACHE_LINE_512) / dTypeSize;
             ubFormer = (ubFormer > alignDimPerCore) ? alignDimPerCore : ubFormer;
             ubOuter = (dimLength + ubFormer - 1) / ubFormer;
             ubTail = dimLength % ubFormer;
@@ -1237,9 +1236,9 @@ private:
             if (static_cast<uint64_t>(blockNum) < (coreNum / HALF_CORE_NUM_DIVIDE) &&
                 (ubFormer * dTypeSize * aliveNum) > PER_CORE_MIN_UB_BYTE) {
                 int64_t dimPerCore = dimLength * 2 / coreNum; // 1/2 的coreNum进行分配
-                // 向上对齐到128Byte，理论上不会超过原来计算的ubFormer
-                int64_t alignDimPerCore = ((((dimPerCore * dTypeSize) + CACHE_LINE - 1) / CACHE_LINE) * CACHE_LINE) /
-                                          dTypeSize;
+                // 向上对齐（960 按 512B，其余 128B），理论上不会超过原来计算的ubFormer
+                const int64_t alignLine = isAscend960_ ? CACHE_LINE_512 : CACHE_LINE;
+                int64_t alignDimPerCore = Ops::Base::CeilAlign(dimPerCore * dTypeSize, alignLine) / dTypeSize;
                 ubFormer = (ubFormer > alignDimPerCore) ? alignDimPerCore : ubFormer;
 
                 // 如果分配到核数一半后，小于8k(开DB后)，则直接按照 8k
@@ -1265,9 +1264,9 @@ private:
         OP_LOGI(context_->GetNodeName(),
                 "Broadcast one dim do tiling finish. coreNum: %ld CACHE_LINE: %ld "
                 "blockNum: %ld ubFormer: %ld ubTail: %ld blockFormer: %ld blockTail: %ld "
-                "dimLength: %ld, scalarFlag: %d",
+                "dimLength: %ld, scalarFlag: %d, isAscend960: %d, preferMultiCore: %d, alignedCoreBytes: %ld",
                 coreNum, CACHE_LINE, blockNum, ubFormer, ubTail, blockFormer, blockTail, dimLength,
-                brcOneDimTilingData->scalarFlag);
+                brcOneDimTilingData->scalarFlag, isAscend960_, preferMultiCore_, alignedCoreBytes);
 
         return ge::GRAPH_SUCCESS;
     }
@@ -1389,8 +1388,12 @@ private:
 
         OP_LOGI(context_->GetNodeName(),
                 "Broadcast one dim advance do tiling finish. coreNum: %ld, CACHE_LINE: %ld, "
-                "tileNum: %d, blockNum: %lu, dimLength: %ld, scalarFlag: %d",
-                coreNum, CACHE_LINE_512, tileNum, blockNum, dimLength, brcOneDimTilingDataAdvance->scalarFlag);
+                "tileNum: %d, blockNum: %lu, dimLength: %ld, scalarFlag: %d, "
+                "isAscend960: %d, preferMultiCore: %d, perCoreBytes: %ld",
+                coreNum, CACHE_LINE_512, tileNum, blockNum, dimLength, brcOneDimTilingDataAdvance->scalarFlag,
+                isAscend960_, preferMultiCore_,
+                Ops::Base::CeilDiv(static_cast<int64_t>(dimLength), static_cast<int64_t>(coreNum)) *
+                    static_cast<int64_t>(GetMaxInputDTypeSize()));
 
         return ge::GRAPH_SUCCESS;
     }
@@ -1455,6 +1458,22 @@ private:
         if (dimLength == 0 || blockNum >= coreNum || tileNum <= inputcacheLineNum) {
             return;
         }
+
+        // 仅 960 平台默认多核（未声明 preferMultiCore）：每核字节数不足门限不收缩，维持原 tiling
+        if (isAscend960_) {
+            if (!preferMultiCore_) {
+                const int64_t perCoreBytes = static_cast<int64_t>(Ops::Base::CeilDiv(static_cast<int64_t>(dimLength),
+                                                                                     static_cast<int64_t>(coreNum))) *
+                                             static_cast<int64_t>(GetMaxInputDTypeSize());
+                if (perCoreBytes < ONE_DIM_202_PREFER_MULTICORE_MIN_PER_CORE_BYTES) {
+                    return;
+                }
+            }
+            // 单 tile 即满核时保留双 tile：ping-pong 流水需要 >=2 轮，且均摊核间尾抖动
+            ShrinkTileToFullCore(blockFormer, MIN_TILE_COMPUTE, dimLength, tileNum, blockNum);
+            return;
+        }
+
         if (preferMultiCore_) {
             // 单 tile 即满核时保留双 tile：ping-pong 流水需要 >=2 轮，且均摊核间尾抖动
             ShrinkTileToFullCore(blockFormer, MIN_TILE_COMPUTE, dimLength, tileNum, blockNum);
